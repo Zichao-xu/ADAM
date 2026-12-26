@@ -60,7 +60,10 @@ struct ContentView: View {
                 CommandLine.arguments.contains("--jb-label-probe") ||
                 CommandLine.arguments.contains("--jb-label-apply") ||
                 CommandLine.arguments.contains("--jb-remote-probe") ||
-                CommandLine.arguments.contains("--jb-exec-probe") {
+                CommandLine.arguments.contains("--jb-exec-probe") ||
+                CommandLine.arguments.contains("--jb-amfi-got") ||
+                CommandLine.arguments.contains("--jb-local-spawn") ||
+                CommandLine.arguments.contains("--jb-syspath") {
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
                     JBProbeRun()
                 }
