@@ -1,0 +1,11 @@
+Launched application with com.adam.devprobe bundle identifier.
+Waiting for the application to terminate…
+=== SG_RUN BEGIN stage=2 mode=default ===
+=== Golden cbEntry capture via Metal ===
+2026-12-27 16:52:27.501 DevProbe[1604:298662] Successfully load keyboard extensions
+capture setup: dev=0x10a638000 q=0x1058e1910 lib=0x10a5c1840 pso=0x1058e3a70 err=none
+warm CB status=4
+captured cb.status=4 capDone=0 cbSz=0
+No golden captured; aborting before pool loop.
+=== SG_RUN RET rc=0 ===
+The app terminated with the exit code 0.

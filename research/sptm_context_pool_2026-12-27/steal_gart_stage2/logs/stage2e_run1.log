@@ -1,0 +1,23 @@
+Launched application with com.adam.devprobe bundle identifier.
+Waiting for the application to terminate…
+=== SG_RUN BEGIN stage=2 mode=default ===
+=== STAGE 2E: namespace rid discovery matrix on single conn ===
+  created res[0]: kr=0x0 rid=1 va=0x10000000000 cpu=0x1002d0000
+  created res[1]: kr=0x0 rid=2 va=0x10000018000 cpu=0x1002e0000
+  created res[2]: kr=0x0 rid=3 va=0x10000030000 cpu=0x1002f0000
+  created res[3]: kr=0x0 rid=4 va=0x10000048000 cpu=0x100300000
+  created res[4]: kr=0x0 rid=5 va=0x10000060000 cpu=0x100310000
+  created res[5]: kr=0x0 rid=6 va=0x10000078000 cpu=0x100320000
+Matrix scan done (only printed non-9 results).
+  sel12 (1,0) -> kr=0x0 stOut qwords=0x100330000 0x100000001 (u32: 0x330000 0x1 0x1 0x1)
+  sel12 (1,1) -> kr=0x0 stOut qwords=0x100334000 0x200000001 (u32: 0x334000 0x1 0x1 0x2)
+  sel12 (1,2) -> kr=0x0 stOut qwords=0x100338000 0x300000001 (u32: 0x338000 0x1 0x1 0x3)
+  sel12 (0,1) -> kr=0xe00002bd stOut qwords=0 0 (u32: 0 0 0 0)
+  sel12 (2,1) -> kr=0x0 stOut qwords=0x10033c000 0x400000002 (u32: 0x33c000 0x1 0x2 0x4)
+  sel32 sIn={1,0} -> kr=0xe00002c2 out0=0 out1=0
+  sel33 sIn={1,0} -> kr=0xe00002c2 out0=0 out1=0
+  sel34 sIn={1,0} -> kr=0xe00002c2 out0=0 out1=0
+=== STAGE 2E DONE ===
+=== SG_RUN RET rc=0 ===
+2026-12-27 16:57:25.676 DevProbe[1617:303065] Successfully load keyboard extensions
+The app terminated with the exit code 0.

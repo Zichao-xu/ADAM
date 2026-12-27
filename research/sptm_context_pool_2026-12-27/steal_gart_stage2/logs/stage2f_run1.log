@@ -1,0 +1,32 @@
+Launched application with com.adam.devprobe bundle identifier.
+Waiting for the application to terminate…
+=== SG_RUN BEGIN stage=2 mode=default ===
+=== STAGE 2F: 70-conn pool_alloc occupancy + steal probe ===
+2026-12-27 17:02:14.715 DevProbe[1623:307207] Successfully load keyboard extensions
+setup complete: 72/72 conns ready (each has qid + nq + sel12 id=1)
+occupy conn[0] qid=1 sel25 kr=0x0 st=0 ms=0
+occupy conn[1] qid=1 sel25 kr=0x0 st=0 ms=0
+occupy conn[2] qid=1 sel25 kr=0x0 st=0 ms=0
+occupy conn[62] qid=1 sel25 kr=0x0 st=0 ms=0
+Phase1 occupy 0..62 summary: status0=63 other=0
+steal-try fresh conn[63] qid=1 sel25 kr=0x0 st=0 ms=0
+steal-try fresh conn[64] qid=1 sel25 kr=0x0 st=0 ms=0
+steal-try fresh conn[65] qid=1 sel25 kr=0x0 st=0 ms=0
+steal-try fresh conn[66] qid=1 sel25 kr=0x0 st=0 ms=0
+steal-try fresh conn[67] qid=1 sel25 kr=0x0 st=0 ms=0
+steal-try fresh conn[68] qid=1 sel25 kr=0x0 st=0 ms=0
+steal-try fresh conn[69] qid=1 sel25 kr=0x0 st=0 ms=0
+Phase2 fresh 63..69 status0 count=7/7
+resubmit conn[0] kr=0x0 st=0 ms=0
+resubmit conn[1] kr=0x0 st=0 ms=0
+resubmit conn[2] kr=0x0 st=0 ms=0
+resubmit conn[3] kr=0x0 st=0 ms=0
+resubmit conn[4] kr=0x0 st=0 ms=0
+resubmit conn[62] kr=0x0 st=0 ms=0
+resubmit conn[63] kr=0x0 st=0 ms=0
+resubmit conn[64] kr=0x0 st=0 ms=0
+resubmit conn[65] kr=0x0 st=0 ms=0
+resubmit conn[69] kr=0x0 st=0 ms=0
+=== STAGE 2F DONE (all 72 conns still open, closing via exit) ===
+=== SG_RUN RET rc=0 ===
+The app terminated with the exit code 0.

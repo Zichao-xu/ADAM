@@ -71,3 +71,15 @@
 - `research/sptm_context_pool_2026-12-27/SHARED_DEVICE_FACTS.md`：共享设备静态/动态事实汇总。
 - `docs/evidence/2026-12-27/poc53_run5_sel25_70ok_sel9_cache.log`：`run5.log` 原始真机输出。
 - 关联文档：`docs/SPTM_COMMAND_SUBMIT_2026-12-27.zh-CN.md`、`research/sptm_context_pool_2026-12-27/PATH_B_CLOSURE.md`。
+
+---
+
+## 4. 并行线 `de081bdc`（`steal_gart` Stage 2）补充归档
+
+> 补充提交时间：2026-12-27 18:14。对应 `research/sptm_context_pool_2026-12-27/steal_gart_stage2/`（含完整源码与 6 份真机日志）。
+> **后台状态说明：** `de081bdc` 会话在归档时仍被协调员通过后台进程 `de_v3` resume 运行中（正在做离线反汇编，后续新产出未包含在本次提交内）。
+
+- **多 `MTLDevice` 路线证伪（`stage2a_run2.log`）：** 66 个 `MTLDevice` 实例全部创建成功，但首个实例原生 CB 提交即触发用户态 `signal 11`（非内核 panic），该路线已放弃。
+- **命名空间问题定位（`stage2b_run1.log` / `stage2e_run1.log`）：** `sel 8` 资源用于 `sel 25` 全部 `status=9`（`out0=9`），因其 rid 在 `AGXShared+0x10` 命名空间，而提交查找 `+0x78`；`sel 12` 才进 `+0x78`。
+- **真实 `cbEntry` 抓包（`stage2d_run1.log`）：** 通过 swizzle `AGXG18PFamilyCommandBuffer.fillCommandBufferArgs` 抓到 64B 真实记录（`u32[0]=4, u32[1]=3`，`+0x10/+0x18` 为递增指针）。
+- **72 连接 `status=0` 与重提交（`stage2f_run1.log`）：** 前 63 连接 63/63 `status=0`，第 64..70 新连接 7/7 `status=0`，随后对老连接 `conn[0..]` 重提交也全部 `status=0`，App 正常 `rc=0` 退出、无 panic。**注意：若 `status=0` 确实触发 `pool_alloc`，重提交会让 `m_contextID=-1` 的受害 GART 重新分配槽位，可能已覆盖偷槽状态。**

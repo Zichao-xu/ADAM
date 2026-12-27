@@ -1,0 +1,29 @@
+Launched application with com.adam.devprobe bundle identifier.
+Waiting for the application to terminate…
+=== SG_RUN BEGIN stage=2 mode=default ===
+=== STAGE 2B (raw type=1 68-conn pool steal probe) nConns=68 mode=default ===
+2026-12-27 16:45:17.179 DevProbe[1568:288818] Successfully load keyboard extensions
+Opened 68/68 independent type=1 conns with queues + 2 raw resources each.
+  node[0] zero-rec sel25 -> kr=0x0 out0=9 ms=0
+  node[0] segRec(ridA=1 ridB=2 cpuB=0x102df8000) sel25 -> kr=0x0 out0=9 ms=0
+  occupy conn[1] qid=1 ridA=1 ridB=2 -> sel25 kr=0x0 out0=9 ms=0
+  occupy conn[2] qid=1 ridA=1 ridB=2 -> sel25 kr=0x0 out0=9 ms=0
+  occupy conn[3] qid=1 ridA=1 ridB=2 -> sel25 kr=0x0 out0=9 ms=0
+  occupy conn[4] qid=1 ridA=1 ridB=2 -> sel25 kr=0x0 out0=9 ms=0
+  occupy conn[13] qid=1 ridA=1 ridB=2 -> sel25 kr=0x0 out0=9 ms=0
+  occupy conn[23] qid=1 ridA=1 ridB=2 -> sel25 kr=0x0 out0=9 ms=0
+  occupy conn[33] qid=1 ridA=1 ridB=2 -> sel25 kr=0x0 out0=9 ms=0
+  occupy conn[43] qid=1 ridA=1 ridB=2 -> sel25 kr=0x0 out0=9 ms=0
+  occupy conn[53] qid=1 ridA=1 ridB=2 -> sel25 kr=0x0 out0=9 ms=0
+  occupy conn[63] qid=1 ridA=1 ridB=2 -> sel25 kr=0x0 out0=9 ms=0
+PhaseB occupy sel25 kr=0 count=63 (conns 1..63).
+  TRIGGER conn[64] fresh GART -> sel25 kr=0x0 out0=9 ms=0
+  TRIGGER conn[65] fresh GART -> sel25 kr=0x0 out0=9 ms=0
+  TRIGGER conn[66] fresh GART -> sel25 kr=0x0 out0=9 ms=0
+  TRIGGER conn[67] fresh GART -> sel25 kr=0x0 out0=9 ms=0
+  post-steal conn[0] zero-rec sel25 -> kr=0x0 out0=9 ms=0
+  post-steal conn[1] zero-rec sel25 -> kr=0x0 out0=9 ms=0
+  post-steal conn[2] zero-rec sel25 -> kr=0x0 out0=9 ms=0
+=== STAGE 2B DONE (all 68 conns kept open, not closed) ===
+=== SG_RUN RET rc=0 ===
+The app terminated with the exit code 0.

@@ -1,0 +1,48 @@
+Launched application with com.adam.devprobe bundle identifier.
+Waiting for the application to terminate…
+=== SG_RUN BEGIN stage=2 mode=default ===
+=== STAGE 2D: swizzle fillCommandBufferArgs + multi-device empty/blit CB ===
+  class AGXG18PFamilyCommandBuffer -> 0x0
+  class AGXG18GFamilyCommandBuffer -> 0x0
+  class IOGPUMetalCommandBuffer -> 0x0
+  sample CB class = AGXG18PFamilyCommandBuffer (0x2798522a8), responds fill=1
+  swizzled IMP 0x494130024be84b88 on AGXG18PFamilyCommandBuffer
+[SWIZZLE] fillCommandBufferArgs args ptr=0x16f5e61a0 q=0x10144da30
+[SWIZZLE]   +00: u32=0x4 u64(if8)=0x300000004
+[SWIZZLE]   +08: u32=0 u64(if8)=0
+[SWIZZLE]   +10: u32=0x466cb990 u64(if8)=0x1466cb990
+[SWIZZLE]   +18: u32=0x466cb9f0 u64(if8)=0x1466cb9f0
+[SWIZZLE]   +20: u32=0 u64(if8)=0
+[SWIZZLE]   +28: u32=0 u64(if8)=0
+[SWIZZLE]   +30: u32=0 u64(if8)=0
+[SWIZZLE]   +38: u32=0 u64(if8)=0
+[SWIZZLE] raw64=0400000003000000000000000000000090b96c4601000000f0b96c46010000000000000000000000000000000000000000000000000000000000000000000000
+  submit 0 status=4 captured=1
+[SWIZZLE] fillCommandBufferArgs args ptr=0x16f5e61a0 q=0x10144da30
+[SWIZZLE]   +00: u32=0x4 u64(if8)=0x300000004
+[SWIZZLE]   +08: u32=0 u64(if8)=0
+[SWIZZLE]   +10: u32=0x466cb9f0 u64(if8)=0x1466cb9f0
+[SWIZZLE]   +18: u32=0x466cbcf0 u64(if8)=0x1466cbcf0
+[SWIZZLE]   +20: u32=0 u64(if8)=0
+[SWIZZLE]   +28: u32=0 u64(if8)=0
+[SWIZZLE]   +30: u32=0 u64(if8)=0
+[SWIZZLE]   +38: u32=0 u64(if8)=0
+[SWIZZLE] raw64=04000000030000000000000000000000f0b96c4601000000f0bc6c46010000000000000000000000000000000000000000000000000000000000000000000000
+  submit 1 status=4 captured=1
+[SWIZZLE] fillCommandBufferArgs args ptr=0x16f55a1a0 q=0x10144da30
+[SWIZZLE]   +00: u32=0x4 u64(if8)=0x300000004
+[SWIZZLE]   +08: u32=0 u64(if8)=0
+[SWIZZLE]   +10: u32=0x466cbcf0 u64(if8)=0x1466cbcf0
+[SWIZZLE]   +18: u32=0x466cb9f0 u64(if8)=0x1466cb9f0
+[SWIZZLE]   +20: u32=0 u64(if8)=0
+[SWIZZLE]   +28: u32=0 u64(if8)=0
+[SWIZZLE]   +30: u32=0 u64(if8)=0
+[SWIZZLE]   +38: u32=0 u64(if8)=0
+[SWIZZLE] raw64=04000000030000000000000000000000f0bc6c4601000000f0b96c46010000000000000000000000000000000000000000000000000000000000000000000000
+  empty CB status=4 captured=1 (if 0, Metal skips fill for empty CB)
+  mdev[0]=0x146674a00
+  mdev[1]=0x146675400
+  mdev[2]=0x146675e00
+  mdev[3]=0x146676800
+  mdev[1] empty CB created 0x146c30000, committing...
+App terminated due to signal 11.

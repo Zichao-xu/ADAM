@@ -1,0 +1,83 @@
+Launched application with com.adam.devprobe bundle identifier.
+Waiting for the application to terminate…
+=== SG_RUN BEGIN stage=2 mode=default ===
+=== STAGE 2A (MTL multi-instance pool steal) wantN=66 param=0 mode=default ===
+2026-12-27 16:39:40.246 DevProbe[1462:282312] Successfully load keyboard extensions
+MTLMG_CreateDevices -> made=66 (of 66)
+  inst[0] lib=0x10f71dd80 err=none
+  inst[0] dev=0x10a648a00 q=0x104d48c40 conn=0x7603 bufVA=0x10000080000 warm1=0x5a000001
+  inst[1] lib=0x10f71dd80 err=none
+  inst[1] dev=0x10a649400 q=0x10a72c000 conn=0x6103 bufVA=0x10000030000 warm1=0x5a010001
+  inst[2] lib=0x10f71dd80 err=none
+  inst[2] dev=0x10a649e00 q=0x10a72cc00 conn=0x451b bufVA=0x10000030000 warm1=0x5a020001
+  inst[3] lib=0x10f71dd80 err=none
+  inst[3] dev=0x10a64a800 q=0x10a72d400 conn=0x6803 bufVA=0x10000030000 warm1=0x5a030001
+  inst[4] lib=0x10f71dd80 err=none
+  inst[5] lib=0x10f71dd80 err=none
+  inst[6] lib=0x10f71dd80 err=none
+  inst[7] lib=0x10f71dd80 err=none
+  inst[8] lib=0x10f71dd80 err=none
+  inst[9] lib=0x10f71dd80 err=none
+  inst[10] lib=0x10f71dd80 err=none
+  inst[11] lib=0x10f71dd80 err=none
+  inst[12] lib=0x10f71dd80 err=none
+  inst[13] lib=0x10f71dd80 err=none
+  inst[14] lib=0x10f71dd80 err=none
+  inst[15] lib=0x10f71dd80 err=none
+  inst[16] lib=0x10f71dd80 err=none
+  inst[16] dev=0x10edaf200 q=0x10ed4fc00 conn=0x8f03 bufVA=0x10000030000 warm1=0x5a100001
+  inst[17] lib=0x10f71dd80 err=none
+  inst[18] lib=0x10f71dd80 err=none
+  inst[19] lib=0x10f71dd80 err=none
+  inst[20] lib=0x10f71dd80 err=none
+  inst[21] lib=0x10f71dd80 err=none
+  inst[22] lib=0x10f71dd80 err=none
+  inst[23] lib=0x10f71dd80 err=none
+  inst[24] lib=0x10f71dd80 err=none
+  inst[25] lib=0x10f71dd80 err=none
+  inst[26] lib=0x10f71dd80 err=none
+  inst[27] lib=0x10f71dd80 err=none
+  inst[28] lib=0x10f71dd80 err=none
+  inst[29] lib=0x10f71dd80 err=none
+  inst[30] lib=0x10f71dd80 err=none
+  inst[31] lib=0x10f71dd80 err=none
+  inst[32] lib=0x10f71dd80 err=none
+  inst[32] dev=0x10f219e00 q=0x10f133c00 conn=0xc403 bufVA=0x10000030000 warm1=0x5a200001
+  inst[33] lib=0x10f71dd80 err=none
+  inst[34] lib=0x10f71dd80 err=none
+  inst[35] lib=0x10f71dd80 err=none
+  inst[36] lib=0x10f71dd80 err=none
+  inst[37] lib=0x10f71dd80 err=none
+  inst[38] lib=0x10f71dd80 err=none
+  inst[39] lib=0x10f71dd80 err=none
+  inst[40] lib=0x10f71dd80 err=none
+  inst[41] lib=0x10f71dd80 err=none
+  inst[42] lib=0x10f71dd80 err=none
+  inst[43] lib=0x10f71dd80 err=none
+  inst[44] lib=0x10f71dd80 err=none
+  inst[45] lib=0x10f71dd80 err=none
+  inst[46] lib=0x10f71dd80 err=none
+  inst[47] lib=0x10f71dd80 err=none
+  inst[48] lib=0x10f71dd80 err=none
+  inst[48] dev=0x10f62ca00 q=0x10f4dbc00 conn=0x10403 bufVA=0x10000030000 warm1=0x5a300001
+  inst[49] lib=0x10f71dd80 err=none
+  inst[50] lib=0x10f71dd80 err=none
+  inst[51] lib=0x10f71dd80 err=none
+  inst[52] lib=0x10f71dd80 err=none
+  inst[53] lib=0x10f71dd80 err=none
+  inst[54] lib=0x10f71dd80 err=none
+  inst[55] lib=0x10f71dd80 err=none
+  inst[56] lib=0x10f71dd80 err=none
+  inst[57] lib=0x10f71dd80 err=none
+  inst[58] lib=0x10f71dd80 err=none
+  inst[59] lib=0x10f71dd80 err=none
+  inst[60] lib=0x10f71dd80 err=none
+  inst[61] lib=0x10f71dd80 err=none
+  inst[62] lib=0x10f71dd80 err=none
+  inst[63] lib=0x10f71dd80 err=none
+  inst[64] lib=0x10f71dd80 err=none
+  inst[64] dev=0x10fd07200 q=0x10fc97c00 conn=0x11b03 bufVA=0x10000030000 warm1=0x5a400001
+  inst[65] lib=0x10f71dd80 err=none
+Prepared 66 independent MTL instances (all retained, never released).
+Sanity warm CB on inst[0] -> r=0
+App terminated due to signal 11.
