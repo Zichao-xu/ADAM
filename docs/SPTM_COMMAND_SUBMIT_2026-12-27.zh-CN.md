@@ -39,3 +39,9 @@
 ## 4. 研究产物归档
 
 代码与离线脚本位于仓库 `research/sptm_context_pool_2026-12-27/`：包含 `stale_tlb_oracle`（只读优先、驻留集绑定、32 位原子访问、带超时保护的 Metal 残留映射/TLB 探测器）、`ios_submit_probe_test_main.mm`（提交链路测试主体）以及离线反汇编辅助脚本。
+
+## 5. 后续会话（`f99330f1`）追加总结
+
+- 完整总结见 [SPTM_PATH_B_SESSION2_2026-12-27.zh-CN.md](SPTM_PATH_B_SESSION2_2026-12-27.zh-CN.md)。
+- 新增硬结论：70/70 `sel 25` `status=0` 真机复现（`sel 12 sIn={1,0x10000}` + `rec={1,1}`）；`sel 9` 删除后旧 VA 残留已定性为**资源缓存池复用**（B0 分到同 `rid`/同 VA），非 stale TLB。
+- 设备结束时保持 `24A437`、无 panic、未重启，互斥锁已释放。

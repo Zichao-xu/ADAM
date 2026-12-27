@@ -1,0 +1,124 @@
+Launched application with com.adam.devprobe bundle identifier.
+Waiting for the application to terminate…
+=== POC53 BEGIN ===
+iOS version: 27.0
+dev=0x13c66c000 q=0x1048893d0 pso=0x104899ac0
+[FIND] MTLMG made=1 conn0=0x450b
+[FIND] default dev _deviceRef conn=0x4a0b
+2026-12-27 16:54:33.500 DevProbe[1608:300043] Successfully load keyboard extensions
+[FIND] conn 0x450b va=0x10000018000 rid=2 Metal-warm=4 zero=0 oth=0
+
+=== TRIAL [BASELINE-1] on mconn=0x450b ===
+[BASELINE-1] A created rid=2 vaA=0x10000018000 pre-del warm=4/4 zero=0 oth=0
+[BASELINE-1] del A rc=0
+[BASELINE-1] post-del(+0ms) OLD VA: comp=1 status=4 warm(A)=4 zero=0 oth=0 gwV=0 staleSuspected=1
+[BASELINE-1] post-del(+5ms) OLD VA: comp=1 status=4 warm(A)=4 zero=0 oth=0 gwV=0 staleSuspected=1
+[BASELINE-1] post-del(+50ms) OLD VA: comp=1 status=4 warm(A)=4 zero=0 oth=0 gwV=0 staleSuspected=1
+[BASELINE-1] AFTER B spray: OLD VA still warm(A)=0 gwV(A)=0 staleSuspected=0
+[BASELINE-1] *** OLD VA A HITS B0 TAG! warm(B0)=4 gwV=0 staleSuspected=1 (A va=0x10000018000 ridB=2) ***
+
+=== TRIAL [BASELINE-2] on mconn=0x450b ===
+[BASELINE-2] A created rid=2 vaA=0x10000018000 pre-del warm=4/4 zero=0 oth=0
+[BASELINE-2] del A rc=0
+[BASELINE-2] post-del(+0ms) OLD VA: comp=1 status=4 warm(A)=4 zero=0 oth=0 gwV=0 staleSuspected=1
+[BASELINE-2] post-del(+5ms) OLD VA: comp=1 status=4 warm(A)=4 zero=0 oth=0 gwV=0 staleSuspected=1
+[BASELINE-2] post-del(+50ms) OLD VA: comp=1 status=4 warm(A)=4 zero=0 oth=0 gwV=0 staleSuspected=1
+[BASELINE-2] AFTER B spray: OLD VA still warm(A)=0 gwV(A)=0 staleSuspected=0
+[BASELINE-2] *** OLD VA A HITS B0 TAG! warm(B0)=4 gwV=0 staleSuspected=1 (A va=0x10000018000 ridB=2) ***
+
+=== STEAL TRIGGER PHASE ===
+Opened 70 conns with queues (qid[0]=1)
+conn[0] sel12 {1,0x10000}: rc=0 id8=1 id12=1
+conn[0] submit v=1 rc=0 kr=0 status=0
+conn[1] sel12 {1,0x10000}: rc=0 id8=1 id12=1
+conn[1] submit v=1 rc=0 kr=0 status=0
+conn[2] sel12 {1,0x10000}: rc=0 id8=1 id12=1
+conn[2] submit v=1 rc=0 kr=0 status=0
+conn[3] submit v=1 rc=0 kr=0 status=0
+conn[4] submit v=1 rc=0 kr=0 status=0
+conn[5] submit v=1 rc=0 kr=0 status=0
+conn[6] submit v=1 rc=0 kr=0 status=0
+conn[7] submit v=1 rc=0 kr=0 status=0
+conn[8] submit v=1 rc=0 kr=0 status=0
+conn[9] submit v=1 rc=0 kr=0 status=0
+conn[10] submit v=1 rc=0 kr=0 status=0
+conn[11] submit v=1 rc=0 kr=0 status=0
+conn[12] submit v=1 rc=0 kr=0 status=0
+conn[13] submit v=1 rc=0 kr=0 status=0
+conn[14] submit v=1 rc=0 kr=0 status=0
+conn[15] submit v=1 rc=0 kr=0 status=0
+conn[16] submit v=1 rc=0 kr=0 status=0
+conn[17] submit v=1 rc=0 kr=0 status=0
+conn[18] submit v=1 rc=0 kr=0 status=0
+conn[19] submit v=1 rc=0 kr=0 status=0
+conn[20] submit v=1 rc=0 kr=0 status=0
+conn[21] submit v=1 rc=0 kr=0 status=0
+conn[22] submit v=1 rc=0 kr=0 status=0
+conn[23] submit v=1 rc=0 kr=0 status=0
+conn[24] submit v=1 rc=0 kr=0 status=0
+conn[25] submit v=1 rc=0 kr=0 status=0
+conn[26] submit v=1 rc=0 kr=0 status=0
+conn[27] submit v=1 rc=0 kr=0 status=0
+conn[28] submit v=1 rc=0 kr=0 status=0
+conn[29] submit v=1 rc=0 kr=0 status=0
+conn[30] submit v=1 rc=0 kr=0 status=0
+conn[31] submit v=1 rc=0 kr=0 status=0
+conn[32] submit v=1 rc=0 kr=0 status=0
+conn[33] submit v=1 rc=0 kr=0 status=0
+conn[34] submit v=1 rc=0 kr=0 status=0
+conn[35] submit v=1 rc=0 kr=0 status=0
+conn[36] submit v=1 rc=0 kr=0 status=0
+conn[37] submit v=1 rc=0 kr=0 status=0
+conn[38] submit v=1 rc=0 kr=0 status=0
+conn[39] submit v=1 rc=0 kr=0 status=0
+conn[40] submit v=1 rc=0 kr=0 status=0
+conn[41] submit v=1 rc=0 kr=0 status=0
+conn[42] submit v=1 rc=0 kr=0 status=0
+conn[43] submit v=1 rc=0 kr=0 status=0
+conn[44] submit v=1 rc=0 kr=0 status=0
+conn[45] submit v=1 rc=0 kr=0 status=0
+conn[46] submit v=1 rc=0 kr=0 status=0
+conn[47] submit v=1 rc=0 kr=0 status=0
+conn[48] submit v=1 rc=0 kr=0 status=0
+conn[49] submit v=1 rc=0 kr=0 status=0
+conn[50] submit v=1 rc=0 kr=0 status=0
+conn[51] submit v=1 rc=0 kr=0 status=0
+conn[52] submit v=1 rc=0 kr=0 status=0
+conn[53] submit v=1 rc=0 kr=0 status=0
+conn[54] submit v=1 rc=0 kr=0 status=0
+conn[55] submit v=1 rc=0 kr=0 status=0
+conn[56] submit v=1 rc=0 kr=0 status=0
+conn[57] submit v=1 rc=0 kr=0 status=0
+conn[58] submit v=1 rc=0 kr=0 status=0
+conn[59] submit v=1 rc=0 kr=0 status=0
+conn[60] submit v=1 rc=0 kr=0 status=0
+conn[61] submit v=1 rc=0 kr=0 status=0
+conn[62] submit v=1 rc=0 kr=0 status=0
+conn[63] submit v=1 rc=0 kr=0 status=0
+conn[64] submit v=1 rc=0 kr=0 status=0
+conn[65] submit v=1 rc=0 kr=0 status=0
+conn[66] submit v=1 rc=0 kr=0 status=0
+conn[67] submit v=1 rc=0 kr=0 status=0
+conn[68] submit v=1 rc=0 kr=0 status=0
+conn[69] submit v=1 rc=0 kr=0 status=0
+Submit ok(kr=0) = 70, status=0 count = 70 / 70
+
+=== TRIAL [POST-STEAL-1] on mconn=0x450b ===
+[POST-STEAL-1] A created rid=2 vaA=0x10000018000 pre-del warm=4/4 zero=0 oth=0
+[POST-STEAL-1] del A rc=0
+[POST-STEAL-1] post-del(+0ms) OLD VA: comp=1 status=4 warm(A)=4 zero=0 oth=0 gwV=0 staleSuspected=1
+[POST-STEAL-1] post-del(+5ms) OLD VA: comp=1 status=4 warm(A)=4 zero=0 oth=0 gwV=0 staleSuspected=1
+[POST-STEAL-1] post-del(+50ms) OLD VA: comp=1 status=4 warm(A)=4 zero=0 oth=0 gwV=0 staleSuspected=1
+[POST-STEAL-1] AFTER B spray: OLD VA still warm(A)=0 gwV(A)=0 staleSuspected=0
+[POST-STEAL-1] *** OLD VA A HITS B0 TAG! warm(B0)=4 gwV=0 staleSuspected=1 (A va=0x10000018000 ridB=2) ***
+
+=== TRIAL [POST-STEAL-2] on mconn=0x450b ===
+[POST-STEAL-2] A created rid=2 vaA=0x10000018000 pre-del warm=4/4 zero=0 oth=0
+[POST-STEAL-2] del A rc=0
+[POST-STEAL-2] post-del(+0ms) OLD VA: comp=1 status=4 warm(A)=4 zero=0 oth=0 gwV=0 staleSuspected=1
+[POST-STEAL-2] post-del(+5ms) OLD VA: comp=1 status=4 warm(A)=4 zero=0 oth=0 gwV=0 staleSuspected=1
+[POST-STEAL-2] post-del(+50ms) OLD VA: comp=1 status=4 warm(A)=4 zero=0 oth=0 gwV=0 staleSuspected=1
+[POST-STEAL-2] AFTER B spray: OLD VA still warm(A)=0 gwV(A)=0 staleSuspected=0
+[POST-STEAL-2] *** OLD VA A HITS B0 TAG! warm(B0)=4 gwV=0 staleSuspected=1 (A va=0x10000018000 ridB=2) ***
+=== POC53 DONE ===
+The app terminated with the exit code 0.
