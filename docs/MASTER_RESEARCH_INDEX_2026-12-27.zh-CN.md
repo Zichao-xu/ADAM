@@ -6,6 +6,12 @@
 
 ---
 
+
+> **最新离线更新（20:35 追加，见 `docs/SPTM_OFFLINE_RE_SESSION3_2026-12-27.zh-CN.md`）**：
+> - 已离线闭环证实 **`sel 25`（`clientType=1`）分配的是 `AGXBlockFence`（meta `0xb901fc0`、实例 vptr `0x7f23458`、prepare `0x84e9ac4`），全程不调用 `pool_alloc`**；四个 accelerator 家族的 `vt+0x5c0` 相同。因此 `sel 25 status=0`（含 Stage 2F 72/72）**不代表占了 context pool 槽或发生偷槽**。
+> - `pool_release` 反汇编复核：只减 `refcount` 并在满标志下通知/释放 GART，**不写 `free_stack`**；下文 2.4 节关于 `pool_release` 回收进 `free_stack` 的旧描述作废。
+> - `pool+0x28` 是带 generation 位域的句柄数组，不是裸 ctx 数组；`0x856557c` 会把 `owner[ctx]` 清零并 `m_contextID=-1`。
+
 ## 0. 一句话现状
 
 - **无 SPTM bypass 的路线（借权 / RemoteCall）已到达天花板**：KRW、`/var/jb` 写入、RemoteCall 进 root daemon 执行平台二进制均打通；但 RO zone（`ucred` / `proc_ro` / MAC `label`）不可写，`hook..execve` 内核沙盒钩子拒绝非 `launchd` 父进程拉起未登记二进制（开发证书重签也照样 `SIGKILL(9)`）。完整越狱（Sileo + 原生 dylib）仍必须破 **SPTM / UAT 或代码签名链**。
