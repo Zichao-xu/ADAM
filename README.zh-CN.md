@@ -40,6 +40,10 @@
   - 正式安装的开发签名 App（`DevProbe`）从 `dtdeviceinfod` spawn 时 `posix_spawn` 返回 `rc=0`（子进程 `uid=0`），但随后在 `execve` 阶段被内核 Sandbox 以 `SIGKILL(9)` 杀死：`only launchd is allowed to spawn untrusted binaries`。对照 `/sbin/mount` 正常退出 `0`，目标线程完整恢复（`passed=1`）。
   - 同时记录 RO 只读 zone 内改 label/cred 触发 panic 的证据、iOS arm64 变参 ABI 对 RemoteCall 的影响，以及线程索引稳定性结论。下一步拟测：从 `launchd`（PID 1）执行 spawn。
 
+- **[2026-12-27 更新：AGX 裸连接命令提交链路与 SPTM 上下文池研究](docs/SPTM_COMMAND_SUBMIT_2026-12-27.zh-CN.md)** · [English](docs/SPTM_COMMAND_SUBMIT_2026-12-27.md)
+  - 真机打通 `clientType=1` 裸连接完整提交链（`sel 25` 返回 `status=0`），查明通知队列绑定与 `+0x78` 资源命名空间要求。
+  - 记录上下文池 `refcount`/`full_flag` 偷槽条件，并在 `research/sptm_context_pool_2026-12-27/` 归档 Metal 残留映射探测器与测试代码。
+
 ## 致谢与许可
 
 ADAM 基于 **Terminus** 开发。仓库附有 [GNU GPL v3 许可文本](LICENSE.txt)。

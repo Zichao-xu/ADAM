@@ -1,0 +1,37 @@
+Launched application with com.adam.devprobe bundle identifier.
+Waiting for the application to terminate…
+=== PO_STALE BEGIN ===
+iOS version: 27.0
+[T] open type=1 conn=0x4807 kr=0x0
+[T] queue qid=1 nqId=1 bind kr=0x0
+[T] sel12 { 0x10000, 0 } -> kr=0x0 out0=0x100d9c000 id8=65536 id12=1
+[T] sel12 { 0x10000, 0x1 } -> kr=0x0 out0=0x100dac000 id8=65536 id12=2
+[T] sel12 { 0x10000, 0x2 } -> kr=0x0 out0=0x100dbc000 id8=65536 id12=3
+[T] sel12 { 0x10000, 0x10 } -> kr=0x0 out0=0x100dcc000 id8=65536 id12=4
+[T] sel12 { 0x1, 0x10000 } -> kr=0x0 out0=0x100d44000 id8=1 id12=5
+[T] sel12 { 0x100, 0x10000 } -> kr=0x0 out0=0x100ddc000 id8=256 id12=6
+[T] sel12 { 0, 0x10000 } -> kr=0xe00002bd out0=0x765c80019208f0a4 id8=0 id12=0
+[T] sel12 { 0x100, 0 } -> kr=0x0 out0=0x100de0000 id8=256 id12=7
+[T] sel12 { 0x10, 0x10000 } -> kr=0x0 out0=0x100de4000 id8=16 id12=8
+[T] sel12 { 0x1000, 0x10000 } -> kr=0x0 out0=0x100de8000 id8=4096 id12=9
+[T] submit idA=65536 idB=14270464 sub=0 -> RET kr=0x0 status=9
+[T] submit idA=65536 idB=14270464 sub=1 -> RET kr=0x0 status=9
+[T] submit idA=65536 idB=14336000 sub=0 -> RET kr=0x0 status=9
+[T] submit idA=65536 idB=14336000 sub=1 -> RET kr=0x0 status=9
+[T] submit idA=65536 idB=14401536 sub=0 -> RET kr=0x0 status=9
+[T] submit idA=65536 idB=14401536 sub=1 -> RET kr=0x0 status=9
+[T] submit idA=65536 idB=14467072 sub=0 -> RET kr=0x0 status=9
+[T] submit idA=65536 idB=14467072 sub=1 -> RET kr=0x0 status=9
+[T] submit idA=1 idB=13910016 sub=0 -> RET kr=0x0 status=9
+[T] submit idA=1 idB=13910016 sub=1 -> RET kr=0x0 status=0
+[T] submit idA=256 idB=14532608 sub=0 -> RET kr=0x0 status=9
+[T] submit idA=256 idB=14532608 sub=1 -> RET kr=0x0 status=9
+[T] submit idA=256 idB=14548992 sub=0 -> RET kr=0x0 status=9
+[T] submit idA=256 idB=14548992 sub=1 -> RET kr=0x0 status=9
+[T] submit idA=16 idB=14565376 sub=0 -> RET kr=0x0 status=9
+[T] submit idA=16 idB=14565376 sub=1 -> RET kr=0x0 status=9
+[T] submit idA=4096 idB=14581760 sub=0 -> RET kr=0x0 status=9
+[T] submit idA=4096 idB=14581760 sub=1 -> RET kr=0x0 status=9
+=== PO_STALE DONE ===
+2026-12-27 16:40:49.440 DevProbe[1531:284049] Successfully load keyboard extensions
+The app terminated with the exit code 0.

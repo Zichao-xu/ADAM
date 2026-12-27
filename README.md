@@ -40,6 +40,10 @@ A research target alone does not establish a working jailbreak on a particular d
   - Installed Apple Development–signed app (`DevProbe`) spawned from `dtdeviceinfod` returns `posix_spawn rc=0` (child `uid=0`), then is killed by kernel Sandbox with `SIGKILL (9)` before `main()`: `only launchd is allowed to spawn untrusted binaries`. Control `/sbin/mount` exits `0`; target thread restored (`passed=1`).
   - Also documents RO-zone label/credential KRW panic evidence, iOS arm64 variadic ABI pitfalls in RemoteCall, and thread-index stability findings. Next proposed test: spawn from `launchd` (PID 1).
 
+- **[2026-12-27 update: AGX raw command submission & SPTM context-pool research](docs/SPTM_COMMAND_SUBMIT_2026-12-27.md)** · [简体中文](docs/SPTM_COMMAND_SUBMIT_2026-12-27.zh-CN.md)
+  - Verified on-device `clientType=1` command submission (`sel 25` returning `status=0`) with queue/notification-queue binding and `+0x78` namespace resource IDs.
+  - Documented context-ID pool `refcount`/`full_flag` behavior for Path B slot stealing and archived the Metal stale-mapping oracle and probe harness under `research/sptm_context_pool_2026-12-27/`.
+
 ## Credits and license
 
 ADAM builds on **Terminus**. The repository includes the [GNU GPL v3](LICENSE.txt).
