@@ -1,0 +1,52 @@
+diff --git a/Cyanide.xcodeproj/project.pbxproj b/Cyanide.xcodeproj/project.pbxproj
+index 385c4ca..0cf6991 100644
+--- a/Cyanide.xcodeproj/project.pbxproj
++++ b/Cyanide.xcodeproj/project.pbxproj
+@@ -36,7 +36,6 @@
+ 			dstPath = "";
+ 			dstSubfolderSpec = 13;
+ 			files = (
+-				CC0C0A01000000000000000C /* CyanideControls.appex in Embed Foundation Extensions */,
+ 			);
+ 			name = "Embed Foundation Extensions";
+ 			runOnlyForDeploymentPostprocessing = 0;
+@@ -149,12 +148,10 @@
+ 				AAA297742F72D439000B5902 /* Frameworks */,
+ 				AAA297752F72D439000B5902 /* Resources */,
+ 				AAA2989D2F7418CC000B5902 /* CopyFiles */,
+-				CC0C0A01000000000000000D /* Embed Foundation Extensions */,
+ 			);
+ 			buildRules = (
+ 			);
+ 			dependencies = (
+-				CC0C0A01000000000000000F /* PBXTargetDependency */,
+ 			);
+ 			fileSystemSynchronizedGroups = (
+ 				AAA297792F72D439000B5902 /* Cyanide */,
+@@ -337,7 +334,7 @@
+ 					"-lcompression",
+ 					"-lz",
+ 				);
+-				PRODUCT_BUNDLE_IDENTIFIER = "com.zeroxjf.ios-cyanide1";
++				PRODUCT_BUNDLE_IDENTIFIER = "com.adam.cyanide";
+ 				PRODUCT_NAME = Cyanide;
+ 				PROVISIONING_PROFILE_SPECIFIER = "";
+ 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+@@ -405,7 +402,7 @@
+ 					"-lcompression",
+ 					"-lz",
+ 				);
+-				PRODUCT_BUNDLE_IDENTIFIER = "com.zeroxjf.ios-cyanide1";
++				PRODUCT_BUNDLE_IDENTIFIER = "com.adam.cyanide";
+ 				PRODUCT_NAME = Cyanide;
+ 				PROVISIONING_PROFILE_SPECIFIER = "";
+ 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+@@ -601,7 +598,7 @@
+ 					"-lcompression",
+ 					"-lz",
+ 				);
+-				PRODUCT_BUNDLE_IDENTIFIER = "com.zeroxjf.ios-cyanide1";
++				PRODUCT_BUNDLE_IDENTIFIER = "com.adam.cyanide";
+ 				PRODUCT_NAME = Cyanide;
+ 				PROVISIONING_PROFILE_SPECIFIER = "";
+ 				STRING_CATALOG_GENERATE_SYMBOLS = YES;

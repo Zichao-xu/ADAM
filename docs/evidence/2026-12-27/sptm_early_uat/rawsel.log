@@ -1,0 +1,25 @@
+Launched application with com.adam.devprobe bundle identifier.
+Waiting for the application to terminate…
+=== UAT_STAGE_BEGIN rawsel ===
+2026-12-27 14:53:12.487 DevProbe[1148:188185] === UAT_STAGE_BEGIN rawsel ===
+open kr=0x0 conn=0x4807
+sel2 kr=0x0 sz=536 00:102fa0000 08:800000008 10:8000000000 18:400000000 
+sel3 kr=0x0 sz=8 00:0 
+sel4 kr=0x0 sz=32 00:484a185d 08:102fb4000 10:102fa8000 18:4000 
+sel5 kr=0x0 sz=16 00:484a185e 08:494a185e 
+sel8 type=0x0 len=65536 kr=0xe00002bc outSz=256 rid=0x0 00:0 08:0 10:0 18:0 20:0 28:0 30:0 38:0 40:0 48:0 50:0 58:0 
+sel8 type=0x0 len=65536 kr=0xe00002bc outSz=256 rid=0x0 00:0 08:0 10:0 18:0 20:0 28:0 30:0 38:0 40:0 48:0 50:0 58:0 
+sel8 type=0x40 len=1048576 kr=0xe00002be outSz=256 rid=0x0 00:0 08:0 10:0 18:0 20:0 28:0 30:0 38:0 40:0 48:0 50:0 58:0 
+
+=== UAT_STAGE_END rawsel ===
+2026-12-27 14:53:12.489 DevProbe[1148:188185] open kr=0x0 conn=0x4807
+sel2 kr=0x0 sz=536 00:102fa0000 08:800000008 10:8000000000 18:400000000 
+sel3 kr=0x0 sz=8 00:0 
+sel4 kr=0x0 sz=32 00:484a185d 08:102fb4000 10:102fa8000 18:4000 
+sel5 kr=0x0 sz=16 00:484a185e 08:494a185e 
+sel8 type=0x0 len=65536 kr=0xe00002bc outSz=256 rid=0x0 00:0 08:0 10:0 18:0 20:0 28:0 30:0 38:0 40:0 48:0 50:0 58:0 
+sel8 type=0x0 len=65536 kr=0xe00002bc outSz=256 rid=0x0 00:0 08:0 10:0 18:0 20:0 28:0 30:0 38:0 40:0 48:0 50:0 58:0 
+sel8 type=0x40 len=1048576 kr=0xe00002be outSz=256 rid=0x0 00:0 08:0 10:0 18:0 20:0 28:0 30:0 38:0 40:0 48:0 50:0 58:0 
+2026-12-27 14:53:12.489 DevProbe[1148:188185] === UAT_STAGE_END rawsel ===
+2026-12-27 14:53:12.513 DevProbe[1148:188127] Successfully load keyboard extensions
+The app terminated with the exit code 0.

@@ -1,0 +1,761 @@
+diff --git a/demo/app/jb_probe.m b/demo/app/jb_probe.m
+index 71d17aa..10c1937 100644
+--- a/demo/app/jb_probe.m
++++ b/demo/app/jb_probe.m
+@@ -1,3 +1,4 @@
++#include <dirent.h>
+ #import "jb_probe.h"
+ #import "krw.h"
+ #import "sandbox_token.h"
+@@ -1177,12 +1178,159 @@ static void CheckRootOpsResult(void)
+     }
+ }
+ 
++static BOOL DPSWriteBytesPOSIX(const char *path, const void *bytes, size_t len) {
++    int fd = open(path, O_WRONLY | O_CREAT | O_TRUNC, 0644);
++    if (fd < 0) return NO;
++    ssize_t n = write(fd, bytes, len);
++    close(fd);
++    return n == (ssize_t)len;
++}
++
++static BOOL PrepareDevProbeSmallJobs(void)
++{
++    @autoreleasepool {
++        NSString *knownBin = @"/private/var/containers/Bundle/Application/C3E3AFA9-484B-4254-B3E4-8BB4B4511DB2/DevProbe.app/DevProbe";
++        NSString *binPath = nil;
++        struct stat st;
++        if (stat(knownBin.fileSystemRepresentation, &st) == 0) {
++            binPath = knownBin;
++        } else {
++            const char *baseC = "/private/var/containers/Bundle/Application";
++            DIR *bd = opendir(baseC);
++            if (bd) {
++                struct dirent *be = NULL;
++                while ((be = readdir(bd)) != NULL) {
++                    if (be->d_name[0] == '.') continue;
++                    NSString *cand = [NSString stringWithFormat:@"%s/%s/DevProbe.app/DevProbe", baseC, be->d_name];
++                    if (stat(cand.fileSystemRepresentation, &st) == 0) { binPath = cand; break; }
++                }
++                closedir(bd);
++            }
++        }
++
++        const char *dataRootC = "/private/var/mobile/Containers/Data/Application";
++        NSString *dataDir = nil;
++        const char *needle = "com.adam.devprobe";
++        size_t nlen = strlen(needle);
++        errno = 0;
++        DIR *dd = opendir(dataRootC);
++        int dirOpenErrno = errno;
++        int scanned = 0, metaOpened = 0;
++        if (dd) {
++            struct dirent *de = NULL;
++            while ((de = readdir(dd)) != NULL) {
++                if (de->d_name[0] == '.') continue;
++                scanned++;
++                char mp[512];
++                snprintf(mp, sizeof mp, "%s/%s/.com.apple.mobile_container_manager.metadata.plist", dataRootC, de->d_name);
++                int mfd = open(mp, O_RDONLY);
++                if (mfd < 0) continue;
++                metaOpened++;
++                char mbuf[16384];
++                ssize_t mn = read(mfd, mbuf, sizeof mbuf);
++                close(mfd);
++                if (mn > 0) {
++                    for (ssize_t i = 0; i + (ssize_t)nlen <= mn; i++) {
++                        if (memcmp(mbuf + i, needle, nlen) == 0) {
++                            dataDir = [NSString stringWithFormat:@"%s/%s", dataRootC, de->d_name];
++                            break;
++                        }
++                    }
++                }
++                if (dataDir) break;
++            }
++            closedir(dd);
++        }
++        if (!dataDir) {
++            const char *knownData = "/private/var/mobile/Containers/Data/Application/5561089F-ADC3-4320-B72D-71141918973D";
++            struct stat kst;
++            int krc = stat(knownData, &kst);
++            PLog(@"DP_SMALL_DATA_POSIX_FALLBACK statRc=%d errno=%d", krc, errno);
++            if (krc == 0) dataDir = [NSString stringWithUTF8String:knownData];
++        }
++        PLog(@"DP_SMALL_POSIX_SCAN scanned=%d metaOpened=%d dirErrno=%d dataDir=%@", scanned, metaOpened, dirOpenErrno, dataDir ?: @"(nil)");
++
++        if (!dataDir) {
++            dataDir = [NSTemporaryDirectory() stringByDeletingLastPathComponent];
++            PLog(@"DP_SMALL_DATA_FALLBACK use App container parent=%@", dataDir);
++        }
++        PLog(@"DP_SMALL_PATH_DISCOVERY bin=%@ dataDir=%@", binPath ?: @"(nil)", dataDir ?: @"(nil)");
++        if (!binPath || !dataDir) return NO;
++        int localStat = stat(binPath.fileSystemRepresentation, &st);
++        PLog(@"DP_SMALL_LOCAL_STAT rc=%d mode=0%o size=%lld errno=%d", localStat,
++             localStat == 0 ? (unsigned)(st.st_mode & 07777) : 0,
++             localStat == 0 ? (long long)st.st_size : -1LL, errno);
++
++        NSString *dataTmp = [dataDir stringByAppendingPathComponent:@"tmp"];
++        NSString *jobAPath = @"/tmp/dp_job.json";
++        NSString *jobBPath = [dataTmp stringByAppendingPathComponent:@"dp_job.json"];
++        NSString *jobAOut = @"/tmp/dp_result.json";
++        NSString *jobBOut = [dataTmp stringByAppendingPathComponent:@"dp_result.json"];
++        NSString *jobAJson = [NSString stringWithFormat:
++            @"{\"output\":\"%s\",\"steps\":[{\"id\":\"mount\",\"path\":\"/sbin/mount\",\"args\":[],\"timeout_sec\":5}]}", jobAOut.UTF8String];
++        NSString *jobBJson = [NSString stringWithFormat:
++            @"{\"output\":\"%s\",\"steps\":[{\"id\":\"mount\",\"path\":\"/sbin/mount\",\"args\":[],\"timeout_sec\":5}]}", jobBOut.UTF8String];
++
++        BOOL okA = DPSWriteBytesPOSIX(jobAPath.UTF8String, jobAJson.UTF8String, strlen(jobAJson.UTF8String));
++        BOOL okB = DPSWriteBytesPOSIX(jobBPath.UTF8String, jobBJson.UTF8String, strlen(jobBJson.UTF8String));
++        struct stat stA, stB;
++        int srA = stat(jobAPath.fileSystemRepresentation, &stA);
++        int srB = stat(jobBPath.fileSystemRepresentation, &stB);
++        PLog(@"DP_SMALL_JOB_A write=%d statRc=%d mode=0%o size=%lld errno=%d path=%@ content=%@", okA, srA,
++             srA == 0 ? (unsigned)(stA.st_mode & 07777) : 0, srA == 0 ? (long long)stA.st_size : -1LL, errno, jobAPath, jobAJson);
++        PLog(@"DP_SMALL_JOB_B write=%d statRc=%d mode=0%o size=%lld path=%@ content=%@", okB, srB,
++             srB == 0 ? (unsigned)(stB.st_mode & 07777) : 0, srB == 0 ? (long long)stB.st_size : -1LL, jobBPath, jobBJson);
++        if (!okA || !okB || srA != 0 || srB != 0) return NO;
++
++        for (NSString *out in @[jobAOut, jobBOut, @"/private/tmp/dp_result.json", @"/var/tmp/dp_result.json",
++                                @"/private/var/jb/dp_small_summary.plist", @"/private/var/jb/dps_out.bin"]) {
++            unlink(out.fileSystemRepresentation);
++        }
++
++        NSMutableData *payload = [NSMutableData dataWithLength:0x1000];
++        uint8_t *bytes = payload.mutableBytes;
++        strncpy((char *)bytes + 0x000, binPath.UTF8String, 0x1ff);
++        strcpy((char *)bytes + 0x200, "--job");
++        strncpy((char *)bytes + 0x220, jobAPath.UTF8String, 0xdf);
++        strncpy((char *)bytes + 0x300, jobBPath.UTF8String, 0x1ff);
++        strcpy((char *)bytes + 0x3e0, "--metal-stress");
++        strcpy((char *)bytes + 0x400, "--duration");
++        strcpy((char *)bytes + 0x420, "20");
++        strcpy((char *)bytes + 0x440, "--workers");
++        strcpy((char *)bytes + 0x460, "4");
++        NSString *payloadPath = @"/private/var/jb/dp_small_payload.bin";
++        BOOL pw = DPSWriteBytesPOSIX(payloadPath.UTF8String, bytes, 0x1000);
++        chmod(payloadPath.fileSystemRepresentation, 0644);
++        struct stat pst;
++        int psr = stat(payloadPath.fileSystemRepresentation, &pst);
++        PLog(@"DP_SMALL_PAYLOAD staged write=%d statRc=%d size=%lld", pw, psr,
++             psr == 0 ? (long long)pst.st_size : -1LL);
++        if (!pw || psr != 0 || pst.st_size != 0x1000) return NO;
++
++        NSDictionary *cfg = @{
++            @"binPath": binPath, @"jobAPath": jobAPath, @"jobBPath": jobBPath,
++            @"jobAOut": jobAOut, @"jobBOut": jobBOut, @"payloadPath": payloadPath,
++        };
++        BOOL cw = [cfg writeToFile:@"/private/var/jb/dp_small_cfg.plist" atomically:YES];
++        NSDictionary *rb = [NSDictionary dictionaryWithContentsOfFile:@"/private/var/jb/dp_small_cfg.plist"];
++        PLog(@"DP_SMALL_CFG written=%d readback=%d", cw, rb.count == 6);
++        return cw && rb.count == 6;
++    }
++}
++
+ static void RunRemoteProbe(void)
+ {
+     @autoreleasepool {
+         PLog(@"== JB REMOTE PROBE START pid=%d args=%@", getpid(),
+              NSProcessInfo.processInfo.arguments);
+         EnsureSandboxTokens();
++        if ([NSProcessInfo.processInfo.arguments containsObject:@"--rc-dp-small"]) {
++            if (!PrepareDevProbeSmallJobs()) {
++                PLog(@"DP_SMALL_PREP FAILED before KRW/RemoteCall");
++                SaveStatus(@"FAIL dp-small prep");
++                return;
++            }
++        }
+         // Pre-stage executable helper in mobile-owned /private/var/jb so the
+         // root daemon only needs posix_spawn (no chmod on bundle container).
+         NSString *jbDir = @"/private/var/jb";
+@@ -1242,7 +1390,11 @@ static void RunRemoteProbe(void)
+         }
+         // Flip AMFI kernel-side policy gate BEFORE attaching so the root
+         // daemon's posix_spawn of our signed binary can be re-tested live.
+-        ToggleAmfiPolicyGate();
++        if (![NSProcessInfo.processInfo.arguments containsObject:@"--rc-dp-small"]) {
++            ToggleAmfiPolicyGate();
++        } else {
++            PLog(@"DP_SMALL_SKIP_AMFI_GATE_WRITE (clean kernel data)");
++        }
+         if ([NSProcessInfo.processInfo.arguments containsObject:@"--rc-clear-sbx"]) {
+             KRWInfo info = krw_info();
+             uint64_t head = 0;
+@@ -1357,22 +1509,13 @@ static void RunRemoteProbe(void)
+             RCDuoWorkerIOClose(&io);
+         }
+         CheckRootOpsResult();
+-        if ([NSProcessInfo.processInfo.arguments containsObject:@"--rc-dp2"]) {
+-            NSString *rep = [NSString stringWithContentsOfFile:@"/private/var/jb/dp_report.txt" encoding:NSUTF8StringEncoding error:nil];
+-            PLog(@"DP_REPORT_BEGIN\n%@\nDP_REPORT_END", rep ?: @"(unreadable)");
+-            NSData *stD = [NSData dataWithContentsOfFile:@"/private/var/jb/dp_st.bin"];
+-            NSMutableString *hx = [NSMutableString string];
+-            if (stD) {
+-                const uint32_t *p32 = (const uint32_t *)stD.bytes;
+-                for (NSUInteger i = 0; i + 4 <= stD.length; i += 4) {
+-                uint32_t st = p32[i/4];
+-                unsigned sig = st & 0x7f;
+-                if (sig == 0) [hx appendFormat:@"[0x%04x exit=%u] ", st, (st >> 8) & 0xff];
+-                else if (sig != 0x7f) [hx appendFormat:@"[0x%04x term_signal=%u] ", st, sig];
+-                else [hx appendFormat:@"[0x%04x stopped sig=%u] ", st, (st >> 8) & 0xff];
+-            }
+-            }
+-            PLog(@"DP_ST_HEX len=%lu %@", (unsigned long)stD.length, hx);
++        if ([NSProcessInfo.processInfo.arguments containsObject:@"--rc-dp-small"]) {
++            NSDictionary *sum = [NSDictionary dictionaryWithContentsOfFile:@"/private/var/jb/dp_small_summary.plist"];
++            PLog(@"DP_SMALL_SUMMARY %@", sum.description ?: @"(nil)");
++            NSString *jsonA = sum[@"resultJSONA"];
++            NSString *jsonB = sum[@"resultJSONB"];
++            if (jsonA.length) PLog(@"FINAL_DEVPROBE_JSON_A path=%@ >>>\n%@\n<<<END", sum[@"resultPathA"], jsonA);
++            if (jsonB.length) PLog(@"FINAL_DEVPROBE_JSON_B path=%@ >>>\n%@\n<<<END", sum[@"resultPathB"], jsonB);
+         }
+         ScanKernelAmfiLogs();
+         PLog(@"krw_deinit=%d", krw_deinit());
+diff --git a/demo/app/remotecall/duo_milestone.m b/demo/app/remotecall/duo_milestone.m
+index 678609f..1d812d4 100644
+--- a/demo/app/remotecall/duo_milestone.m
++++ b/demo/app/remotecall/duo_milestone.m
+@@ -17,6 +17,7 @@
+ #import <sys/proc.h>
+ #import <sys/sysctl.h>
+ #import <sys/stat.h>
++#import <string.h>
+ #import <sys/ucontext.h>
+ #import <unistd.h>
+ 
+@@ -9366,6 +9367,372 @@ static BOOL RCDuoWriteClean80(
+     return YES;
+ }
+ 
++static void DPSWriteSummary(NSMutableDictionary *summary, NSDictionary *extra) {
++    if (extra) [summary addEntriesFromDictionary:extra];
++    [summary writeToFile:@"/private/var/jb/dp_small_summary.plist" atomically:YES];
++}
++
++static NSString *DPSReadResultFile(NSArray<NSString *> *paths, NSString **foundPath) {
++    for (NSString *p in paths) {
++        NSData *d = [NSData dataWithContentsOfFile:p];
++        if (d.length > 0) {
++            NSString *s = [[NSString alloc] initWithData:d encoding:NSUTF8StringEncoding];
++            if (s.length > 0) {
++                if (foundPath) *foundPath = p;
++                return s;
++            }
++        }
++    }
++    return nil;
++}
++
++// DevProbe single-step test: every target operation below is one standalone
++// libc function via RCDuoRemoteDispatch. No loops execute inside the target
++// thread; all waits happen on the App side between individual waitpid calls.
++static NSData *DPSReadTargetViaWrite(
++    RCDuoPACSigner *signer, uint64_t targetThread,
++    uint64_t targetOriginalOptions, mach_port_t exceptionPort,
++    RCDuoExceptionMessage *pending, BOOL *pendingActive,
++    uint64_t writeFn, uint64_t outFd, uint64_t remoteAddr, size_t len,
++    uint64_t *fileOffset, krw_log_block_t logger, NSError **error) {
++    uint64_t arguments[8] = {outFd, remoteAddr, (uint64_t)len, 0, 0, 0, 0, 0};
++    uint64_t result = 0;
++    uint64_t off = *fileOffset;
++    if (!RCDuoRemoteDispatch(signer, targetThread, targetOriginalOptions,
++            exceptionPort, pending, pendingActive, writeFn, arguments, 3,
++            NULL, 0, &result, logger, error, @"dps:writeBack")) return nil;
++    if ((long long)result != (long long)len) return nil;
++    *fileOffset = off + len;
++    NSData *whole = [NSData dataWithContentsOfFile:@"/private/var/jb/dps_out.bin"];
++    if (!whole || whole.length < off + len) return nil;
++    return [whole subdataWithRange:NSMakeRange((NSUInteger)off, (NSUInteger)len)];
++}
++
++static BOOL RCDuoRunDevProbeSmallStep(
++    RCDuoPACSigner *signer, uint64_t targetThread,
++    uint64_t targetOriginalOptions, mach_port_t exceptionPort,
++    RCDuoExceptionMessage *pending, BOOL *pendingActive,
++    uint64_t setjmpFn, krw_log_block_t logger, NSError **error) {
++    @autoreleasepool {
++        NSMutableDictionary *summary = [NSMutableDictionary dictionary];
++        NSDictionary *cfg = [NSDictionary dictionaryWithContentsOfFile:@"/private/var/jb/dp_small_cfg.plist"];
++        NSString *payloadPath = cfg[@"payloadPath"];
++        NSString *jobAOut = cfg[@"jobAOut"];
++        NSString *jobBOut = cfg[@"jobBOut"];
++        NSString *jobAPath = cfg[@"jobAPath"];
++        NSString *jobBPath = cfg[@"jobBPath"];
++        if (!payloadPath.length || !jobAPath.length || !jobBPath.length) {
++            DPSWriteSummary(summary, @{@"stage": @"config", @"ok": @NO});
++            if (error) *error = nil;
++            return YES;
++        }
++
++        uint64_t statFn = (uint64_t)(uintptr_t)dlsym(RTLD_DEFAULT, "stat");
++        uint64_t spawnFn = (uint64_t)(uintptr_t)dlsym(RTLD_DEFAULT, "posix_spawn");
++        uint64_t waitpidFn = (uint64_t)(uintptr_t)dlsym(RTLD_DEFAULT, "waitpid");
++        uint64_t errFn = (uint64_t)(uintptr_t)dlsym(RTLD_DEFAULT, "__error");
++        uint64_t mallocFn = (uint64_t)(uintptr_t)dlsym(RTLD_DEFAULT, "malloc");
++        uint64_t memsetFn = (uint64_t)(uintptr_t)dlsym(RTLD_DEFAULT, "memset");
++        uint64_t openFn = (uint64_t)(uintptr_t)dlsym(RTLD_DEFAULT, "open");
++        uint64_t readFn = (uint64_t)(uintptr_t)dlsym(RTLD_DEFAULT, "read");
++        uint64_t closeFn = (uint64_t)(uintptr_t)dlsym(RTLD_DEFAULT, "close");
++        uint64_t getpidFn = (uint64_t)(uintptr_t)dlsym(RTLD_DEFAULT, "getpid");
++        if (!statFn || !spawnFn || !waitpidFn || !errFn || !mallocFn || !memsetFn || !openFn || !readFn || !closeFn || !getpidFn) {
++            DPSWriteSummary(summary, @{@"stage": @"dlsym", @"ok": @NO});
++            if (error) *error = RCError(191, @"dp-small libc symbols unavailable");
++            return NO;
++        }
++
++        uint64_t result = 0;
++        uint64_t arguments[8] = {0};
++#define DPS_CALL(fn, n, lbl) do { \
++            for (int _i = (int)(n); _i < 8; ++_i) arguments[_i] = 0; \
++            if (!RCDuoRemoteDispatch(signer, targetThread, targetOriginalOptions, \
++                    exceptionPort, pending, pendingActive, (fn), arguments, (n), \
++                    NULL, 0, &result, logger, error, (lbl))) return NO; \
++        } while (0)
++
++        // Step 1: single getpid verification before any other libc work.
++        NSArray<NSString *> *argsForPid = NSProcessInfo.processInfo.arguments;
++        NSInteger tpi = [argsForPid indexOfObject:@"--rc-target-pid"];
++        long long expectedPid = (tpi != NSNotFound && tpi + 1 < argsForPid.count) ?
++            [argsForPid[tpi + 1] longLongValue] : 0;
++        DPS_CALL(getpidFn, 0, @"dps:getpid");
++        long long step1Pid = (long long)result;
++        BOOL step1Ok = (step1Pid > 0 && (expectedPid <= 0 || step1Pid == expectedPid));
++        RCLog(logger, @"DPS_STEP1_GETPID value=%lld expected=%lld ok=%d", step1Pid, expectedPid, step1Ok);
++        summary[@"step1Getpid"] = @(step1Pid);
++        summary[@"step1Ok"] = @(step1Ok);
++        if (!step1Ok) {
++            DPSWriteSummary(summary, @{@"stage": @"getpid", @"ok": @NO});
++            if (error) *error = nil; return YES;
++        }
++
++        // Prepare target heap buffer and load strings from staged payload file
++        // using single libc calls: malloc -> open -> read -> close.
++        arguments[0] = 0x4000;
++        DPS_CALL(mallocFn, 1, @"dps:malloc");
++        uint64_t cb = result;
++        summary[@"cb"] = [NSString stringWithFormat:@"0x%llx", cb];
++        if (!cb) { DPSWriteSummary(summary, @{@"stage": @"malloc", @"ok": @NO}); if (error) *error = nil; return YES; }
++
++        const char *pp = payloadPath.fileSystemRepresentation;
++        if (!RCDuoWriteClean80(signer, targetThread, targetOriginalOptions,
++                exceptionPort, pending, pendingActive, setjmpFn, cb + 0x500,
++                pp, strlen(pp) + 1, logger, error)) return NO;
++        arguments[0] = cb + 0x500; arguments[1] = 0;
++        DPS_CALL(openFn, 2, @"dps:openPayload");
++        long long fd = (long long)result;
++        if (fd < 0) {
++            arguments[0] = 0; DPS_CALL(errFn, 0, @"dps:errnoOpen");
++            int e = -99;
++            DPSWriteSummary(summary, @{@"stage": @"openPayload", @"ok": @NO, @"openFd": @(fd), @"errno": @(e)});
++            if (error) *error = nil; return YES;
++        }
++        arguments[0] = (uint64_t)fd; arguments[1] = cb; arguments[2] = 0x1000;
++        DPS_CALL(readFn, 3, @"dps:readPayload");
++        long long rn = (long long)result;
++        arguments[0] = (uint64_t)fd;
++        DPS_CALL(closeFn, 1, @"dps:closePayload");
++        RCLog(logger, @"DPS_PAYLOAD malloc=0x%llx readN=%lld", cb, rn);
++        if (rn != 0x1000) {
++            DPSWriteSummary(summary, @{@"stage": @"readPayload", @"ok": @NO, @"readN": @(rn)});
++            if (error) *error = nil; return YES;
++        }
++        uint64_t writeFn = (uint64_t)(uintptr_t)dlsym(RTLD_DEFAULT, "write");
++        const char *outp = "/private/var/jb/dps_out.bin";
++        if (!writeFn || !RCDuoWriteClean80(signer, targetThread, targetOriginalOptions,
++                exceptionPort, pending, pendingActive, setjmpFn, cb + 0x500,
++                outp, strlen(outp) + 1, logger, error)) return NO;
++        arguments[0] = cb + 0x500; arguments[1] = 0x601; arguments[2] = 0644;
++        DPS_CALL(openFn, 3, @"dps:openOut");
++        uint64_t outFd = result;
++        if ((long long)outFd < 0) {
++            DPSWriteSummary(summary, @{@"stage": @"openOut", @"ok": @NO, @"outFd": @(outFd)});
++            if (error) *error = nil; return YES;
++        }
++        uint64_t outOff = 0;
++        [[NSFileManager defaultManager] removeItemAtPath:@"/private/var/jb/dps_out_stale.marker" error:nil];
++
++        // Step 2: single remote stat on DevProbe main binary.
++        arguments[0] = cb; arguments[1] = cb + 0x820;
++        DPS_CALL(statFn, 2, @"dps:stat");
++        long long statRc = (long long)result;
++        uint64_t statErrPtr = 0;
++        DPS_CALL(errFn, 0, @"dps:errnoStat");
++        statErrPtr = result;
++        int statErrno = 0;
++        if (statErrPtr) {
++            NSData *ed = DPSReadTargetViaWrite(signer, targetThread, targetOriginalOptions, exceptionPort,
++                pending, pendingActive, writeFn, outFd, statErrPtr, 4, &outOff, logger, error);
++            if (!ed) return NO;
++            [ed getBytes:&statErrno length:4];
++        }
++        uint16_t mode = 0;
++        NSData *md = DPSReadTargetViaWrite(signer, targetThread, targetOriginalOptions, exceptionPort,
++            pending, pendingActive, writeFn, outFd, cb + 0x820, 16, &outOff, logger, error);
++        if (!md) return NO;
++        [md getBytes:&mode range:NSMakeRange(4, 2)];
++        BOOL execOk = (statRc == 0 && (mode & 0111) != 0);
++        RCLog(logger, @"DPS_STEP2_STAT rc=%lld errno=%d mode=0%o execOk=%d", statRc, statErrno, (unsigned)mode, execOk);
++        summary[@"statRc"] = @(statRc);
++        summary[@"statErrno"] = @(statErrno);
++        summary[@"statMode"] = @(mode);
++        summary[@"statExecOk"] = @(execOk);
++        if (!execOk) {
++            DPSWriteSummary(summary, @{@"stage": @"stat", @"ok": @NO});
++            if (error) *error = nil; return YES;
++        }
++
++        // argv = [devprobe_path, "--job", jobPath, NULL]
++        uint64_t argvA[4] = {cb + 0x000, cb + 0x200, cb + 0x220, 0};
++        if (!RCDuoWriteClean80(signer, targetThread, targetOriginalOptions,
++                exceptionPort, pending, pendingActive, setjmpFn, cb + 0x900,
++                argvA, sizeof(argvA), logger, error)) return NO;
++
++        // Step 3: single remote posix_spawn with file_actions=NULL, attrp=NULL,
++        // envp=NULL. Immediately read rc and __error() separately.
++        arguments[0] = cb + 0x800; arguments[1] = cb + 0x000; arguments[2] = 0;
++        arguments[3] = 0; arguments[4] = cb + 0x900; arguments[5] = 0;
++        DPS_CALL(spawnFn, 6, @"dps:spawnA");
++        long long rcA = (long long)result;
++        DPS_CALL(errFn, 0, @"dps:errnoA");
++        uint64_t errPtrA = result;
++        int errA = 0;
++        if (errPtrA) {
++            NSData *ea = DPSReadTargetViaWrite(signer, targetThread, targetOriginalOptions, exceptionPort,
++                pending, pendingActive, writeFn, outFd, errPtrA, 4, &outOff, logger, error);
++            if (!ea) return NO;
++            [ea getBytes:&errA length:4];
++        }
++        uint32_t pidA = 0;
++        NSData *pa = DPSReadTargetViaWrite(signer, targetThread, targetOriginalOptions, exceptionPort,
++            pending, pendingActive, writeFn, outFd, cb + 0x800, 4, &outOff, logger, error);
++        if (!pa) return NO;
++        [pa getBytes:&pidA length:4];
++        RCLog(logger, @"DPS_STEP3_SPAWN_A rc=%lld errno=%d errnoStr=%s childPid=%u",
++              rcA, errA, strerror(errA), pidA);
++        summary[@"rcA"] = @(rcA);
++        summary[@"errnoA"] = @(errA);
++        summary[@"pidA"] = @(pidA);
++
++        long long wpA = 0;
++        uint32_t stA = 0;
++        if (rcA == 0 && pidA != 0) {
++            // Step 4: a few independent waitpid(WNOHANG) calls, App-side interval.
++            for (int k = 0; k < 4; ++k) {
++                if (k > 0) [NSThread sleepForTimeInterval:0.8];
++                arguments[0] = pidA; arguments[1] = cb + 0x810; arguments[2] = 1;
++                DPS_CALL(waitpidFn, 3, @"dps:waitpidA");
++                wpA = (long long)result;
++                NSData *sa = DPSReadTargetViaWrite(signer, targetThread, targetOriginalOptions, exceptionPort,
++                    pending, pendingActive, writeFn, outFd, cb + 0x810, 4, &outOff, logger, error);
++                if (!sa) return NO;
++                [sa getBytes:&stA length:4];
++                RCLog(logger, @"DPS_STEP4_WAIT_A try=%d wp=%lld st=0x%04x", k, wpA, stA);
++                if (wpA != 0) break;
++            }
++        }
++        summary[@"wpA"] = @(wpA);
++        summary[@"stA"] = @(stA);
++        NSString *foundPathA = nil;
++        NSString *resA = DPSReadResultFile(@[jobAOut ?: @"", @"/private/tmp/dp_result.json", @"/var/tmp/dp_result.json"], &foundPathA);
++        summary[@"resultPathA"] = foundPathA ?: @"";
++        summary[@"resultJSONA"] = resA ?: @"";
++        RCLog(logger, @"DPS_STEP4_RESULT_A path=%@ exit=%u sig=%u found=%d",
++              foundPathA ?: @"(none)", (stA >> 8) & 0xff, stA & 0x7f, resA != nil);
++        if (resA) RCLog(logger, @"DPS_RESULT_JSON_A_BEGIN\n%@\nDPS_RESULT_JSON_A_END", resA);
++
++        // User fallback rule: child actually ran and exited, but no result JSON.
++        BOOL childExitedA = (wpA == (long long)pidA && pidA != 0);
++        BOOL anyChildRan = (rcA == 0 && childExitedA);
++        if (rcA == 0 && childExitedA && !resA) {
++            RCLog(logger, @"DPS_FALLBACK_START reason=no_result_after_exit job=%@", jobBPath);
++            arguments[0] = cb + 0x800; arguments[1] = 0; arguments[2] = 16;
++            DPS_CALL(memsetFn, 3, @"dps:memsetB");
++            uint64_t argvB[4] = {cb + 0x000, cb + 0x200, cb + 0x300, 0};
++            if (!RCDuoWriteClean80(signer, targetThread, targetOriginalOptions,
++                    exceptionPort, pending, pendingActive, setjmpFn, cb + 0x900,
++                    argvB, sizeof(argvB), logger, error)) return NO;
++            arguments[0] = cb + 0x800; arguments[1] = cb + 0x000; arguments[2] = 0;
++            arguments[3] = 0; arguments[4] = cb + 0x900; arguments[5] = 0;
++            DPS_CALL(spawnFn, 6, @"dps:spawnB");
++            long long rcB = (long long)result;
++            DPS_CALL(errFn, 0, @"dps:errnoB");
++            uint64_t errPtrB = result;
++            int errB = 0;
++            if (errPtrB) {
++                NSData *eb = DPSReadTargetViaWrite(signer, targetThread, targetOriginalOptions, exceptionPort,
++                    pending, pendingActive, writeFn, outFd, errPtrB, 4, &outOff, logger, error);
++                if (!eb) return NO;
++                [eb getBytes:&errB length:4];
++            }
++            uint32_t pidB = 0;
++            NSData *pb = DPSReadTargetViaWrite(signer, targetThread, targetOriginalOptions, exceptionPort,
++                pending, pendingActive, writeFn, outFd, cb + 0x800, 4, &outOff, logger, error);
++            if (!pb) return NO;
++            [pb getBytes:&pidB length:4];
++            RCLog(logger, @"DPS_SPAWN_B rc=%lld errno=%d errnoStr=%s childPid=%u",
++                  rcB, errB, strerror(errB), pidB);
++            summary[@"rcB"] = @(rcB);
++            summary[@"errnoB"] = @(errB);
++            summary[@"pidB"] = @(pidB);
++
++            long long wpB = 0;
++            uint32_t stB = 0;
++            if (rcB == 0 && pidB != 0) {
++                for (int k = 0; k < 4; ++k) {
++                    if (k > 0) [NSThread sleepForTimeInterval:0.8];
++                    arguments[0] = pidB; arguments[1] = cb + 0x810; arguments[2] = 1;
++                    DPS_CALL(waitpidFn, 3, @"dps:waitpidB");
++                    wpB = (long long)result;
++                    NSData *sb = DPSReadTargetViaWrite(signer, targetThread, targetOriginalOptions, exceptionPort,
++                        pending, pendingActive, writeFn, outFd, cb + 0x810, 4, &outOff, logger, error);
++                    if (!sb) return NO;
++                    [sb getBytes:&stB length:4];
++                    RCLog(logger, @"DPS_WAIT_B try=%d wp=%lld st=0x%04x", k, wpB, stB);
++                    if (wpB != 0) break;
++                }
++            }
++            summary[@"wpB"] = @(wpB);
++            summary[@"stB"] = @(stB);
++            if (rcB == 0 && wpB == (long long)pidB && pidB != 0) anyChildRan = YES;
++            NSString *foundPathB = nil;
++            NSString *resB = DPSReadResultFile(@[jobBOut ?: @"", jobAOut ?: @"", @"/private/tmp/dp_result.json", @"/var/tmp/dp_result.json"], &foundPathB);
++            summary[@"resultPathB"] = foundPathB ?: @"";
++            summary[@"resultJSONB"] = resB ?: @"";
++            RCLog(logger, @"DPS_RESULT_B path=%@ exit=%u sig=%u found=%d",
++                  foundPathB ?: @"(none)", (stB >> 8) & 0xff, stB & 0x7f, resB != nil);
++            if (resB) RCLog(logger, @"DPS_RESULT_JSON_B_BEGIN\n%@\nDPS_RESULT_JSON_B_END", resB);
++        }
++
++        if (rcA == 0 && childExitedA && !resA) {
++            // Fallback B result determines whether child also ran in fallback.
++        }
++
++        // Step 3 (user item 3): Metal stress if DevProbe spawned rc=0 and child ran/exited.
++        if (anyChildRan) {
++            RCLog(logger, @"DPS_METAL_BEGIN");
++            arguments[0] = cb + 0x800; arguments[1] = 0; arguments[2] = 16;
++            DPS_CALL(memsetFn, 3, @"dps:zpidM");
++            uint64_t argvM[7] = {cb + 0x000, cb + 0x3e0, cb + 0x400, cb + 0x420, cb + 0x440, cb + 0x460, 0};
++            if (!RCDuoWriteClean80(signer, targetThread, targetOriginalOptions,
++                    exceptionPort, pending, pendingActive, setjmpFn, cb + 0x900,
++                    argvM, sizeof(argvM), logger, error)) return NO;
++            arguments[0] = cb + 0x800; arguments[1] = cb + 0x000; arguments[2] = 0;
++            arguments[3] = 0; arguments[4] = cb + 0x900; arguments[5] = 0;
++            DPS_CALL(spawnFn, 6, @"dps:spawnMetal");
++            long long rcM = (long long)result;
++            DPS_CALL(errFn, 0, @"dps:errnoMetal");
++            uint64_t errPtrM = result;
++            int errM = 0;
++            if (errPtrM) {
++                NSData *em = DPSReadTargetViaWrite(signer, targetThread, targetOriginalOptions, exceptionPort,
++                    pending, pendingActive, writeFn, outFd, errPtrM, 4, &outOff, logger, error);
++                if (!em) return NO;
++                [em getBytes:&errM length:4];
++            }
++            uint32_t pidM = 0;
++            NSData *pm = DPSReadTargetViaWrite(signer, targetThread, targetOriginalOptions, exceptionPort,
++                pending, pendingActive, writeFn, outFd, cb + 0x800, 4, &outOff, logger, error);
++            if (!pm) return NO;
++            [pm getBytes:&pidM length:4];
++            RCLog(logger, @"DPS_METAL_SPAWN rc=%lld errno=%d childPid=%u", rcM, errM, pidM);
++            summary[@"metalRc"] = @(rcM);
++            summary[@"metalErrno"] = @(errM);
++            summary[@"metalPid"] = @(pidM);
++
++            long long wpM = -1;
++            uint32_t stM = 0;
++            if (rcM == 0 && pidM != 0) {
++                // Host-side 20.5s sleep for the 20s stress duration, then at most
++                // 3 independent waitpid(WNOHANG) checks with host-side 1s gaps.
++                [NSThread sleepForTimeInterval:20.5];
++                for (int k = 0; k < 3; ++k) {
++                    if (k > 0) [NSThread sleepForTimeInterval:1.0];
++                    arguments[0] = pidM; arguments[1] = cb + 0x810; arguments[2] = 1;
++                    DPS_CALL(waitpidFn, 3, @"dps:waitpidMetal");
++                    wpM = (long long)result;
++                    NSData *sm = DPSReadTargetViaWrite(signer, targetThread, targetOriginalOptions, exceptionPort,
++                        pending, pendingActive, writeFn, outFd, cb + 0x810, 4, &outOff, logger, error);
++                    if (!sm) return NO;
++                    [sm getBytes:&stM length:4];
++                    RCLog(logger, @"DPS_METAL_WAIT try=%d wp=%lld st=0x%04x exit=%u sig=%u", k, wpM, stM, (stM >> 8) & 0xff, stM & 0x7f);
++                    if (wpM != 0) break;
++                }
++            }
++            summary[@"metalWp"] = @(wpM);
++            summary[@"metalSt"] = @(stM);
++        }
++
++        arguments[0] = outFd; DPS_CALL(closeFn, 1, @"dps:closeOut");
++        DPSWriteSummary(summary, @{@"stage": @"done", @"ok": @YES});
++        if (error) *error = nil;
++#undef DPS_CALL
++        return YES;
++    }
++}
++
+ // Runs inside an arbitrary target process (root, unsandboxed daemon):
+ // verifies uid 0, creates /private/var/jb, hands it to mobile, writes a
+ // marker file. Every string lives in the target's own heap.
+@@ -9403,153 +9770,17 @@ static BOOL RCDuoRunRootOps(
+     } while (0)
+ 
+     if ([NSProcessInfo.processInfo.arguments containsObject:@"--rc-dp2"]) {
+-        @autoreleasepool {
+-            uint64_t memsetFn2 = (uint64_t)(uintptr_t)dlsym(RTLD_DEFAULT, "memset");
+-            uint64_t spawnP2 = (uint64_t)(uintptr_t)dlsym(RTLD_DEFAULT, "posix_spawn");
+-            uint64_t waitpidFn = (uint64_t)(uintptr_t)dlsym(RTLD_DEFAULT, "waitpid");
+-            uint64_t usleepFn = (uint64_t)(uintptr_t)dlsym(RTLD_DEFAULT, "usleep");
+-            uint64_t openFn2 = (uint64_t)(uintptr_t)dlsym(RTLD_DEFAULT, "open");
+-            uint64_t readFn2 = (uint64_t)(uintptr_t)dlsym(RTLD_DEFAULT, "read");
+-            uint64_t writeFn2 = (uint64_t)(uintptr_t)dlsym(RTLD_DEFAULT, "write");
+-            uint64_t closeFn2 = (uint64_t)(uintptr_t)dlsym(RTLD_DEFAULT, "close");
+-
+-#define DP2_STR(off, cstr) do { \
+-        const char *_s = (cstr); size_t _n = strlen(_s) + 1; \
+-        if (!RCDuoWriteClean80(signer, targetThread, targetOriginalOptions, exceptionPort, \
+-                pending, pendingActive, setjmpFn, cb+(off), _s, _n, logger, error)) return YES; \
+-    } while (0)
+-#define DP2_C(fn, n, lbl) do { \
+-        for (int _i=(int)(n); _i<8; ++_i) arguments[_i]=0; \
+-        if (!RCDuoRemoteDispatch(signer, targetThread, targetOriginalOptions, exceptionPort, \
+-                pending, pendingActive, (fn), arguments, (n), NULL, 0, &result, logger, error, (lbl))) return YES; \
+-    } while (0)
+-#define DP2_Z() do { for (int _i=0; _i<8; ++_i) arguments[_i]=0; } while (0)
+-#define DP2_WRITEF(bufPtr, len) do { \
+-        if ((repFd) && (long long)(repFd) > 0 && (len) > 0) { \
+-            DP2_Z(); arguments[0]=(repFd); arguments[1]=(uint64_t)(bufPtr); arguments[2]=(uint64_t)(len); \
+-            DP2_C(writeFn2, 3, @"dp2:writeRep"); \
+-        } \
+-    } while (0)
+-#define DP2_WST(bufPtr) do { \
+-        if ((stFd) && (long long)(stFd) > 0) { \
+-            DP2_Z(); arguments[0]=(stFd); arguments[1]=(uint64_t)(bufPtr); arguments[2]=4; \
+-            DP2_C(writeFn2, 3, @"dp2:writeSt"); \
+-        } \
+-    } while (0)
+-
+-            DP2_Z(); arguments[0]=0x20000;
+-            DP2_C(mallocFn, 1, @"dp2:malloc");
+-            uint64_t cb = result;
+-            if (!cb) return YES;
+-            DP2_Z(); arguments[0]=cb; arguments[1]=0; arguments[2]=0x20000;
+-            DP2_C(memsetFn2, 3, @"dp2:memset");
+-
+-            DP2_STR(0x1000, "/private/var/jb/dp_report.txt");
+-            DP2_Z(); arguments[0]=cb+0x1000; arguments[1]=0x601; arguments[2]=0644;
+-            DP2_C(openFn2, 3, @"dp2:openRep");
+-            uint64_t repFd = result;
+-            DP2_STR(0x1200, "/private/var/jb/dp_st.bin");
+-            DP2_Z(); arguments[0]=cb+0x1200; arguments[1]=0x601; arguments[2]=0644;
+-            DP2_C(openFn2, 3, @"dp2:openSt");
+-            uint64_t stFd = result;
+-
+-            const char *dpBin = "/private/var/containers/Bundle/Application/2EA807EA-D9CE-460F-8E7E-F9B81D92E072/DevProbe.app/DevProbe";
+-            const char *jobJson = "/private/var/mobile/Containers/Data/Application/5561089F-ADC3-4320-B72D-71141918973D/tmp/devprobe_jobs.json";
+-            DP2_STR(0x3000, dpBin);
+-            DP2_STR(0x3200, "--job");
+-            DP2_STR(0x3400, jobJson);
+-            DP2_STR(0x3600, "PATH=/usr/sbin:/usr/bin:/sbin:/bin");
+-            DP2_STR(0x3800, "/sbin/mount");
+-            DP2_STR(0x4400, "\nBEGIN_OUT:\n");
+-            DP2_STR(0x4600, "\nEND_OUT:\n");
+-
+-            uint64_t envpA[2] = {cb+0x3600, 0};
+-            RCDuoWriteClean80(signer, targetThread, targetOriginalOptions, exceptionPort, pending, pendingActive, setjmpFn, cb+0x8000, envpA, 16, logger, error);
+-            uint64_t mAv[2] = {cb+0x3800, 0};
+-            RCDuoWriteClean80(signer, targetThread, targetOriginalOptions, exceptionPort, pending, pendingActive, setjmpFn, cb+0x8200, mAv, 16, logger, error);
+-            uint64_t dAv[4] = {cb+0x3000, cb+0x3200, cb+0x3400, 0};
+-            RCDuoWriteClean80(signer, targetThread, targetOriginalOptions, exceptionPort, pending, pendingActive, setjmpFn, cb+0x8400, dAv, sizeof(dAv), logger, error);
+-
+-            // 1) Control: /sbin/mount (attrp=NULL, file_actions=NULL)
+-            DP2_Z(); arguments[0]=cb+0x8600; arguments[1]=0; arguments[2]=0x100;
+-            DP2_C(memsetFn2, 3, @"dp2:z1");
+-            DP2_Z(); arguments[0]=cb+0x8600; arguments[1]=cb+0x3800; arguments[2]=0; arguments[3]=0; arguments[4]=cb+0x8200; arguments[5]=cb+0x8000;
+-            DP2_C(spawnP2, 6, @"dp2:sp_mount");
+-            long long mrc = (long long)result, mwpid = -1;
+-            if (mrc == 0) {
+-                for (int k = 0; k < 30; ++k) {
+-                    DP2_Z(); arguments[0]=250000;
+-                    DP2_C(usleepFn, 1, @"dp2:us_m");
+-                    DP2_Z(); arguments[0]=(uint64_t)-1; arguments[1]=cb+0x8610; arguments[2]=1; // WNOHANG
+-                    DP2_C(waitpidFn, 3, @"dp2:wp_mount");
+-                    mwpid = (long long)result;
+-                    if (mwpid != 0) break;
+-                }
+-                DP2_WST(cb+0x8610);
+-            }
+-
+-            // 2) DevProbe: posix_spawn(pidp, dpBin, NULL /*file_actions*/, NULL /*attrp*/, argv, envp)
+-            long long drc = -99, dwpid = -1;
+-            DP2_Z(); arguments[0]=cb+0x8700; arguments[1]=0; arguments[2]=0x100;
+-            DP2_C(memsetFn2, 3, @"dp2:z2");
+-            DP2_Z(); arguments[0]=cb+0x8700; arguments[1]=cb+0x3000; arguments[2]=0; arguments[3]=0; arguments[4]=cb+0x8400; arguments[5]=cb+0x8000;
+-            DP2_C(spawnP2, 6, @"dp2:sp_dev");
+-            drc = (long long)result;
+-            if (drc == 0) {
+-                // give child a moment, then WNOHANG poll up to 12s
+-                for (int k = 0; k < 48; ++k) {
+-                    DP2_Z(); arguments[0]=250000;
+-                    DP2_C(usleepFn, 1, @"dp2:us_d");
+-                    DP2_Z(); arguments[0]=(uint64_t)-1; arguments[1]=cb+0x8710; arguments[2]=1; // WNOHANG
+-                    DP2_C(waitpidFn, 3, @"dp2:wp_dev");
+-                    dwpid = (long long)result;
+-                    if (dwpid != 0) break;
+-                }
+-                DP2_WST(cb+0x8710);
+-            }
+-
+-            RCLog(logger, @"DP2_SPAWN mountRc=%lld mountPid=%lld | devRc=%lld devPid=%lld", mrc, mwpid, drc, dwpid);
++        // Long target-thread macro script retired permanently. Never dispatch
++        // its batched calls even if the legacy flag is passed accidentally.
++        RCLog(logger, @"RC DUO --rc-dp2 DISABLED (no remote calls executed)");
++        if (error) *error = nil;
++        return YES;
++    }
+ 
+-            // 3) Read /tmp/devprobe_result.json (and common tmp candidates) via target libc
+-            NSArray<NSString *> *cands = @[
+-                @"/tmp/devprobe_result.json",
+-                @"/private/tmp/devprobe_result.json",
+-                @"/var/tmp/devprobe_result.json",
+-                @"/private/var/tmp/devprobe_result.json",
+-                @"/var/root/devprobe_result.json"
+-            ];
+-            BOOL foundOut = NO;
+-            for (NSString *cp in cands) {
+-                DP2_STR(0x5000, cp.fileSystemRepresentation);
+-                DP2_Z(); arguments[0]=cb+0x5000; arguments[1]=0;
+-                DP2_C(openFn2, 2, @"dp2:openOut");
+-                long long fdl = (long long)result, n = -1;
+-                if (fdl >= 0 && fdl < 100000) {
+-                    DP2_Z(); arguments[0]=(uint64_t)fdl; arguments[1]=cb+0xa000; arguments[2]=8192;
+-                    DP2_C(readFn2, 3, @"dp2:readOut");
+-                    n = (long long)result;
+-                    DP2_Z(); arguments[0]=(uint64_t)fdl;
+-                    DP2_C(closeFn2, 1, @"dp2:closeOut");
+-                }
+-                RCLog(logger, @"DP2_OUT_TRY path=%@ openFd=%lld readN=%lld", cp, fdl, n);
+-                if (n > 0 && n <= 8192) {
+-                    DP2_WRITEF(cb+0x4400, 13); // "\nBEGIN_OUT:\n"
+-                    DP2_WRITEF(cb+0xa000, n);
+-                    DP2_WRITEF(cb+0x4600, 11); // "\nEND_OUT:\n"
+-                    foundOut = YES;
+-                    break;
+-                }
+-            }
+-            if (!foundOut) RCLog(logger, @"DP2_OUT none found");
+-            if (repFd && (long long)repFd > 0) { DP2_Z(); arguments[0]=repFd; DP2_C(closeFn2, 1, @"dp2:closeRep"); }
+-            if (stFd && (long long)stFd > 0) { DP2_Z(); arguments[0]=stFd; DP2_C(closeFn2, 1, @"dp2:closeSt"); }
+-#undef DP2_STR
+-#undef DP2_C
+-#undef DP2_Z
+-#undef DP2_WRITEF
+-#undef DP2_WST
+-            return YES;
+-        }
++    if ([NSProcessInfo.processInfo.arguments containsObject:@"--rc-dp-small"]) {
++        return RCDuoRunDevProbeSmallStep(signer, targetThread,
++            targetOriginalOptions, exceptionPort, pending, pendingActive,
++            setjmpFn, logger, error);
+     }
+ 
+     if ([NSProcessInfo.processInfo.arguments containsObject:@"--rc-devprobe-spawn"]) {

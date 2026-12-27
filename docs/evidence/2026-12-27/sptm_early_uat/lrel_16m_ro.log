@@ -1,0 +1,10 @@
+Launched application with com.adam.devprobe bundle identifier.
+Waiting for the application to terminate…
+=== UAT_STAGE_BEGIN lrel_16m_ro ===
+2026-12-27 14:53:32.585 DevProbe[1149:188501] === UAT_STAGE_BEGIN lrel_16m_ro ===
+2026-12-27 14:53:32.607 DevProbe[1149:188485] Successfully load keyboard extensions
+LARGEREL heap=0 purge=0 wMode=0 sizeMB=16 mCnt=16 mBlkKB=4096 trials=80 | warmOK=80 preReadOK=80 relGoneImm=80 relGone20ms=80 | readOK=80 readFault=0 firstFaultT=4294967295 afterFaultWarm=0 | outWarm=80896 outCanary=0 outZero=1024 outOther=0 tCanary=0 | gwQual=0 gwCBOK=0 mmapHitPages=0 | firstCanary=(t4294967295 va0x0)
+=== UAT_STAGE_END lrel_16m_ro ===
+2026-12-27 14:53:33.037 DevProbe[1149:188501] LARGEREL heap=0 purge=0 wMode=0 sizeMB=16 mCnt=16 mBlkKB=4096 trials=80 | warmOK=80 preReadOK=80 relGoneImm=80 relGone20ms=80 | readOK=80 readFault=0 firstFaultT=4294967295 afterFaultWarm=0 | outWarm=80896 outCanary=0 outZero=1024 outOther=0 tCanary=0 | gwQual=0 gwCBOK=0 mmapHitPages=0 | firstCanary=(t4294967295 va0x0)
+2026-12-27 14:53:33.037 DevProbe[1149:188501] === UAT_STAGE_END lrel_16m_ro ===
+The app terminated with the exit code 0.

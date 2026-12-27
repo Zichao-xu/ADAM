@@ -44,6 +44,10 @@
   - 真机打通 `clientType=1` 裸连接完整提交链（`sel 25` 返回 `status=0`），查明通知队列绑定与 `+0x78` 资源命名空间要求。
   - 记录上下文池 `refcount`/`full_flag` 偷槽条件，并在 `research/sptm_context_pool_2026-12-27/` 归档 Metal 残留映射探测器与测试代码。
 
+- **[2026-12-27 研究资料总索引与 SPTM 归档](docs/MASTER_RESEARCH_INDEX_2026-12-27.zh-CN.md)** · [English summary](docs/SPTM_ARCHIVE_2026-12-27.md)
+  - 汇总 SPTM 逆向报告（A1/A2/B）、Path B Stage 2 真机日志、离线候选探针、早期 UAT unmap/evict 证据与 Cyanide `iPhone18,4` 移植记录（上游 PR `kolbicz/Cyanide-terminus#13`）。
+  - 二进制核对关键纠错：T8150 门控字节 `0xfffffff02709c319 == 1` 使 ep6 直接空操作返回、单独调 ep7 必 panic（`uat.c:2626`）、ep9 跳过 H 交接第三阶段。下一步首查 `sel 25` `status=0` 是否真进 `pool_alloc`。
+
 ## 致谢与许可
 
 ADAM 基于 **Terminus** 开发。仓库附有 [GNU GPL v3 许可文本](LICENSE.txt)。

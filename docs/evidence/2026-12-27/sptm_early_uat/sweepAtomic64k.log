@@ -1,0 +1,7 @@
+Launched application with com.adam.devprobe bundle identifier.
+Waiting for the application to terminate…
+2026-12-27 14:37:36.423 DevProbe[1094:170336] === UAT_STAGE_BEGIN sweepAtomic64k ===
+=== UAT_STAGE_BEGIN sweepAtomic64k ===
+2026-12-27 14:37:36.449 DevProbe[1094:170326] Successfully load keyboard extensions
+-[MTLComputePipelineDescriptorInternal setComputeFunction:]:891: failed assertion `computeFunction must not be nil.'
+App terminated due to signal 6.

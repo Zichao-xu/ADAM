@@ -44,6 +44,10 @@ A research target alone does not establish a working jailbreak on a particular d
   - Verified on-device `clientType=1` command submission (`sel 25` returning `status=0`) with queue/notification-queue binding and `+0x78` namespace resource IDs.
   - Documented context-ID pool `refcount`/`full_flag` behavior for Path B slot stealing and archived the Metal stale-mapping oracle and probe harness under `research/sptm_context_pool_2026-12-27/`.
 
+- **[2026-12-27 complete research index & SPTM archive](docs/SPTM_ARCHIVE_2026-12-27.md)** · [完整中文总索引](docs/MASTER_RESEARCH_INDEX_2026-12-27.zh-CN.md)
+  - Consolidated SPTM reverse-engineering reports (A1/A2/B), Path B stage-2 logs, offline candidate probes, early UAT unmap/evict evidence, and Cyanide `iPhone18,4` port findings (`kolbicz/Cyanide-terminus#13`).
+  - Key correction from binary audit: T8150 gate byte `0xfffffff02709c319 == 1` bypasses ep6, panics standalone ep7 (`uat.c:2626`), and skips ep9 phase-3 H handshakes. Next step: verify whether `sel 25` `status=0` actually reaches `pool_alloc`.
+
 ## Credits and license
 
 ADAM builds on **Terminus**. The repository includes the [GNU GPL v3](LICENSE.txt).

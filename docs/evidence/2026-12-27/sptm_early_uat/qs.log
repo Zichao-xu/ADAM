@@ -1,0 +1,5 @@
+Launched application with com.adam.devprobe bundle identifier.
+Waiting for the application to terminate…
+=== QUICKSEL BEGIN ===
+2026-12-27 15:27:41.293 DevProbe[1309:221680] Successfully load keyboard extensions
+App terminated due to signal 15.

@@ -1,0 +1,21 @@
+Launched application with com.adam.devprobe bundle identifier.
+Waiting for the application to terminate…
+=== UAT_STAGE_BEGIN sweep1m ===
+2026-12-27 14:36:34.592 DevProbe[1093:169397] === UAT_STAGE_BEGIN sweep1m ===
+2026-12-27 14:36:34.618 DevProbe[1093:169389] Successfully load keyboard extensions
+delay=0us size=1048576 trials=100 slots=6400 | loadWarm=6400(100.0%) loadB2diffVA=0 loadZero=0 loadOther=0 | b2VAeqVictim=37/100
+delay=50us size=1048576 trials=100 slots=6400 | loadWarm=6400(100.0%) loadB2diffVA=0 loadZero=0 loadOther=0 | b2VAeqVictim=92/100
+delay=200us size=1048576 trials=100 slots=6400 | loadWarm=6400(100.0%) loadB2diffVA=0 loadZero=0 loadOther=0 | b2VAeqVictim=100/100
+delay=1000us size=1048576 trials=100 slots=6400 | loadWarm=6400(100.0%) loadB2diffVA=0 loadZero=0 loadOther=0 | b2VAeqVictim=100/100
+delay=10000us size=1048576 trials=100 slots=6400 | loadWarm=6080(95.0%) loadB2diffVA=0 loadZero=320 loadOther=0 | b2VAeqVictim=100/100
+delay=50000us size=1048576 trials=100 slots=6400 | loadWarm=6080(95.0%) loadB2diffVA=0 loadZero=320 loadOther=0 | b2VAeqVictim=100/100
+
+2026-12-27 14:36:42.449 DevProbe[1093:169397] delay=0us size=1048576 trials=100 slots=6400 | loadWarm=6400(100.0%) loadB2diffVA=0 loadZero=0 loadOther=0 | b2VAeqVictim=37/100
+delay=50us size=1048576 trials=100 slots=6400 | loadWarm=6400(100.0%) loadB2diffVA=0 loadZero=0 loadOther=0 | b2VAeqVictim=92/100
+delay=200us size=1048576 trials=100 slots=6400 | loadWarm=6400(100.0%) loadB2diffVA=0 loadZero=0 loadOther=0 | b2VAeqVictim=100/100
+delay=1000us size=1048576 trials=100 slots=6400 | loadWarm=6400(100.0%) loadB2diffVA=0 loadZero=0 loadOther=0 | b2VAeqVictim=100/100
+delay=10000us size=1048576 trials=100 slots=6400 | loadWarm=6080(95.0%) loadB2diffVA=0 loadZero=320 loadOther=0 | b2VAeqVictim=100/100
+delay=50000us size=1048576 trials=100 slots=6400 | loadWarm=6080(95.0%) loadB2diffVA=0 loadZero=320 loadOther=0 | b2VAeqVictim=100/100
+2026-12-27 14:36:42.449 DevProbe[1093:169397] === UAT_STAGE_END sweep1m ===
+=== UAT_STAGE_END sweep1m ===
+The app terminated with the exit code 0.

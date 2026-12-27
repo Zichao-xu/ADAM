@@ -1,0 +1,10 @@
+Launched application with com.adam.devprobe bundle identifier.
+Waiting for the application to terminate…
+=== UAT_STAGE_BEGIN cold64k ===
+2026-12-27 14:29:11.275 DevProbe[1065:162618] === UAT_STAGE_BEGIN cold64k ===
+2026-12-27 14:29:11.302 DevProbe[1065:162592] Successfully load keyboard extensions
+trials=100 warmOK=100 warmFail=0 relDefer=0 | probeOK=100 cleanMiss=100 gpuFault=0 timeout=0 | STALE_HITS=0 (trials=0) | vaReuseAmbig=0 otherTrial=0 preClobber=0 | firstStale=(trial:none va:- reclaimGVA:- val:-) | 323.9 ms
+=== UAT_STAGE_END cold64k ===
+2026-12-27 14:29:11.710 DevProbe[1065:162618] trials=100 warmOK=100 warmFail=0 relDefer=0 | probeOK=100 cleanMiss=100 gpuFault=0 timeout=0 | STALE_HITS=0 (trials=0) | vaReuseAmbig=0 otherTrial=0 preClobber=0 | firstStale=(trial:none va:- reclaimGVA:- val:-) | 323.9 ms
+2026-12-27 14:29:11.710 DevProbe[1065:162618] === UAT_STAGE_END cold64k ===
+The app terminated with the exit code 0.

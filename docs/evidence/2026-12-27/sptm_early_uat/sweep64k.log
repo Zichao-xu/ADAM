@@ -1,0 +1,21 @@
+Launched application with com.adam.devprobe bundle identifier.
+Waiting for the application to terminate…
+=== UAT_STAGE_BEGIN sweep64k ===
+2026-12-27 14:36:26.098 DevProbe[1090:169221] === UAT_STAGE_BEGIN sweep64k ===
+2026-12-27 14:36:26.126 DevProbe[1090:169207] Successfully load keyboard extensions
+2026-12-27 14:36:33.735 DevProbe[1090:169221] delay=0us size=65536 trials=100 slots=400 | loadWarm=400(100.0%) loadB2diffVA=0 loadZero=0 loadOther=0 | b2VAeqVictim=55/100
+delay=50us size=65536 trials=100 slots=400 | loadWarm=400(100.0%) loadB2diffVA=0 loadZero=0 loadOther=0 | b2VAeqVictim=100/100
+delay=200us size=65536 trials=100 slots=400 | loadWarm=400(100.0%) loadB2diffVA=0 loadZero=0 loadOther=0 | b2VAeqVictim=100/100
+delay=1000us size=65536 trials=100 slots=400 | loadWarm=396(99.0%) loadB2diffVA=0 loadZero=4 loadOther=0 | b2VAeqVictim=100/100
+delay=10000us size=65536 trials=100 slots=400 | loadWarm=384(96.0%) loadB2diffVA=0 loadZero=16 loadOther=0 | b2VAeqVictim=100/100
+delay=50000us size=65536 trials=100 slots=400 | loadWarm=380(95.0%) loadB2diffVA=0 loadZero=20 loadOther=0 | b2VAeqVictim=100/100
+2026-12-27 14:36:33.735 DevProbe[1090:169221] === UAT_STAGE_END sweep64k ===
+delay=0us size=65536 trials=100 slots=400 | loadWarm=400(100.0%) loadB2diffVA=0 loadZero=0 loadOther=0 | b2VAeqVictim=55/100
+delay=50us size=65536 trials=100 slots=400 | loadWarm=400(100.0%) loadB2diffVA=0 loadZero=0 loadOther=0 | b2VAeqVictim=100/100
+delay=200us size=65536 trials=100 slots=400 | loadWarm=400(100.0%) loadB2diffVA=0 loadZero=0 loadOther=0 | b2VAeqVictim=100/100
+delay=1000us size=65536 trials=100 slots=400 | loadWarm=396(99.0%) loadB2diffVA=0 loadZero=4 loadOther=0 | b2VAeqVictim=100/100
+delay=10000us size=65536 trials=100 slots=400 | loadWarm=384(96.0%) loadB2diffVA=0 loadZero=16 loadOther=0 | b2VAeqVictim=100/100
+delay=50000us size=65536 trials=100 slots=400 | loadWarm=380(95.0%) loadB2diffVA=0 loadZero=20 loadOther=0 | b2VAeqVictim=100/100
+
+=== UAT_STAGE_END sweep64k ===
+The app terminated with the exit code 0.
