@@ -7,6 +7,7 @@
 ---
 
 
+> - **2026-12-28 追加（第四轮离线）**：Context Pool 初始化（`AGXAccelerator::start` 内 `0x84db524..`）与 `free_stack` 回收模型完整闭环：`N` 来自 `vt+0x780`、`min_limit=1`、`free_stack` 初值压入 `63..1`（`free_top=62`）、`ctx=0` 归默认 GART（`owner[0]`、`refcount[0]=1`、调 `vt+0x128(...,0)`）；`pool_release` 及内联副本均不写 `free_stack`，运行期唯一入栈点 `0x856557c` 在 GART teardown 中。详见 [SPTM_OFFLINE_RE_SESSION4_2026-12-28.zh-CN.md](SPTM_OFFLINE_RE_SESSION4_2026-12-28.zh-CN.md)。另：kernelcache/sptm.bin 已备份到本地 `~/Research/ADAM-SPTM-2026-12-27/binaries/`（SHA256 `55e83b2d...` 验证一致）。
 > **最新离线更新（20:35 追加，见 `docs/SPTM_OFFLINE_RE_SESSION3_2026-12-27.zh-CN.md`）**：
 > - 已离线闭环证实 **`sel 25`（`clientType=1`）分配的是 `AGXBlockFence`（meta `0xb901fc0`、实例 vptr `0x7f23458`、prepare `0x84e9ac4`），全程不调用 `pool_alloc`**；四个 accelerator 家族的 `vt+0x5c0` 相同。因此 `sel 25 status=0`（含 Stage 2F 72/72）**不代表占了 context pool 槽或发生偷槽**。
 > - `pool_release` 反汇编复核：只减 `refcount` 并在满标志下通知/释放 GART，**不写 `free_stack`**；下文 2.4 节关于 `pool_release` 回收进 `free_stack` 的旧描述作废。
