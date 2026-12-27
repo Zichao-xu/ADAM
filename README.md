@@ -35,7 +35,10 @@ A research target alone does not establish a working jailbreak on a particular d
 - **[A19 / iOS 27.0 research progress (full write-up)](docs/PROGRESS_A19_IOS27.md)** · [简体中文](docs/PROGRESS_A19_IOS27.zh-CN.md)
   - Verified on physical iPhone Air (`24A437`) without an SPTM bypass: Terminus KRW port, sandbox file-extension escape, and RemoteCall into `dtdeviceinfod` (an unsandboxed `uid=0` daemon).
   - Borrowed-root execution of **Apple platform binaries** via `posix_spawn` works (verified with `/sbin/mount` writing `uid=0` files), with clean target-thread restoration.
-  - Custom third-party binaries and dylibs are still blocked by AMFI (`EPERM`). No working rootless bootstrap or Sileo yet.
+  - Custom third-party binaries and dylibs are still blocked from running (no working rootless bootstrap or Sileo yet).
+- **[2026-12-27 update: Sandbox `hook..execve` gate, not AMFI](docs/EXECVE_HOOK_FINDINGS_2026-12-27.md)** · [简体中文](docs/EXECVE_HOOK_FINDINGS_2026-12-27.zh-CN.md)
+  - Installed Apple Development–signed app (`DevProbe`) spawned from `dtdeviceinfod` returns `posix_spawn rc=0` (child `uid=0`), then is killed by kernel Sandbox with `SIGKILL (9)` before `main()`: `only launchd is allowed to spawn untrusted binaries`. Control `/sbin/mount` exits `0`; target thread restored (`passed=1`).
+  - Also documents RO-zone label/credential KRW panic evidence, iOS arm64 variadic ABI pitfalls in RemoteCall, and thread-index stability findings. Next proposed test: spawn from `launchd` (PID 1).
 
 ## Credits and license
 

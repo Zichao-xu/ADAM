@@ -1,0 +1,12 @@
+RC DUO THREAD index=2 prevLink=0xf7fffe1ff4d1ac70 prev=0xf7fffe1ff4d1a860
+RC DUO TARGET pid=399 proc=0xfdfffe210051c700 task=0xfdfffe210051ce68 thread=0xfcfffe1ff3453040 tro=0xfffffe1a29ecc040 ctid=0xcc1ef list=head-oldest
+DP2_SPAWN mountRc=0 mountPid=643 | devRc=0 devPid=644
+DP2_OUT_TRY path=/tmp/devprobe_result.json openFd=-1 readN=-1
+DP2_OUT_TRY path=/private/tmp/devprobe_result.json openFd=-1 readN=-1
+DP2_OUT_TRY path=/var/tmp/devprobe_result.json openFd=-1 readN=-1
+DP2_OUT_TRY path=/private/var/tmp/devprobe_result.json openFd=-1 readN=-1
+DP2_OUT_TRY path=/var/root/devprobe_result.json openFd=-1 readN=-1
+RC DUO RESTORE fields=exact state=no-ptrauth-first-exception handler=retained
+RC DUO RESTORE verified=1 repeat_exception=0
+remote getpid passed=1 remotePID=399 error=(null)
+DP_ST_HEX len=8 [0x0000 exit=0] [0x0009 term_signal=9] 

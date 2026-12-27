@@ -1,0 +1,13 @@
+Kernel tag check fault during dtdeviceinfod thread-index=1 ARM post_wake_command (kernel panic & auto-reboot):
+
+panic(cpu 4 caller 0xfffffe00555551f8): Kernel tag check fault (expected tagged address: 0xfafffe2008d36cd8) at pc 0xfffffe0052d1d930, lr 0xcbb5fe0052d097e4 (saved state: 0xfffffecffd9dad80)
+	  x0:  0xfafffe316e399500 x1:  0x0000000000000000  x2:  0xfafffe1b43694400  x3:  0xfbfffe2008d36c98
+	  x4:  0xfffffecffd9db330 x5:  0x0000000000000020  x6:  0x0000000000000000  x7:  0x0fd7000e00000000
+	  x8:  0xf9fffe1b43ca4cc0 x9:  0x0000000000000000  x10: 0x0000000000000000  x11: 0x0000200000000000
+	  x12: 0x0000000000000000 x13: 0x0000000000000001  x14: 0xfffffe00559e38e8  x15: 0x0000000000000007
+	  x16: 0x2badfe25d60c9110 x17: 0xfffffe0055870b00  x18: 0x0000000000000000  x19: 0xfbfffe2008d36c98
+	  x20: 0x0000000000000000 x21: 0xfafffe1b43694400  x22: 0xfafffe316e399500  x23: 0x0000000000000000
+	  x24: 0xfbfffe2008d36c98 x25: 0x0000000000000001  x26: 0x0000000000000000  x27: 0x0000000000000000
+	  x28: 0x0000000000000016 fp:  0xfffffecffd9db230  lr:  0xcbb5fe0052d097e4  sp:  0xfffffecffd9db0d0
+	  pc:  0xfffffe0052d1d930 cpsr: 0x60400208         esr: 0x0000000096000011  far: 0xfbfffe2008d36cd8
+

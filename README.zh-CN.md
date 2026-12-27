@@ -35,7 +35,10 @@
 - **[A19 / iOS 27.0 研究进展（完整文档）](docs/PROGRESS_A19_IOS27.zh-CN.md)** · [English](docs/PROGRESS_A19_IOS27.md)
   - 在真机 iPhone Air（`24A437`）、无 SPTM bypass 条件下打通：Terminus KRW 移植、沙盒文件扩展逃逸，以及对无沙盒 `uid=0` 守护进程 `dtdeviceinfod` 的 RemoteCall 劫持与线程恢复。
   - 借权 `posix_spawn` **Apple 平台二进制**已实测成功（`/sbin/mount` 以 `uid=0` 写出文件）。
-  - 自签第三方二进制和 dylib 仍被 AMFI 拦截（`EPERM`），尚未实现可用的 rootless bootstrap 与 Sileo。
+  - 自签第三方二进制和 dylib 仍无法运行（尚未实现可用的 rootless bootstrap 与 Sileo）。
+- **[2026-12-27 更新：Sandbox `hook..execve` 门禁，而非 AMFI](docs/EXECVE_HOOK_FINDINGS_2026-12-27.zh-CN.md)** · [English](docs/EXECVE_HOOK_FINDINGS_2026-12-27.md)
+  - 正式安装的开发签名 App（`DevProbe`）从 `dtdeviceinfod` spawn 时 `posix_spawn` 返回 `rc=0`（子进程 `uid=0`），但随后在 `execve` 阶段被内核 Sandbox 以 `SIGKILL(9)` 杀死：`only launchd is allowed to spawn untrusted binaries`。对照 `/sbin/mount` 正常退出 `0`，目标线程完整恢复（`passed=1`）。
+  - 同时记录 RO 只读 zone 内改 label/cred 触发 panic 的证据、iOS arm64 变参 ABI 对 RemoteCall 的影响，以及线程索引稳定性结论。下一步拟测：从 `launchd`（PID 1）执行 spawn。
 
 ## 致谢与许可
 

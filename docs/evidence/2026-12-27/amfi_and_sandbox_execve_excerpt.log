@@ -1,0 +1,7 @@
+Dec 27 10:19:11.159178 kernel(AppleMobileFileIntegrity)[0] <Notice>: AMFI: evaluating provisioning profile: afada316-e8ec-4fb0-8aeb-91b4a6ecf03b
+Dec 27 10:19:11.159208 kernel(AppleMobileFileIntegrity)[0] <Notice>: AMFI: profile provisions claimed entitlements
+Dec 27 10:19:11.159214 kernel(AppleMobileFileIntegrity)[0] <Notice>: AMFI: profile provisions developer certificate
+Dec 27 10:19:11.159220 kernel(AppleMobileFileIntegrity)[0] <Notice>: AMFI: profile provisions current device
+Dec 27 10:19:11.159228 kernel(AppleMobileFileIntegrity)[0] <Notice>: AMFI: profile validated the code signature
+Dec 27 10:19:11.159235 kernel(AppleMobileFileIntegrity)[0] <Notice>: AMFI: profile validated the code signature
+Dec 27 10:21:34.508866 kernel(Sandbox)[0] <Error>: Sandbox: hook..execve() killing <unsigned>[pid=644, uid=0]: only launchd is allowed to spawn untrusted binaries
