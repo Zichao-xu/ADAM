@@ -1,0 +1,50 @@
+ADAM — Origin and attribution notice
+====================================
+
+Copyright (C) 2026 Zichao Xu (adams) <https://github.com/Zichao-xu>
+
+ADAM is an experimental iOS system research project built on Terminus
+(<https://github.com/Revealer-team/Terminus>), which is licensed under the
+GNU General Public License, version 3, with exceptions for Dopamine and
+open-source MIT-licensed forks derived from Dopamine. See LICENSE.txt.
+
+Original contributions in this repository — including the iPhone Air
+(iPhone18,4 / 24A437) exact-build kernel profile, the T8150/AGX/SPTM reverse
+engineering reports, device profiles, analysis scripts and probe tooling —
+are authored by Zichao Xu (adams) as part of ADAM, 2026. Third-party code
+retains its own copyright and license notices; see third_party/ and the
+credits in the Terminus sources.
+
+Attribution
+-----------
+
+This notice is an additional term under section 7 of the GNU GPL v3 for the
+original ADAM contributions listed above. It does not replace or restrict
+your rights under the GPL.
+
+If you copy, modify, redistribute, build upon, or publish findings derived
+from this repository, please:
+
+  1. Retain this NOTICE and the GPL copyright/license notices in copies and
+     derivative works;
+  2. State the origin clearly — "based on ADAM by Zichao Xu (adams)" with a
+     link to <https://github.com/Zichao-xu/ADAM> — in documentation,
+     release notes, talks, or write-ups that present work derived from it;
+  3. Clearly mark your own changes so they are not attributed to ADAM;
+  4. Send a brief note back (a GitHub issue, PR, or message) when you port,
+     publish, or build on this work, so the origin and follow-up can be
+     tracked. This is a request for courtesy and provenance, not a
+     restriction on redistribution or independent research.
+
+No endorsement by ADAM or its author is implied by reuse.
+
+简体中文说明
+------------
+
+本仓库中的原创部分（iPhone Air / 24A437 精确 kernel profile、T8150 AGX/SPTM
+逆向报告、设备档案、分析脚本与探针工具）由 Zichao Xu（adams）于 2026 年在
+ADAM 项目中完成，基于 GPL-3.0 授权。若你复制、修改、再分发或公开发表基于
+本仓库的成果，请保留本声明与版权/许可信息，注明来源为 ADAM
+（https://github.com/Zichao-xu/ADAM），标明自己的改动，并欢迎通过 Issue、
+PR 或私信回传来源，方便追溯与后续协作。回传为礼貌与溯源请求，不构成对
+再分发或独立研究的限制。

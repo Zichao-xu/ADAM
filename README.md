@@ -48,6 +48,8 @@ A research target alone does not establish a working jailbreak on a particular d
   - Consolidated SPTM reverse-engineering reports (A1/A2/B), Path B stage-2 logs, offline candidate probes, early UAT unmap/evict evidence, and Cyanide `iPhone18,4` port findings (`kolbicz/Cyanide-terminus#13`).
   - Key correction from binary audit: T8150 gate byte `0xfffffff02709c319 == 1` bypasses ep6, panics standalone ep7 (`uat.c:2626`), and skips ep9 phase-3 H handshakes. Next step: verify whether `sel 25` `status=0` actually reaches `pool_alloc`.
 
-## Credits and license
+## Origin, attribution and license
 
-ADAM builds on **Terminus**. The repository includes the [GNU GPL v3](LICENSE.txt).
+ADAM builds on **Terminus** and is licensed under the [GNU GPL v3](LICENSE.txt). The original ADAM contributions — the iPhone Air (`iPhone18,4 / 24A437`) exact-build kernel profile, T8150/AGX/SPTM reverse-engineering reports, device profiles and analysis tooling — are authored by **Zichao Xu (adams)**, 2026. See [NOTICE](NOTICE) for the attribution terms (GPL v3 section 7).
+
+If you redistribute, port, or publish work derived from this repository, please retain the license and [NOTICE](NOTICE), state the origin (`ADAM` / <https://github.com/Zichao-xu/ADAM>), mark your own changes, and send a brief note back via an issue, PR, or message so provenance can be tracked. Attribution is requested; redistribution and independent research remain free under the GPL.

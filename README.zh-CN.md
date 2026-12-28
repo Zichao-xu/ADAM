@@ -48,6 +48,8 @@
   - 汇总 SPTM 逆向报告（A1/A2/B）、Path B Stage 2 真机日志、离线候选探针、早期 UAT unmap/evict 证据与 Cyanide `iPhone18,4` 移植记录（上游 PR `kolbicz/Cyanide-terminus#13`）。
   - 二进制核对关键纠错：T8150 门控字节 `0xfffffff02709c319 == 1` 使 ep6 直接空操作返回、单独调 ep7 必 panic（`uat.c:2626`）、ep9 跳过 H 交接第三阶段。下一步首查 `sel 25` `status=0` 是否真进 `pool_alloc`。
 
-## 致谢与许可
+## 来源、署名与许可
 
-ADAM 基于 **Terminus** 开发。仓库附有 [GNU GPL v3 许可文本](LICENSE.txt)。
+ADAM 基于 **Terminus** 开发，采用 [GNU GPL v3](LICENSE.txt) 授权。仓库中的原创部分——iPhone Air（`iPhone18,4 / 24A437`）精确 kernel profile、T8150 AGX/SPTM 逆向报告、设备档案与分析工具——由 **Zichao Xu（adams）** 于 2026 年完成，署名条款见 [NOTICE](NOTICE)（GPL v3 第 7 节附加声明）。
+
+若你再分发、移植或公开发表基于本仓库的成果，请保留许可文本与 [NOTICE](NOTICE)，注明来源为 ADAM（<https://github.com/Zichao-xu/ADAM>），标明自己的改动，并欢迎通过 Issue、PR 或私信回传来源以便追溯。署名与回传为请求，不构成对再分发或独立研究的限制。
