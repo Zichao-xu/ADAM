@@ -1,0 +1,162 @@
+Dec 29 08:35:49.820093 kernel(IOGPUFamily)[0] <Fault>: void IOGPUScheduler::signalHardwareError(eRestartRequest, int32_t): GPURestartSignaled stampIdx=128 type=1 prevType=0 numStamps=128
+Dec 29 08:35:49.820098 kernel(IOGPUFamily)[0] <Fault>: void IOGPUScheduler::signalHardwareError(eRestartRequest, int32_t): GPURestartEnqueued stampIdx=128 type=1
+Dec 29 08:35:49.820104 kernel(IOGPUFamily)[0] <Fault>: void IOGPUScheduler::hardware_error_interrupt(IOInterruptEventSource *, int): setting global restart type to 1
+Dec 29 08:35:49.820114 kernel(IOGPUFamily)[0] <Fault>: void IOGPUScheduler::hardware_error_interrupt(IOInterruptEventSource *, int): GPURestartDequeued stampIdx=128 type=1
+Dec 29 08:35:49.820119 kernel(IOGPUFamily)[0] <Fault>: void IOGPUScheduler::hardware_error_interrupt(IOInterruptEventSource *, int): GPURestartBegin stampIdx=128 type=1
+Dec 29 08:35:49.820124 kernel(IOGPUFamily)[0] <Fault>: void IOGPUScheduler::hardware_error_interrupt(IOInterruptEventSource *, int): global restart. type=1
+Dec 29 08:35:49.822120 kernel(IOGPUFamily)[0] <Fault>: void IOGPUScheduler::hardware_error_interrupt(IOInterruptEventSource *, int): GPURestartEnd stampIdx=128 type=1
+Dec 29 08:35:49.867882 ReportCrashService[3901] <Info>: GPURestartReport: event with 4 keys
+Dec 29 08:35:49.868890 ReportCrashService[3901] <Debug>: GPURestartReport: tailspin log disabled by default
+Dec 29 08:35:50.974090 kernel(IOGPUFamily)[0] <Fault>: void IOGPUScheduler::signalHardwareError(eRestartRequest, int32_t): GPURestartSignaled stampIdx=128 type=1 prevType=0 numStamps=128
+Dec 29 08:35:50.974102 kernel(IOGPUFamily)[0] <Fault>: void IOGPUScheduler::signalHardwareError(eRestartRequest, int32_t): GPURestartEnqueued stampIdx=128 type=1
+Dec 29 08:35:50.974110 kernel(IOGPUFamily)[0] <Fault>: void IOGPUScheduler::hardware_error_interrupt(IOInterruptEventSource *, int): setting global restart type to 1
+Dec 29 08:35:50.974118 kernel(IOGPUFamily)[0] <Fault>: void IOGPUScheduler::hardware_error_interrupt(IOInterruptEventSource *, int): GPURestartDequeued stampIdx=128 type=1
+Dec 29 08:35:50.974126 kernel(IOGPUFamily)[0] <Fault>: void IOGPUScheduler::hardware_error_interrupt(IOInterruptEventSource *, int): GPURestartBegin stampIdx=128 type=1
+Dec 29 08:35:50.974133 kernel(IOGPUFamily)[0] <Fault>: void IOGPUScheduler::hardware_error_interrupt(IOInterruptEventSource *, int): global restart. type=1
+Dec 29 08:35:50.977607 kernel(IOGPUFamily)[0] <Fault>: void IOGPUScheduler::hardware_error_interrupt(IOInterruptEventSource *, int): GPURestartEnd stampIdx=128 type=1
+Dec 29 08:35:51.004967 ReportCrashService[3902] <Info>: GPURestartReport: event with 4 keys
+Dec 29 08:35:51.005657 ReportCrashService[3902] <Debug>: GPURestartReport: tailspin log disabled by default
+Dec 29 08:35:52.128529 kernel(IOGPUFamily)[0] <Fault>: void IOGPUScheduler::signalHardwareError(eRestartRequest, int32_t): GPURestartSignaled stampIdx=128 type=1 prevType=0 numStamps=128
+Dec 29 08:35:52.128537 kernel(IOGPUFamily)[0] <Fault>: void IOGPUScheduler::signalHardwareError(eRestartRequest, int32_t): GPURestartEnqueued stampIdx=128 type=1
+Dec 29 08:35:52.128716 kernel(IOGPUFamily)[0] <Fault>: void IOGPUScheduler::hardware_error_interrupt(IOInterruptEventSource *, int): setting global restart type to 1
+Dec 29 08:35:52.128722 kernel(IOGPUFamily)[0] <Fault>: void IOGPUScheduler::hardware_error_interrupt(IOInterruptEventSource *, int): GPURestartDequeued stampIdx=128 type=1
+Dec 29 08:35:52.128727 kernel(IOGPUFamily)[0] <Fault>: void IOGPUScheduler::hardware_error_interrupt(IOInterruptEventSource *, int): GPURestartBegin stampIdx=128 type=1
+Dec 29 08:35:52.128732 kernel(IOGPUFamily)[0] <Fault>: void IOGPUScheduler::hardware_error_interrupt(IOInterruptEventSource *, int): global restart. type=1
+Dec 29 08:35:52.131999 kernel(IOGPUFamily)[0] <Fault>: void IOGPUScheduler::hardware_error_interrupt(IOInterruptEventSource *, int): GPURestartEnd stampIdx=128 type=1
+Dec 29 08:35:52.155279 ReportCrashService[3903] <Info>: GPURestartReport: event with 4 keys
+Dec 29 08:35:52.156073 ReportCrashService[3903] <Debug>: GPURestartReport: tailspin log disabled by default
+Dec 29 08:35:53.282648 kernel(IOGPUFamily)[0] <Fault>: void IOGPUScheduler::signalHardwareError(eRestartRequest, int32_t): GPURestartSignaled stampIdx=128 type=1 prevType=0 numStamps=128
+Dec 29 08:35:53.282666 kernel(IOGPUFamily)[0] <Fault>: void IOGPUScheduler::signalHardwareError(eRestartRequest, int32_t): GPURestartEnqueued stampIdx=128 type=1
+Dec 29 08:35:53.282693 kernel(IOGPUFamily)[0] <Fault>: void IOGPUScheduler::hardware_error_interrupt(IOInterruptEventSource *, int): setting global restart type to 1
+Dec 29 08:35:53.282705 kernel(IOGPUFamily)[0] <Fault>: void IOGPUScheduler::hardware_error_interrupt(IOInterruptEventSource *, int): GPURestartDequeued stampIdx=128 type=1
+Dec 29 08:35:53.282712 kernel(IOGPUFamily)[0] <Fault>: void IOGPUScheduler::hardware_error_interrupt(IOInterruptEventSource *, int): GPURestartBegin stampIdx=128 type=1
+Dec 29 08:35:53.282718 kernel(IOGPUFamily)[0] <Fault>: void IOGPUScheduler::hardware_error_interrupt(IOInterruptEventSource *, int): global restart. type=1
+Dec 29 08:35:53.286149 kernel(IOGPUFamily)[0] <Fault>: void IOGPUScheduler::hardware_error_interrupt(IOInterruptEventSource *, int): GPURestartEnd stampIdx=128 type=1
+Dec 29 08:35:53.306380 ReportCrashService[3905] <Info>: GPURestartReport: event with 4 keys
+Dec 29 08:35:53.307065 ReportCrashService[3905] <Debug>: GPURestartReport: tailspin log disabled by default
+Dec 29 08:35:54.437349 kernel(IOGPUFamily)[0] <Fault>: void IOGPUScheduler::signalHardwareError(eRestartRequest, int32_t): GPURestartSignaled stampIdx=128 type=1 prevType=0 numStamps=128
+Dec 29 08:35:54.437379 kernel(IOGPUFamily)[0] <Fault>: void IOGPUScheduler::signalHardwareError(eRestartRequest, int32_t): GPURestartEnqueued stampIdx=128 type=1
+Dec 29 08:35:54.437401 kernel(IOGPUFamily)[0] <Fault>: void IOGPUScheduler::hardware_error_interrupt(IOInterruptEventSource *, int): setting global restart type to 1
+Dec 29 08:35:54.437411 kernel(IOGPUFamily)[0] <Fault>: void IOGPUScheduler::hardware_error_interrupt(IOInterruptEventSource *, int): GPURestartDequeued stampIdx=128 type=1
+Dec 29 08:35:54.437436 kernel(IOGPUFamily)[0] <Fault>: void IOGPUScheduler::hardware_error_interrupt(IOInterruptEventSource *, int): GPURestartBegin stampIdx=128 type=1
+Dec 29 08:35:54.437442 kernel(IOGPUFamily)[0] <Fault>: void IOGPUScheduler::hardware_error_interrupt(IOInterruptEventSource *, int): global restart. type=1
+Dec 29 08:35:54.440479 kernel(IOGPUFamily)[0] <Fault>: void IOGPUScheduler::hardware_error_interrupt(IOInterruptEventSource *, int): GPURestartEnd stampIdx=128 type=1
+Dec 29 08:35:54.466335 ReportCrashService[3906] <Info>: GPURestartReport: event with 4 keys
+Dec 29 08:35:54.467030 ReportCrashService[3906] <Debug>: GPURestartReport: tailspin log disabled by default
+Dec 29 08:35:55.593145 kernel(IOGPUFamily)[0] <Fault>: void IOGPUScheduler::signalHardwareError(eRestartRequest, int32_t): GPURestartSignaled stampIdx=128 type=1 prevType=0 numStamps=128
+Dec 29 08:35:55.593203 kernel(IOGPUFamily)[0] <Fault>: void IOGPUScheduler::signalHardwareError(eRestartRequest, int32_t): GPURestartEnqueued stampIdx=128 type=1
+Dec 29 08:35:55.593297 kernel(IOGPUFamily)[0] <Fault>: void IOGPUScheduler::hardware_error_interrupt(IOInterruptEventSource *, int): setting global restart type to 1
+Dec 29 08:35:55.593324 kernel(IOGPUFamily)[0] <Fault>: void IOGPUScheduler::hardware_error_interrupt(IOInterruptEventSource *, int): GPURestartDequeued stampIdx=128 type=1
+Dec 29 08:35:55.593342 kernel(IOGPUFamily)[0] <Fault>: void IOGPUScheduler::hardware_error_interrupt(IOInterruptEventSource *, int): GPURestartBegin stampIdx=128 type=1
+Dec 29 08:35:55.593358 kernel(IOGPUFamily)[0] <Fault>: void IOGPUScheduler::hardware_error_interrupt(IOInterruptEventSource *, int): global restart. type=1
+Dec 29 08:35:55.596718 kernel(IOGPUFamily)[0] <Fault>: void IOGPUScheduler::hardware_error_interrupt(IOInterruptEventSource *, int): GPURestartEnd stampIdx=128 type=1
+Dec 29 08:35:55.636167 ReportCrashService[3907] <Info>: GPURestartReport: event with 4 keys
+Dec 29 08:35:55.636970 ReportCrashService[3907] <Debug>: GPURestartReport: tailspin log disabled by default
+Dec 29 08:35:56.748128 kernel(IOGPUFamily)[0] <Fault>: void IOGPUScheduler::signalHardwareError(eRestartRequest, int32_t): GPURestartSignaled stampIdx=128 type=1 prevType=0 numStamps=128
+Dec 29 08:35:56.748203 kernel(IOGPUFamily)[0] <Fault>: void IOGPUScheduler::signalHardwareError(eRestartRequest, int32_t): GPURestartEnqueued stampIdx=128 type=1
+Dec 29 08:35:56.748316 kernel(IOGPUFamily)[0] <Fault>: void IOGPUScheduler::hardware_error_interrupt(IOInterruptEventSource *, int): setting global restart type to 1
+Dec 29 08:35:56.748341 kernel(IOGPUFamily)[0] <Fault>: void IOGPUScheduler::hardware_error_interrupt(IOInterruptEventSource *, int): GPURestartDequeued stampIdx=128 type=1
+Dec 29 08:35:56.748359 kernel(IOGPUFamily)[0] <Fault>: void IOGPUScheduler::hardware_error_interrupt(IOInterruptEventSource *, int): GPURestartBegin stampIdx=128 type=1
+Dec 29 08:35:56.748375 kernel(IOGPUFamily)[0] <Fault>: void IOGPUScheduler::hardware_error_interrupt(IOInterruptEventSource *, int): global restart. type=1
+Dec 29 08:35:56.752287 kernel(IOGPUFamily)[0] <Fault>: void IOGPUScheduler::hardware_error_interrupt(IOInterruptEventSource *, int): GPURestartEnd stampIdx=128 type=1
+Dec 29 08:35:56.794543 ReportCrashService[3908] <Info>: GPURestartReport: event with 4 keys
+Dec 29 08:35:56.795742 ReportCrashService[3908] <Debug>: GPURestartReport: tailspin log disabled by default
+Dec 29 08:35:57.903019 kernel(IOGPUFamily)[0] <Fault>: void IOGPUScheduler::signalHardwareError(eRestartRequest, int32_t): GPURestartSignaled stampIdx=128 type=1 prevType=0 numStamps=128
+Dec 29 08:35:57.903098 kernel(IOGPUFamily)[0] <Fault>: void IOGPUScheduler::signalHardwareError(eRestartRequest, int32_t): GPURestartEnqueued stampIdx=128 type=1
+Dec 29 08:35:57.903170 kernel(IOGPUFamily)[0] <Fault>: void IOGPUScheduler::hardware_error_interrupt(IOInterruptEventSource *, int): setting global restart type to 1
+Dec 29 08:35:57.903192 kernel(IOGPUFamily)[0] <Fault>: void IOGPUScheduler::hardware_error_interrupt(IOInterruptEventSource *, int): GPURestartDequeued stampIdx=128 type=1
+Dec 29 08:35:57.903210 kernel(IOGPUFamily)[0] <Fault>: void IOGPUScheduler::hardware_error_interrupt(IOInterruptEventSource *, int): GPURestartBegin stampIdx=128 type=1
+Dec 29 08:35:57.903286 kernel(IOGPUFamily)[0] <Fault>: void IOGPUScheduler::hardware_error_interrupt(IOInterruptEventSource *, int): global restart. type=1
+Dec 29 08:35:57.907271 kernel(IOGPUFamily)[0] <Fault>: void IOGPUScheduler::hardware_error_interrupt(IOInterruptEventSource *, int): GPURestartEnd stampIdx=128 type=1
+Dec 29 08:35:57.938428 ReportCrashService[3909] <Info>: GPURestartReport: event with 4 keys
+Dec 29 08:35:57.939143 ReportCrashService[3909] <Debug>: GPURestartReport: tailspin log disabled by default
+Dec 29 08:35:59.057986 kernel(IOGPUFamily)[0] <Fault>: void IOGPUScheduler::signalHardwareError(eRestartRequest, int32_t): GPURestartSignaled stampIdx=128 type=1 prevType=0 numStamps=128
+Dec 29 08:35:59.058063 kernel(IOGPUFamily)[0] <Fault>: void IOGPUScheduler::signalHardwareError(eRestartRequest, int32_t): GPURestartEnqueued stampIdx=128 type=1
+Dec 29 08:35:59.058099 kernel(IOGPUFamily)[0] <Fault>: void IOGPUScheduler::hardware_error_interrupt(IOInterruptEventSource *, int): setting global restart type to 1
+Dec 29 08:35:59.058120 kernel(IOGPUFamily)[0] <Fault>: void IOGPUScheduler::hardware_error_interrupt(IOInterruptEventSource *, int): GPURestartDequeued stampIdx=128 type=1
+Dec 29 08:35:59.058137 kernel(IOGPUFamily)[0] <Fault>: void IOGPUScheduler::hardware_error_interrupt(IOInterruptEventSource *, int): GPURestartBegin stampIdx=128 type=1
+Dec 29 08:35:59.058153 kernel(IOGPUFamily)[0] <Fault>: void IOGPUScheduler::hardware_error_interrupt(IOInterruptEventSource *, int): global restart. type=1
+Dec 29 08:35:59.062285 kernel(IOGPUFamily)[0] <Fault>: void IOGPUScheduler::hardware_error_interrupt(IOInterruptEventSource *, int): GPURestartEnd stampIdx=128 type=1
+Dec 29 08:35:59.090154 ReportCrashService[3910] <Info>: GPURestartReport: event with 4 keys
+Dec 29 08:35:59.090924 ReportCrashService[3910] <Debug>: GPURestartReport: tailspin log disabled by default
+Dec 29 08:36:00.213254 kernel(IOGPUFamily)[0] <Fault>: void IOGPUScheduler::signalHardwareError(eRestartRequest, int32_t): GPURestartSignaled stampIdx=128 type=1 prevType=0 numStamps=128
+Dec 29 08:36:00.213371 kernel(IOGPUFamily)[0] <Fault>: void IOGPUScheduler::signalHardwareError(eRestartRequest, int32_t): GPURestartEnqueued stampIdx=128 type=1
+Dec 29 08:36:00.213460 kernel(IOGPUFamily)[0] <Fault>: void IOGPUScheduler::hardware_error_interrupt(IOInterruptEventSource *, int): setting global restart type to 1
+Dec 29 08:36:00.213483 kernel(IOGPUFamily)[0] <Fault>: void IOGPUScheduler::hardware_error_interrupt(IOInterruptEventSource *, int): GPURestartDequeued stampIdx=128 type=1
+Dec 29 08:36:00.213521 kernel(IOGPUFamily)[0] <Fault>: void IOGPUScheduler::hardware_error_interrupt(IOInterruptEventSource *, int): GPURestartBegin stampIdx=128 type=1
+Dec 29 08:36:00.213538 kernel(IOGPUFamily)[0] <Fault>: void IOGPUScheduler::hardware_error_interrupt(IOInterruptEventSource *, int): global restart. type=1
+Dec 29 08:36:00.216786 kernel(IOGPUFamily)[0] <Fault>: void IOGPUScheduler::hardware_error_interrupt(IOInterruptEventSource *, int): GPURestartEnd stampIdx=128 type=1
+Dec 29 08:36:00.247871 ReportCrashService[3911] <Info>: GPURestartReport: event with 4 keys
+Dec 29 08:36:00.248828 ReportCrashService[3911] <Debug>: GPURestartReport: tailspin log disabled by default
+Dec 29 08:36:01.367368 kernel(IOGPUFamily)[0] <Fault>: void IOGPUScheduler::signalHardwareError(eRestartRequest, int32_t): GPURestartSignaled stampIdx=128 type=1 prevType=0 numStamps=128
+Dec 29 08:36:01.367402 kernel(IOGPUFamily)[0] <Fault>: void IOGPUScheduler::signalHardwareError(eRestartRequest, int32_t): GPURestartEnqueued stampIdx=128 type=1
+Dec 29 08:36:01.367428 kernel(IOGPUFamily)[0] <Fault>: void IOGPUScheduler::hardware_error_interrupt(IOInterruptEventSource *, int): setting global restart type to 1
+Dec 29 08:36:01.367440 kernel(IOGPUFamily)[0] <Fault>: void IOGPUScheduler::hardware_error_interrupt(IOInterruptEventSource *, int): GPURestartDequeued stampIdx=128 type=1
+Dec 29 08:36:01.367454 kernel(IOGPUFamily)[0] <Fault>: void IOGPUScheduler::hardware_error_interrupt(IOInterruptEventSource *, int): GPURestartBegin stampIdx=128 type=1
+Dec 29 08:36:01.367463 kernel(IOGPUFamily)[0] <Fault>: void IOGPUScheduler::hardware_error_interrupt(IOInterruptEventSource *, int): global restart. type=1
+Dec 29 08:36:01.373180 kernel(IOGPUFamily)[0] <Fault>: void IOGPUScheduler::hardware_error_interrupt(IOInterruptEventSource *, int): GPURestartEnd stampIdx=128 type=1
+Dec 29 08:36:01.409295 ReportCrashService[3913] <Info>: GPURestartReport: event with 4 keys
+Dec 29 08:36:01.409928 ReportCrashService[3913] <Debug>: GPURestartReport: tailspin log disabled by default
+Dec 29 08:36:02.522561 kernel(IOGPUFamily)[0] <Fault>: void IOGPUScheduler::signalHardwareError(eRestartRequest, int32_t): GPURestartSignaled stampIdx=128 type=1 prevType=0 numStamps=128
+Dec 29 08:36:02.522598 kernel(IOGPUFamily)[0] <Fault>: void IOGPUScheduler::signalHardwareError(eRestartRequest, int32_t): GPURestartEnqueued stampIdx=128 type=1
+Dec 29 08:36:02.522612 kernel(IOGPUFamily)[0] <Fault>: void IOGPUScheduler::hardware_error_interrupt(IOInterruptEventSource *, int): setting global restart type to 1
+Dec 29 08:36:02.522624 kernel(IOGPUFamily)[0] <Fault>: void IOGPUScheduler::hardware_error_interrupt(IOInterruptEventSource *, int): GPURestartDequeued stampIdx=128 type=1
+Dec 29 08:36:02.522636 kernel(IOGPUFamily)[0] <Fault>: void IOGPUScheduler::hardware_error_interrupt(IOInterruptEventSource *, int): GPURestartBegin stampIdx=128 type=1
+Dec 29 08:36:02.522676 kernel(IOGPUFamily)[0] <Fault>: void IOGPUScheduler::hardware_error_interrupt(IOInterruptEventSource *, int): global restart. type=1
+Dec 29 08:36:02.526993 kernel(IOGPUFamily)[0] <Fault>: void IOGPUScheduler::hardware_error_interrupt(IOInterruptEventSource *, int): GPURestartEnd stampIdx=128 type=1
+Dec 29 08:36:02.552332 ReportCrashService[3914] <Info>: GPURestartReport: event with 4 keys
+Dec 29 08:36:02.553340 ReportCrashService[3914] <Debug>: GPURestartReport: tailspin log disabled by default
+Dec 29 08:36:03.677813 kernel(IOGPUFamily)[0] <Fault>: void IOGPUScheduler::signalHardwareError(eRestartRequest, int32_t): GPURestartSignaled stampIdx=128 type=1 prevType=0 numStamps=128
+Dec 29 08:36:03.677870 kernel(IOGPUFamily)[0] <Fault>: void IOGPUScheduler::signalHardwareError(eRestartRequest, int32_t): GPURestartEnqueued stampIdx=128 type=1
+Dec 29 08:36:03.677934 kernel(IOGPUFamily)[0] <Fault>: void IOGPUScheduler::hardware_error_interrupt(IOInterruptEventSource *, int): setting global restart type to 1
+Dec 29 08:36:03.677958 kernel(IOGPUFamily)[0] <Fault>: void IOGPUScheduler::hardware_error_interrupt(IOInterruptEventSource *, int): GPURestartDequeued stampIdx=128 type=1
+Dec 29 08:36:03.677976 kernel(IOGPUFamily)[0] <Fault>: void IOGPUScheduler::hardware_error_interrupt(IOInterruptEventSource *, int): GPURestartBegin stampIdx=128 type=1
+Dec 29 08:36:03.677995 kernel(IOGPUFamily)[0] <Fault>: void IOGPUScheduler::hardware_error_interrupt(IOInterruptEventSource *, int): global restart. type=1
+Dec 29 08:36:03.682243 kernel(IOGPUFamily)[0] <Fault>: void IOGPUScheduler::hardware_error_interrupt(IOInterruptEventSource *, int): GPURestartEnd stampIdx=128 type=1
+Dec 29 08:36:03.722683 ReportCrashService[3915] <Info>: GPURestartReport: event with 4 keys
+Dec 29 08:36:03.723507 ReportCrashService[3915] <Debug>: GPURestartReport: tailspin log disabled by default
+Dec 29 08:36:04.833376 kernel(IOGPUFamily)[0] <Fault>: void IOGPUScheduler::signalHardwareError(eRestartRequest, int32_t): GPURestartSignaled stampIdx=128 type=1 prevType=0 numStamps=128
+Dec 29 08:36:04.833461 kernel(IOGPUFamily)[0] <Fault>: void IOGPUScheduler::signalHardwareError(eRestartRequest, int32_t): GPURestartEnqueued stampIdx=128 type=1
+Dec 29 08:36:04.833493 kernel(IOGPUFamily)[0] <Fault>: void IOGPUScheduler::hardware_error_interrupt(IOInterruptEventSource *, int): setting global restart type to 1
+Dec 29 08:36:04.833513 kernel(IOGPUFamily)[0] <Fault>: void IOGPUScheduler::hardware_error_interrupt(IOInterruptEventSource *, int): GPURestartDequeued stampIdx=128 type=1
+Dec 29 08:36:04.833532 kernel(IOGPUFamily)[0] <Fault>: void IOGPUScheduler::hardware_error_interrupt(IOInterruptEventSource *, int): GPURestartBegin stampIdx=128 type=1
+Dec 29 08:36:04.833549 kernel(IOGPUFamily)[0] <Fault>: void IOGPUScheduler::hardware_error_interrupt(IOInterruptEventSource *, int): global restart. type=1
+Dec 29 08:36:04.837624 kernel(IOGPUFamily)[0] <Fault>: void IOGPUScheduler::hardware_error_interrupt(IOInterruptEventSource *, int): GPURestartEnd stampIdx=128 type=1
+Dec 29 08:36:04.867108 ReportCrashService[3916] <Info>: GPURestartReport: event with 4 keys
+Dec 29 08:36:04.868071 ReportCrashService[3916] <Debug>: GPURestartReport: tailspin log disabled by default
+Dec 29 08:36:05.988177 kernel(IOGPUFamily)[0] <Fault>: void IOGPUScheduler::signalHardwareError(eRestartRequest, int32_t): GPURestartSignaled stampIdx=128 type=1 prevType=0 numStamps=128
+Dec 29 08:36:05.988234 kernel(IOGPUFamily)[0] <Fault>: void IOGPUScheduler::signalHardwareError(eRestartRequest, int32_t): GPURestartEnqueued stampIdx=128 type=1
+Dec 29 08:36:05.988292 kernel(IOGPUFamily)[0] <Fault>: void IOGPUScheduler::hardware_error_interrupt(IOInterruptEventSource *, int): setting global restart type to 1
+Dec 29 08:36:05.988328 kernel(IOGPUFamily)[0] <Fault>: void IOGPUScheduler::hardware_error_interrupt(IOInterruptEventSource *, int): GPURestartDequeued stampIdx=128 type=1
+Dec 29 08:36:05.988346 kernel(IOGPUFamily)[0] <Fault>: void IOGPUScheduler::hardware_error_interrupt(IOInterruptEventSource *, int): GPURestartBegin stampIdx=128 type=1
+Dec 29 08:36:05.988362 kernel(IOGPUFamily)[0] <Fault>: void IOGPUScheduler::hardware_error_interrupt(IOInterruptEventSource *, int): global restart. type=1
+Dec 29 08:36:05.992471 kernel(IOGPUFamily)[0] <Fault>: void IOGPUScheduler::hardware_error_interrupt(IOInterruptEventSource *, int): GPURestartEnd stampIdx=128 type=1
+Dec 29 08:36:06.019217 ReportCrashService[3917] <Info>: GPURestartReport: event with 4 keys
+Dec 29 08:36:06.019889 ReportCrashService[3917] <Debug>: GPURestartReport: tailspin log disabled by default
+Dec 29 08:36:07.143114 kernel(IOGPUFamily)[0] <Fault>: void IOGPUScheduler::signalHardwareError(eRestartRequest, int32_t): GPURestartSignaled stampIdx=128 type=1 prevType=0 numStamps=128
+Dec 29 08:36:07.143162 kernel(IOGPUFamily)[0] <Fault>: void IOGPUScheduler::signalHardwareError(eRestartRequest, int32_t): GPURestartEnqueued stampIdx=128 type=1
+Dec 29 08:36:07.143216 kernel(IOGPUFamily)[0] <Fault>: void IOGPUScheduler::hardware_error_interrupt(IOInterruptEventSource *, int): setting global restart type to 1
+Dec 29 08:36:07.143255 kernel(IOGPUFamily)[0] <Fault>: void IOGPUScheduler::hardware_error_interrupt(IOInterruptEventSource *, int): GPURestartDequeued stampIdx=128 type=1
+Dec 29 08:36:07.143268 kernel(IOGPUFamily)[0] <Fault>: void IOGPUScheduler::hardware_error_interrupt(IOInterruptEventSource *, int): GPURestartBegin stampIdx=128 type=1
+Dec 29 08:36:07.143280 kernel(IOGPUFamily)[0] <Fault>: void IOGPUScheduler::hardware_error_interrupt(IOInterruptEventSource *, int): global restart. type=1
+Dec 29 08:36:07.147446 kernel(IOGPUFamily)[0] <Fault>: void IOGPUScheduler::hardware_error_interrupt(IOInterruptEventSource *, int): GPURestartEnd stampIdx=128 type=1
+Dec 29 08:36:07.176396 ReportCrashService[3918] <Info>: GPURestartReport: event with 4 keys
+Dec 29 08:36:07.177128 ReportCrashService[3918] <Debug>: GPURestartReport: tailspin log disabled by default
+Dec 29 08:36:08.298830 kernel(IOGPUFamily)[0] <Fault>: void IOGPUScheduler::signalHardwareError(eRestartRequest, int32_t): GPURestartSignaled stampIdx=128 type=1 prevType=0 numStamps=128
+Dec 29 08:36:08.298890 kernel(IOGPUFamily)[0] <Fault>: void IOGPUScheduler::signalHardwareError(eRestartRequest, int32_t): GPURestartEnqueued stampIdx=128 type=1
+Dec 29 08:36:08.298931 kernel(IOGPUFamily)[0] <Fault>: void IOGPUScheduler::hardware_error_interrupt(IOInterruptEventSource *, int): setting global restart type to 1
+Dec 29 08:36:08.298970 kernel(IOGPUFamily)[0] <Fault>: void IOGPUScheduler::hardware_error_interrupt(IOInterruptEventSource *, int): GPURestartDequeued stampIdx=128 type=1
+Dec 29 08:36:08.298988 kernel(IOGPUFamily)[0] <Fault>: void IOGPUScheduler::hardware_error_interrupt(IOInterruptEventSource *, int): GPURestartBegin stampIdx=128 type=1
+Dec 29 08:36:08.299004 kernel(IOGPUFamily)[0] <Fault>: void IOGPUScheduler::hardware_error_interrupt(IOInterruptEventSource *, int): global restart. type=1
+Dec 29 08:36:08.303190 kernel(IOGPUFamily)[0] <Fault>: void IOGPUScheduler::hardware_error_interrupt(IOInterruptEventSource *, int): GPURestartEnd stampIdx=128 type=1
+Dec 29 08:36:08.330297 ReportCrashService[3919] <Info>: GPURestartReport: event with 4 keys
+Dec 29 08:36:08.331061 ReportCrashService[3919] <Debug>: GPURestartReport: tailspin log disabled by default
+Dec 29 08:36:09.453571 kernel(IOGPUFamily)[0] <Fault>: void IOGPUScheduler::signalHardwareError(eRestartRequest, int32_t): GPURestartSignaled stampIdx=128 type=1 prevType=0 numStamps=128
+Dec 29 08:36:09.453771 kernel(IOGPUFamily)[0] <Fault>: void IOGPUScheduler::signalHardwareError(eRestartRequest, int32_t): GPURestartEnqueued stampIdx=128 type=1
+Dec 29 08:36:09.453844 kernel(IOGPUFamily)[0] <Fault>: void IOGPUScheduler::hardware_error_interrupt(IOInterruptEventSource *, int): setting global restart type to 1
+Dec 29 08:36:09.453943 kernel(IOGPUFamily)[0] <Fault>: void IOGPUScheduler::hardware_error_interrupt(IOInterruptEventSource *, int): GPURestartDequeued stampIdx=128 type=1
+Dec 29 08:36:09.453960 kernel(IOGPUFamily)[0] <Fault>: void IOGPUScheduler::hardware_error_interrupt(IOInterruptEventSource *, int): GPURestartBegin stampIdx=128 type=1
+Dec 29 08:36:09.453976 kernel(IOGPUFamily)[0] <Fault>: void IOGPUScheduler::hardware_error_interrupt(IOInterruptEventSource *, int): global restart. type=1
+Dec 29 08:36:09.457868 kernel(IOGPUFamily)[0] <Fault>: void IOGPUScheduler::hardware_error_interrupt(IOInterruptEventSource *, int): GPURestartEnd stampIdx=128 type=1
+Dec 29 08:36:09.486411 ReportCrashService[3920] <Info>: GPURestartReport: event with 4 keys
+Dec 29 08:36:09.487190 ReportCrashService[3920] <Debug>: GPURestartReport: tailspin log disabled by default
