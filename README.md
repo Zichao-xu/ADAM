@@ -52,4 +52,6 @@ A research target alone does not establish a working jailbreak on a particular d
 
 ADAM builds on **Terminus** and is licensed under the [GNU GPL v3](LICENSE.txt). The original ADAM contributions — the iPhone Air (`iPhone18,4 / 24A437`) exact-build kernel profile, T8150/AGX/SPTM reverse-engineering reports, device profiles and analysis tooling — are authored by **Zichao Xu (adams)**, 2026. See [NOTICE](NOTICE) for the attribution terms (GPL v3 section 7).
 
-If you redistribute, port, or publish work derived from this repository, please retain the license and [NOTICE](NOTICE), state the origin (`ADAM` / <https://github.com/Zichao-xu/ADAM>), mark your own changes, and send a brief note back via an issue, PR, or message so provenance can be tracked. Attribution is requested; redistribution and independent research remain free under the GPL.
+File-level provenance is recorded in [ATTRIBUTION.md](ATTRIBUTION.md).
+
+If you redistribute, port, or publish work derived from this repository, please retain the license, [NOTICE](NOTICE) and [ATTRIBUTION.md](ATTRIBUTION.md), state the origin (`ADAM` / <https://github.com/Zichao-xu/ADAM>), mark your own changes, and send a brief note back via an issue, PR, or message so provenance can be tracked. Attribution is requested; redistribution and independent research remain free under the GPL.

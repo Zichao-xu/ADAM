@@ -52,4 +52,6 @@
 
 ADAM 基于 **Terminus** 开发，采用 [GNU GPL v3](LICENSE.txt) 授权。仓库中的原创部分——iPhone Air（`iPhone18,4 / 24A437`）精确 kernel profile、T8150 AGX/SPTM 逆向报告、设备档案与分析工具——由 **Zichao Xu（adams）** 于 2026 年完成，署名条款见 [NOTICE](NOTICE)（GPL v3 第 7 节附加声明）。
 
-若你再分发、移植或公开发表基于本仓库的成果，请保留许可文本与 [NOTICE](NOTICE)，注明来源为 ADAM（<https://github.com/Zichao-xu/ADAM>），标明自己的改动，并欢迎通过 Issue、PR 或私信回传来源以便追溯。署名与回传为请求，不构成对再分发或独立研究的限制。
+文件级来源清单见 [ATTRIBUTION.md](ATTRIBUTION.md)。
+
+若你再分发、移植或公开发表基于本仓库的成果，请保留许可文本、[NOTICE](NOTICE) 与 [ATTRIBUTION.md](ATTRIBUTION.md)，注明来源为 ADAM（<https://github.com/Zichao-xu/ADAM>），标明自己的改动，并欢迎通过 Issue、PR 或私信回传来源以便追溯。署名与回传为请求，不构成对再分发或独立研究的限制。

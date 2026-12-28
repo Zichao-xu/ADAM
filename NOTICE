@@ -22,11 +22,13 @@ This notice is an additional term under section 7 of the GNU GPL v3 for the
 original ADAM contributions listed above. It does not replace or restrict
 your rights under the GPL.
 
+A file-level provenance ledger is maintained in [ATTRIBUTION.md](ATTRIBUTION.md).
+
 If you copy, modify, redistribute, build upon, or publish findings derived
 from this repository, please:
 
-  1. Retain this NOTICE and the GPL copyright/license notices in copies and
-     derivative works;
+  1. Retain this NOTICE, ATTRIBUTION.md and the GPL copyright/license notices
+     in copies and derivative works;
   2. State the origin clearly — "based on ADAM by Zichao Xu (adams)" with a
      link to <https://github.com/Zichao-xu/ADAM> — in documentation,
      release notes, talks, or write-ups that present work derived from it;
