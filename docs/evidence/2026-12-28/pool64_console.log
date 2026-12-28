@@ -1,0 +1,72 @@
+Launched application with com.adam.devprobe bundle identifier.
+Waiting for the application to terminate…
+POOL64 begin compA_len=16384
+svc=0x1403
+idx  0 open=0 qid=1 ridA=1 ridB=2 submit_kr=0 status=0
+idx  1 open=0 qid=1 ridA=1 ridB=2 submit_kr=0 status=0
+idx  2 open=0 qid=1 ridA=1 ridB=2 submit_kr=0 status=0
+idx  3 open=0 qid=1 ridA=1 ridB=2 submit_kr=0 status=0
+idx  4 open=0 qid=1 ridA=1 ridB=2 submit_kr=0 status=0
+idx  5 open=0 qid=1 ridA=1 ridB=2 submit_kr=0 status=0
+idx  6 open=0 qid=1 ridA=1 ridB=2 submit_kr=0 status=0
+idx  7 open=0 qid=1 ridA=1 ridB=2 submit_kr=0 status=0
+idx  8 open=0 qid=1 ridA=1 ridB=2 submit_kr=0 status=0
+idx  9 open=0 qid=1 ridA=1 ridB=2 submit_kr=0 status=0
+idx 10 open=0 qid=1 ridA=1 ridB=2 submit_kr=0 status=0
+idx 11 open=0 qid=1 ridA=1 ridB=2 submit_kr=0 status=0
+idx 12 open=0 qid=1 ridA=1 ridB=2 submit_kr=0 status=0
+idx 13 open=0 qid=1 ridA=1 ridB=2 submit_kr=0 status=0
+idx 14 open=0 qid=1 ridA=1 ridB=2 submit_kr=0 status=0
+idx 15 open=0 qid=1 ridA=1 ridB=2 submit_kr=0 status=0
+idx 16 open=0 qid=1 ridA=1 ridB=2 submit_kr=0 status=0
+idx 17 open=0 qid=1 ridA=1 ridB=2 submit_kr=0 status=0
+idx 18 open=0 qid=1 ridA=1 ridB=2 submit_kr=0 status=0
+idx 19 open=0 qid=1 ridA=1 ridB=2 submit_kr=0 status=0
+idx 20 open=0 qid=1 ridA=1 ridB=2 submit_kr=0 status=0
+idx 21 open=0 qid=1 ridA=1 ridB=2 submit_kr=0 status=0
+idx 22 open=0 qid=1 ridA=1 ridB=2 submit_kr=0 status=0
+idx 23 open=0 qid=1 ridA=1 ridB=2 submit_kr=0 status=0
+idx 24 open=0 qid=1 ridA=1 ridB=2 submit_kr=0 status=0
+idx 25 open=0 qid=1 ridA=1 ridB=2 submit_kr=0 status=0
+idx 26 open=0 qid=1 ridA=1 ridB=2 submit_kr=0 status=0
+idx 27 open=0 qid=1 ridA=1 ridB=2 submit_kr=0 status=0
+idx 28 open=0 qid=1 ridA=1 ridB=2 submit_kr=0 status=0
+idx 29 open=0 qid=1 ridA=1 ridB=2 submit_kr=0 status=0
+idx 30 open=0 qid=1 ridA=1 ridB=2 submit_kr=0 status=0
+idx 31 open=0 qid=1 ridA=1 ridB=2 submit_kr=0 status=0
+idx 32 open=0 qid=1 ridA=1 ridB=2 submit_kr=0 status=0
+idx 33 open=0 qid=1 ridA=1 ridB=2 submit_kr=0 status=0
+idx 34 open=0 qid=1 ridA=1 ridB=2 submit_kr=0 status=0
+idx 35 open=0 qid=1 ridA=1 ridB=2 submit_kr=0 status=0
+idx 36 open=0 qid=1 ridA=1 ridB=2 submit_kr=0 status=0
+idx 37 open=0 qid=1 ridA=1 ridB=2 submit_kr=0 status=0
+idx 38 open=0 qid=1 ridA=1 ridB=2 submit_kr=0 status=0
+idx 39 open=0 qid=1 ridA=1 ridB=2 submit_kr=0 status=0
+idx 40 open=0 qid=1 ridA=1 ridB=2 submit_kr=0 status=0
+idx 41 open=0 qid=1 ridA=1 ridB=2 submit_kr=0 status=0
+idx 42 open=0 qid=1 ridA=1 ridB=2 submit_kr=0 status=0
+idx 43 open=0 qid=1 ridA=1 ridB=2 submit_kr=0 status=0
+idx 44 open=0 qid=1 ridA=1 ridB=2 submit_kr=0 status=0
+idx 45 open=0 qid=1 ridA=1 ridB=2 submit_kr=0 status=0
+idx 46 open=0 qid=1 ridA=1 ridB=2 submit_kr=0 status=0
+idx 47 open=0 qid=1 ridA=1 ridB=2 submit_kr=0 status=0
+idx 48 open=0 qid=1 ridA=1 ridB=2 submit_kr=0 status=0
+idx 49 open=0 qid=1 ridA=1 ridB=2 submit_kr=0 status=0
+idx 50 open=0 qid=1 ridA=1 ridB=2 submit_kr=0 status=0
+idx 51 open=0 qid=1 ridA=1 ridB=2 submit_kr=0 status=0
+idx 52 open=0 qid=1 ridA=1 ridB=2 submit_kr=0 status=0
+idx 53 open=0 qid=1 ridA=1 ridB=2 submit_kr=0 status=0
+idx 54 open=0 qid=1 ridA=1 ridB=2 submit_kr=0 status=0
+idx 55 open=0 qid=1 ridA=1 ridB=2 submit_kr=0 status=0
+idx 56 open=0 qid=1 ridA=1 ridB=2 submit_kr=0 status=0
+idx 57 open=0 qid=1 ridA=1 ridB=2 submit_kr=0 status=0
+idx 58 open=0 qid=1 ridA=1 ridB=2 submit_kr=0 status=0
+idx 59 open=0 qid=1 ridA=1 ridB=2 submit_kr=0 status=0
+idx 60 open=0 qid=1 ridA=1 ridB=2 submit_kr=0 status=0
+idx 61 open=0 qid=1 ridA=1 ridB=2 submit_kr=0 status=0
+idx 62 open=0 qid=1 ridA=1 ridB=2 submit_kr=0 status=0
+idx 63 open=0 qid=1 ridA=1 ridB=2 submit_kr=0 status=0
+POOL64 summary opened=64 submitted=64 status0=64 nonzero=0 submitFail=0
+POOL64 hold_open_ms=500
+POOL64 closed_all
+The app terminated with the exit code 0.

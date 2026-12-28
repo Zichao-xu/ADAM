@@ -1,0 +1,17 @@
+Launched application with com.adam.devprobe bundle identifier.
+Waiting for the application to terminate…
+STEAL_TLB begin compA_len=16384
+idx  0 submit status=0
+idx 62 submit status=0
+idx 63 submit status=0
+STEAL_TRIGGER done opened=64 status0=64 nonzero=0
+victim sel8 kr=0 VA=0x10000000000 CPU=0x107d4c000 rid=1
+warm=a1b20000 a1b20001 a1b20002 a1b20003
+victim sel9 kr=0
+reuse[0] sel8 kr=0 VA=0x10000000000 oldVA=0x10000000000 rid=1
+reuse[1] sel8 kr=0 VA=0x10000000000 oldVA=0x10000000000 rid=1
+reuse[2] sel8 kr=0 VA=0x10000000000 oldVA=0x10000000000 rid=1
+reuse[3] sel8 kr=0 VA=0x10000000000 oldVA=0x10000000000 rid=1
+conn63 sel8 kr=0 VA=0x10000000000 oldVictimVA=0x10000000000 rid=1
+STEAL_TLB done
+The app terminated with the exit code 0.

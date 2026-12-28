@@ -2,7 +2,7 @@
 
 - **目标设备：** iPhone Air（`iPhone18,4`，A19 Pro / T8150，arm64e），iOS 27.0 build `24A437`（Darwin 27.0.0）。
 - **终极目标：** 完整越狱 → Sileo + 原生 `.dylib` 插件注入（当前整体进度约 **15%～20%**，仅打通部分前置通道，尚无 kRW / PPL 绕过 / AMFI 关闭 / rootless bootstrap / Sileo）。
-- **设备红线（全程遵守）：** 死守 `24A437`，不升级、不主动重启；不修改 `/Users/redacted/terminus`；不使用 Codex。
+- **设备红线（全程遵守）：** 死守 `24A437`，不升级、不主动重启；不修改 `/Users/redacted/terminus`。
 - **本次结束状态：**
   - 手机 **无 panic、无重启**，仍在 `24A437`。
   - `/tmp/iphone_test.lock` **已释放**（目录不存在），与另一会话 `de081bdc` 的互斥未破坏。

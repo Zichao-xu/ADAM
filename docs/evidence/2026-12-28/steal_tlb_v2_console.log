@@ -1,0 +1,14 @@
+Launched application with com.adam.devprobe bundle identifier.
+Waiting for the application to terminate…
+STEAL_TLB begin compA_len=16384
+STEAL_TRIGGER done opened=64 status0=64 nonzero=0
+victim sel8 kr=0 VA=0x10000000000 CPU=0x10a198000 rid=1
+warm=a1b20000 a1b20001 a1b20002 a1b20003
+victim sel9 kr=0 (unmap with ctx=-1)
+variantA independent Metal raw store to old VA: wait=0 status=4 err=none
+reclaim sel8 kr=0 VA=0x10000000000 (old=0x10000000000) CPU=0x10e06c000 rid=1
+variantA2 after reclaim: wait=0 status=4
+canary after raw store=c0c00000 c0c00001 c0c00002 c0c00003 (expect c0c0000x if untouched)
+variantB raw load old VA: wait=0 status=4 vals=00000340 01619a03 203a0006 00070223
+STEAL_TLB done
+The app terminated with the exit code 0.
