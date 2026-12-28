@@ -7,6 +7,8 @@
 ---
 
 
+> - **2026-12-28 第九轮（type 0 segment 通道打通 + Metal 命令流拦截重放 oracle）**：打通外层类型 0 segment 路径（`0xa0ae008` type 0 → `queue->vt+0xa8` → `0x84fc080` 命令处理，`status=0x100` 指纹验证），并实现 Metal 命令流拦截与 `sel 25` 重放执行 GPU 命令。详见 [SPTM_ONDEVICE_SESSION9_2026-12-28.zh-CN.md](SPTM_ONDEVICE_SESSION9_2026-12-28.zh-CN.md)。
+> - **2026-12-28 第八轮（`sel 25` 执行手搓命令流实证 + KRW MTE 边界确认）**：纯用户态黑盒 oracle 证明 `sel 25` 确实解析并执行写入 shmem 的 `SignalEvent` 命令流（event=42），并确认真机 KRW oracle 的 MTE tag 边界限制。详见 [SPTM_ONDEVICE_SESSION8_2026-12-28.zh-CN.md](SPTM_ONDEVICE_SESSION8_2026-12-28.zh-CN.md)。
 > - **2026-12-28 追加（第四轮离线）**：Context Pool 初始化（`AGXAccelerator::start` 内 `0x84db524..`）与 `free_stack` 回收模型完整闭环：`N` 来自 `vt+0x780`、`min_limit=1`、`free_stack` 初值压入 `63..1`（`free_top=62`）、`ctx=0` 归默认 GART（`owner[0]`、`refcount[0]=1`、调 `vt+0x128(...,0)`）；`pool_release` 及内联副本均不写 `free_stack`，运行期唯一入栈点 `0x856557c` 在 GART teardown 中。详见 [SPTM_OFFLINE_RE_SESSION4_2026-12-28.zh-CN.md](SPTM_OFFLINE_RE_SESSION4_2026-12-28.zh-CN.md)。另：kernelcache/sptm.bin 已备份到本地 `~/Research/ADAM-SPTM-2026-12-27/binaries/`（SHA256 `55e83b2d...` 验证一致）。
 > - **2026-12-28 第七轮离线（官方段循环字节级核验与池布局不变量）**：字节级核验官方 segment 循环与 pool oracle 布局及不变量。详见 [SPTM_OFFLINE_RE_SESSION7_2026-12-28.zh-CN.md](SPTM_OFFLINE_RE_SESSION7_2026-12-28.zh-CN.md)。
 > - **2026-12-28 第六轮离线（`rec` 布局与 shmem ABI 闭环）**：从用户态 `IOGPU.framework` 还原 64B `rec` 官方布局（`+0`/`+4` 为 segment list 与 kernel command shmem 的 `shmemID`，`+0x20` 非 0 触发额外资源组调用）；真机历史日志与内核 `0xa09a1e4` 交叉证实 `sel 12`（`sIn={1,0x10000}`）直接返回用户态可读写映射指针（`out+0`）与 namespace ID（`out+0xc`，即 `sel 25` 查表所用 ID），并还原了段头格式。详见 [SPTM_OFFLINE_RE_SESSION6_2026-12-28.zh-CN.md](SPTM_OFFLINE_RE_SESSION6_2026-12-28.zh-CN.md)。
