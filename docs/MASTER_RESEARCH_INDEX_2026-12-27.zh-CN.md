@@ -7,6 +7,8 @@
 ---
 
 
+> - **2026-12-28 第十一轮（`queue+0x548` 命令可控实证、跨连接 GART 隔离验证与子 GART 门控排除）**：opcode `9` 内核命令可设置 `queue+0x548`；子 GART 门控默认关闭；跨连接 GART 隔离已验证。详见 [SPTM_ONDEVICE_SESSION11_2026-12-28.zh-CN.md](SPTM_ONDEVICE_SESSION11_2026-12-28.zh-CN.md)。
+> - **2026-12-28 第十轮（GART 粒度闭环、子 GART 多路复用模型与 64 连接红线冲突分析）**：每次 `IOServiceOpen` 对应新 `IOGPUDevice` 与新 GART，梳理子 GART（types 1/3/7）多路复用模型与 64-GART 偷槽/连接数约束。详见 [SPTM_OFFLINE_RE_SESSION10_2026-12-28.zh-CN.md](SPTM_OFFLINE_RE_SESSION10_2026-12-28.zh-CN.md)。
 > - **2026-12-28 第九轮（type 0 segment 通道打通 + Metal 命令流拦截重放 oracle）**：打通外层类型 0 segment 路径（`0xa0ae008` type 0 → `queue->vt+0xa8` → `0x84fc080` 命令处理，`status=0x100` 指纹验证），并实现 Metal 命令流拦截与 `sel 25` 重放执行 GPU 命令。详见 [SPTM_ONDEVICE_SESSION9_2026-12-28.zh-CN.md](SPTM_ONDEVICE_SESSION9_2026-12-28.zh-CN.md)。
 > - **2026-12-28 第八轮（`sel 25` 执行手搓命令流实证 + KRW MTE 边界确认）**：纯用户态黑盒 oracle 证明 `sel 25` 确实解析并执行写入 shmem 的 `SignalEvent` 命令流（event=42），并确认真机 KRW oracle 的 MTE tag 边界限制。详见 [SPTM_ONDEVICE_SESSION8_2026-12-28.zh-CN.md](SPTM_ONDEVICE_SESSION8_2026-12-28.zh-CN.md)。
 > - **2026-12-28 追加（第四轮离线）**：Context Pool 初始化（`AGXAccelerator::start` 内 `0x84db524..`）与 `free_stack` 回收模型完整闭环：`N` 来自 `vt+0x780`、`min_limit=1`、`free_stack` 初值压入 `63..1`（`free_top=62`）、`ctx=0` 归默认 GART（`owner[0]`、`refcount[0]=1`、调 `vt+0x128(...,0)`）；`pool_release` 及内联副本均不写 `free_stack`，运行期唯一入栈点 `0x856557c` 在 GART teardown 中。详见 [SPTM_OFFLINE_RE_SESSION4_2026-12-28.zh-CN.md](SPTM_OFFLINE_RE_SESSION4_2026-12-28.zh-CN.md)。另：kernelcache/sptm.bin 已备份到本地 `~/Research/ADAM-SPTM-2026-12-27/binaries/`（SHA256 `55e83b2d...` 验证一致）。
