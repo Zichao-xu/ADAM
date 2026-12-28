@@ -7,6 +7,9 @@
 ---
 
 
+> - **2026-12-28 离线交接文档（恢复会话最新交接）**：汇总 Session 8–12 阶段结论、裸连接进入硬件 ring 与触发 `pool_alloc` 的现状、硬约束与下一步受控偷槽计划。详见 [HANDOFF_FOR_RESUMED_SESSION_2026-12-28.md](HANDOFF_FOR_RESUMED_SESSION_2026-12-28.md)。
+> - **2026-12-28 离线分析 T2（Context-Pool 偷槽路径可达性与不重提交 oracle）**：离线反汇编分析 64 连接裸 compA 是否走到 `pool_alloc` 慢路径偷槽、异常/未完成命令是否使池 refcount 归零，并设计绝不重提交受害 GART 的用户态可观测判定 oracle。详见 [ANALYSIS_STEAL_ORACLE_2026-12-28.md](ANALYSIS_STEAL_ORACLE_2026-12-28.md)。
+> - **2026-12-28 离线分析 T1（自包含 0x10000 / subtype-3 AGXCL 命令块）**：从 kernelcache 反汇编还原裸 IOGPU 连接自包含 AGXCL 命令块格式、VA 描述符与位掩码布局，配套离线校验/修补脚本（`research/sptm_offline_re_2026-12-27/agxcl_block.py`）。详见 [ANALYSIS_AGXCL_SELF_CONTAINED_2026-12-28.md](ANALYSIS_AGXCL_SELF_CONTAINED_2026-12-28.md)。
 > - **2026-12-28 第十一轮（`queue+0x548` 命令可控实证、跨连接 GART 隔离验证与子 GART 门控排除）**：opcode `9` 内核命令可设置 `queue+0x548`；子 GART 门控默认关闭；跨连接 GART 隔离已验证。详见 [SPTM_ONDEVICE_SESSION11_2026-12-28.zh-CN.md](SPTM_ONDEVICE_SESSION11_2026-12-28.zh-CN.md)。
 > - **2026-12-28 第十轮（GART 粒度闭环、子 GART 多路复用模型与 64 连接红线冲突分析）**：每次 `IOServiceOpen` 对应新 `IOGPUDevice` 与新 GART，梳理子 GART（types 1/3/7）多路复用模型与 64-GART 偷槽/连接数约束。详见 [SPTM_OFFLINE_RE_SESSION10_2026-12-28.zh-CN.md](SPTM_OFFLINE_RE_SESSION10_2026-12-28.zh-CN.md)。
 > - **2026-12-28 第九轮（type 0 segment 通道打通 + Metal 命令流拦截重放 oracle）**：打通外层类型 0 segment 路径（`0xa0ae008` type 0 → `queue->vt+0xa8` → `0x84fc080` 命令处理，`status=0x100` 指纹验证），并实现 Metal 命令流拦截与 `sel 25` 重放执行 GPU 命令。详见 [SPTM_ONDEVICE_SESSION9_2026-12-28.zh-CN.md](SPTM_ONDEVICE_SESSION9_2026-12-28.zh-CN.md)。
