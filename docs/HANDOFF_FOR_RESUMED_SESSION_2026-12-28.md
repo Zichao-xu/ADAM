@@ -236,7 +236,7 @@ sel 25
 
 ## 9. 文件与工具地图
 
-本地主归档：`/Users/redacted/Research/ADAM-SPTM-2026-12-27/`
+本地主归档：`<LOCAL_ARCHIVE>/`
 
 - 本交接：`reports/HANDOFF_FOR_RESUMED_SESSION_2026-12-28.md`
 - 分轮报告：`reports/SPTM_*SESSION8..11*2026-12-28*.md`
@@ -279,4 +279,40 @@ sel 25
 
 ## 11. 可直接粘给恢复会话的指令
 
-> 继续 ADAM / Terminus 的 SPTM Path B。设备是 iPhone Air `iPhone18,4` / T8150，iOS 27.0 `24A437`，死守不升级，不用 Codex，不 KRW 跨 MTE tag 盲读，不重提交 `m_contextID=-1` 受害 GART。先读 `/Users/redacted/Research/ADAM-SPTM-2026-12-27/reports/HANDOFF_FOR_RESUMED_SESSION_2026-12-28.md`。当前已确认裸连接完整 `0x10000` 命令能穿 prepare 到硬件，且每连接一个独立主 GART；`rec+0x10/+0x18` 是可空事件句柄而非命令块；正常 sel 25 结束会复位 `queue+0x548`。下一步先用 `IOGPUResourceCreate` 在 2–3 个裸连接各自创建资源、修补捕获流的全部 GPU VA/rid，做到每连接独立硬件写内存，再受控扩到 63 个 refcount=0 候选 + 第 64 个慢路径。不要运行旧 `pool_70` 的重提交阶段，不要把 `status=0` 当偷槽证据。
+> 继续 ADAM / Terminus 的 SPTM Path B。设备是 iPhone Air `iPhone18,4` / T8150，iOS 27.0 `24A437`，死守不升级，不用 Codex，不 KRW 跨 MTE tag 盲读，不重提交 `m_contextID=-1` 受害 GART。先读 `<LOCAL_ARCHIVE>/reports/HANDOFF_FOR_RESUMED_SESSION_2026-12-28.md`。当前已确认裸连接完整 `0x10000` 命令能穿 prepare 到硬件，且每连接一个独立主 GART；`rec+0x10/+0x18` 是可空事件句柄而非命令块；正常 sel 25 结束会复位 `queue+0x548`。下一步先用 `IOGPUResourceCreate` 在 2–3 个裸连接各自创建资源、修补捕获流的全部 GPU VA/rid，做到每连接独立硬件写内存，再受控扩到 63 个 refcount=0 候选 + 第 64 个慢路径。不要运行旧 `pool_70` 的重提交阶段，不要把 `status=0` 当偷槽证据。
+
+
+---
+
+## 12. Session 13（2026-12-29 上午）真机 O1 与离线 ep9 更新（最新交接，覆盖前文冲突项）
+
+> 当前现场状态（截至 2026-12-29 09:00 GMT+9）：**手机已被用户临时拿走，真机测试窗口暂停。在设备归还前，严禁执行任何连机指令（不跑探针、不重启、不查询设备状态触发挂载）。** 所有后续工作转纯离线反汇编。` /tmp/iphone_test.lock ` 当前不存在，Mac 上无残留 `DevProbe` / `idevicesyslog` / `devicectl` 测试进程。手机最后核实版本为 `24A437`、boot 正常。
+
+### 12.1 O1 已坐实：context pool 偷槽在真机真实发生
+- 证据与源码已推送：
+  - 探针源码 `research/sptm_probes_2026-12-28/pool_o1/`（`main.mm` / `Info.plist` / `build_probe.sh` / `run_probe.sh`）；
+  - 原始 console 时间戳与 GPU restart 日志 `docs/evidence/2026-12-29/pool_o1/`（`console.log`、`pool_o1.log`、`gpu_faults.txt`、`pairing_table.md`、`analysis_summary.txt`）；
+  - Session 13 报告 `docs/SPTM_ONDEVICE_SESSION13_2026-12-29.zh-CN.md`。
+- 协议：64 个全新 `IOServiceOpen(type=1)` 裸连接，每个只提交 1 次未修改官方 `compA`（引用 Metal GART 外部 VA），间隔 70ms 串行，保持全部连接打开，进程最后 `exit(0)`，绝不重提交任何已提交连接。
+- 结果：**64 次提交 = 64 次 `GPURestartSignaled` = 64 次 `GPURestartEnd`**。前 63 次 fault 重启后 AGX pool 的 `refcount` 确实归零（否则第 64 次慢路径扫描找不到 `refcount==0` 会返回 -1、不会到达硬件）。第 64 次 `pool_alloc` 只能经偷槽分支（`0x8507f8c`）拿到 ctx 才让命令到达硬件。
+- 受害者推断：按最低空闲槽 `ctx=1` 先被选中，**受害者是 idx=0 连接的 GART**，其 `m_contextID = -1`、SPTM `context_id = 0xffff`。
+- **铁律（不可违反）**：绝不向任何 `m_contextID == -1`（或怀疑已被偷槽的）受害 GART 再提交会触发描述符 prepare / `pool_alloc` 的命令，否则它会重新分配/绑定有效 ctx，摧毁偷槽状态。
+
+### 12.2 真机工程经验：避开 20s process-launch watchdog（`0x8BADF00D`）
+- App 在 `main` 线程同步做超过 20 秒的循环会被 SpringBoard `process-launch` 看门狗 SIGKILL（信号 9）。
+- 正确做法：在 `main` 里启动 `dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), ^{ runExperiment(); })` 后台线程跑长任务，主线程**不能 return（否则进程被挂起）**，而是调用 `CFRunLoopRun()` 保持事件循环；实验结束在后台线程调 `exit(0)` 正常退出。提交间隔 70ms 足够串行归因重启。
+
+### 12.3 离线 ep9 修正结论（推翻「ctx=0xffff 时 unmap 0 TLBI」）
+- 详见 `docs/SPTM_OFFLINE_SPTM_EP9_GMMU_TLBI_2026-12-29.zh-CN.md` 与注释笔记 `docs/evidence/2026-12-29/EP9_ANNOTATED_DISASM_NOTES.md`。
+- ep9 状态机 `0xb8460`：
+  - CPU `sys TLBI`（`issue_tlbi_by_addr` `0xb7ed0`）在 `context_id == 0xffff` 时确实跳过（0 条 CPU TLBI）；
+  - 但 GMMU TLBI 队列（`ctx+0x48` 存值、`ctx+0x248` 计数）在拆 PTE 回调 `0xb8f98` 中填充，**不检查 `context_id`**；state 2 在 `0xb8588`（`0x00201401`，批量 >63）和 `0xb85a8`（`0x0020132b`）发射 Apple 私有 GMMU 系统指令，只执行 `dsb oshnxs`（异步完成，不等 GMMU 硬件做完）。
+  - 额外风险：ep9 state 3（`0xb85f4`）有 `ldrh context_id; cmp #0x41; b.hs panic`，若状态流转进入 state 3 且 `context_id == 0xffff` 可能 panic，真机恢复前须先离线闭合状态流转条件。
+
+### 12.4 外部情报与离线主线（手机离场期间执行）
+- 27.2b3 新增的 per-CPU Dekker gate 精确守卫 ep11（`remove_ctx_id`）、ep9（`sapt_update_permissions_uat_unmap_sync`）、`prepare_fw_unmap_continue` 三个 mutation 点，印证这三处是 Apple 重点加固的翻译变更路径。
+- GMMU TLBI 完成校验 `verify-gmmu-tlbis-at-sync` 为 DT opt-in，d94ap 默认关闭；需在本机 T8150（`d23ap`）DeviceTree 离线核实。
+- 离线优先级：
+  1. 核清 `0x20132b` / `0x201401` 精确指令编码、寄存器参数（地址 vs ASID 来源），判断 `context_id=0xffff` 下 GMMU TLBI 是否刷错 ASID；
+  2. 查 `sptm_retype` 中 GMMU TLBI `reqGen++ → 发指令 → dsb → completedGen++` 模式、`context_id=0xffff` 越界分支、本机 DT GMMU TLBI 相关 key，以及 kernelcache 中触发页 retype 的用户态路径（如 IOSurface 跨 GART 共享）；
+  3. 只列线索地梳理 `m_contextID=-1` 下 GART teardown（`0x856557c`）跳过池归还的残留影响，不展开大工程。

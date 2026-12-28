@@ -1,4 +1,4 @@
-Launched application with com.adam.devprobe bundle identifier.
+Launched application with com.example.devprobe bundle identifier.
 Waiting for the application to terminate…
 POOL_O1 begin wall=1798501004.988761 compA_len=16384
 SUB idx=0 wall_t0=1798501004.988924 t_submit=1798501004.989873 t_end=1798501004.992146 open_kr=0 kr6=0 ks=0 status=0

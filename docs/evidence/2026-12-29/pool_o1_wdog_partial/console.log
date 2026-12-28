@@ -1,5 +1,5 @@
 POOL_O1 begin wall=1798500949.817424 compA_len=16384
-Launched application with com.adam.devprobe bundle identifier.
+Launched application with com.example.devprobe bundle identifier.
 SUB idx=0 wall_t0=1798500949.817585 t_submit=1798500949.817885 t_end=1798500949.818797 open_kr=0 kr6=0 ks=0 status=0
 Waiting for the application to terminate…
 SUB idx=1 wall_t0=1798500950.969851 t_submit=1798500950.970579 t_end=1798500950.972961 open_kr=0 kr6=0 ks=0 status=0
