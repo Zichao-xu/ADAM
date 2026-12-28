@@ -28,7 +28,7 @@ index 385c4ca..0cf6991 100644
  					"-lz",
  				);
 -				PRODUCT_BUNDLE_IDENTIFIER = "com.zeroxjf.ios-cyanide1";
-+				PRODUCT_BUNDLE_IDENTIFIER = "com.adam.cyanide";
++				PRODUCT_BUNDLE_IDENTIFIER = "com.example.cyanide";
  				PRODUCT_NAME = Cyanide;
  				PROVISIONING_PROFILE_SPECIFIER = "";
  				STRING_CATALOG_GENERATE_SYMBOLS = YES;
@@ -37,7 +37,7 @@ index 385c4ca..0cf6991 100644
  					"-lz",
  				);
 -				PRODUCT_BUNDLE_IDENTIFIER = "com.zeroxjf.ios-cyanide1";
-+				PRODUCT_BUNDLE_IDENTIFIER = "com.adam.cyanide";
++				PRODUCT_BUNDLE_IDENTIFIER = "com.example.cyanide";
  				PRODUCT_NAME = Cyanide;
  				PROVISIONING_PROFILE_SPECIFIER = "";
  				STRING_CATALOG_GENERATE_SYMBOLS = YES;
@@ -46,7 +46,7 @@ index 385c4ca..0cf6991 100644
  					"-lz",
  				);
 -				PRODUCT_BUNDLE_IDENTIFIER = "com.zeroxjf.ios-cyanide1";
-+				PRODUCT_BUNDLE_IDENTIFIER = "com.adam.cyanide";
++				PRODUCT_BUNDLE_IDENTIFIER = "com.example.cyanide";
  				PRODUCT_NAME = Cyanide;
  				PROVISIONING_PROFILE_SPECIFIER = "";
  				STRING_CATALOG_GENERATE_SYMBOLS = YES;

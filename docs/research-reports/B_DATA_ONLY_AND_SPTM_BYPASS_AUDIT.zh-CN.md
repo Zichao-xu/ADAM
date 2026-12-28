@@ -2,7 +2,7 @@
 
 - 目标设备环境：iPhone Air（`iPhone18,4` / T8150 / A19），iOS 27.0 build `24A437`。
 - 已有原语：Terminus ANE 普通内核 KRW（可读写普通 `XNU_DEFAULT`/普通 zone/kalloc 内存；不能写 `ZC_READONLY` zone、页表、`trustcache` 等 SPTM 保护对象）。
-- 审计纪律：全程未连接手机、未执行任何 `devicectl` 或真机命令；未修改 `/Users/adams/terminus`；克隆与产物仅位于 `/tmp/sptm_parallel/B_datapath/`。
+- 审计纪律：全程未连接手机、未执行任何 `devicectl` 或真机命令；未修改 `/Users/redacted/terminus`；克隆与产物仅位于 `/tmp/sptm_parallel/B_datapath/`。
 - 源码依据：
   - 本机 XNU：`/tmp/xnu27/xnu`（`xnu-12377.1.9`）。下文 XNU 引用均省略该前缀，写作相对路径 `文件:行号`。
   - SemiJB27 克隆：`/tmp/sptm_parallel/B_datapath/SemiJB27`。下文引用写作 `SemiJB:路径:行号`。

@@ -1,7 +1,7 @@
 # 共享真机/固件已核实硬事实（WorkBuddy 主 session 实测，供各并行线对齐）
 
 ## 1. Stage 1 真机只读探针结果（iPhone Air D23AP 24A437，2026-12-27 11:34 设备时间，已跑完退出 0，纯只读无 ANE 无污染）
-- 运行身份：复用已安装 `com.adam.devprobe`（自签 TeamID `W56V9A8M5N`，无 gpu-restricted 等私有 entitlement），沙盒内运行。
+- 运行身份：复用已安装 `com.example.devprobe`（自签 TeamID `XXXXXXXXXX`，无 gpu-restricted 等私有 entitlement），沙盒内运行。
 - `IOServiceOpen`：`IOGPU` 匹配到服务 **`AGXAcceleratorG18P`**（class `AGXAcceleratorG18P`），`clientType=1` **打开成功 kr=0x0**。
 - 只读 selector 全部 `kr=0x0`（`IOConnectCallStructMethod` 与 `IOConnectCallMethod` 无输入均成功）：
   - sel 3 (out 8B): 全 0

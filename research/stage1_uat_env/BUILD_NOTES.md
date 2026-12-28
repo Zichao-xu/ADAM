@@ -28,9 +28,9 @@
 
 ## 3. 编译与链接命令（已实测零警告通过）
 - Toolchain `clang++`：
-  `/Users/adams/Developer/Xcode-27-beta.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang++`
+  `/Users/redacted/Developer/Xcode-27-beta.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang++`
 - iPhoneOS SDK（由 `xcrun --sdk iphoneos --show-sdk-path` 获取）：
-  `/Users/adams/Developer/Xcode-27-beta.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS27.0.sdk`
+  `/Users/redacted/Developer/Xcode-27-beta.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS27.0.sdk`
 
 单文件编译（三个 `.mm` 均使用同一组参数）：
 ```sh
@@ -62,4 +62,4 @@ codesign -s - --force ProbeLink.app/ProbeLink
 
 ## 5. 红线遵守确认
 - 未运行任何 `xcrun devicectl` 或连接手机操作。
-- 未读取/修改 `/Users/adams/terminus` 下任何文件；所有写入均限于 `/tmp/sptm_parallel/D_codex/`（Codex 自建的临时测试目录 `/private/tmp/MetalLoadGen-*` 除外，不影响仓库）。
+- 未读取/修改 `/Users/redacted/terminus` 下任何文件；所有写入均限于 `/tmp/sptm_parallel/D_codex/`（Codex 自建的临时测试目录 `/private/tmp/MetalLoadGen-*` 除外，不影响仓库）。

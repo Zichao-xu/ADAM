@@ -21,4 +21,4 @@ See the authoritative full index (in Chinese): **[`docs/MASTER_RESEARCH_INDEX_20
 ## End-of-day state
 - Device remained on `24A437` with no kernel panic or reboot during the final runs.
 - All research/background test processes stopped; `/tmp/iphone_test.lock` released.
-- Local persistent backup of additional scripts, bundles, external READMEs and disassembly snippets (kept out of git): `/Users/adams/Research/ADAM-SPTM-2026-12-27/`.
+- Local persistent backup of additional scripts, bundles, external READMEs and disassembly snippets (kept out of git): `/Users/redacted/Research/ADAM-SPTM-2026-12-27/`.

@@ -48,7 +48,7 @@
 ### 1.3 代码与证据目录
 - `research/sptm_context_pool_2026-12-27/`：Path B / `stale_tlb_oracle` / `poc53` / `steal_gart` Stage 2 源码与真机日志。
 - `research/sptm_offline_candidates/`：候选 A（区分 stale hit 与 VA 复用假阳性）与候选 B（context rebind 对照）离线 Metal 探针模块及 Mac 基线说明。
-- `research/stage1_uat_env/`：`UATEnvProbe` 与 `MetalLoadGen`（已在 `com.adam.devprobe` 槽位真机跑通，15ms 退出码 0；证明沙盒内 `IOServiceOpen(IOGPU, clientType=1)` `kr=0`，sel 2/3/4/5 均可达，但 IOKit 过滤了 DT `sgx` 属性）。
+- `research/stage1_uat_env/`：`UATEnvProbe` 与 `MetalLoadGen`（已在 `com.example.devprobe` 槽位真机跑通，15ms 退出码 0；证明沙盒内 `IOServiceOpen(IOGPU, clientType=1)` `kr=0`，sel 2/3/4/5 均可达，但 IOKit 过滤了 DT `sgx` 属性）。
 - `research/early_uat_unmap_evict/` + `docs/evidence/2026-12-27/sptm_early_uat/`：14:30–15:30 早期 unmap / evict / rebind / V3 / raw-SEL 探针源码与 35 份真机日志（当前测试形态下 stale hit 均为 0，部分日志 `signal 15` 为外部主动终止）。
 - `docs/cyanide-port/`：Cyanide 2.0 移植到 `iPhone18,4/24A437` 的脚本、M9 根因报告、3 份代表性 panic 日志与 12:15 无 bulk 自检通过日志。
 - `patches/2026-12-27/`：
@@ -108,7 +108,7 @@
 ---
 
 ## 5. 本地持久备份位置（不在仓库中的大文件）
-- 本机目录：`/Users/adams/Research/ADAM-SPTM-2026-12-27/`
+- 本机目录：`/Users/redacted/Research/ADAM-SPTM-2026-12-27/`
   - 包含 `/tmp/sptm_parallel/COORD_BOARD.md` 原版快照、`PATH_B_CLOSURE.md`、A1/A2 反汇编辅助 Python 脚本、`raw_iogpu` 用户态探针源码、外部社区仓库 README 快照与 HPI SPTM 论文 PDF（`arXiv:2510.09272`）、`retype_t8150.asm` 片段、Cyanide 其他测试脚本，以及本地 git bundle（`patches/branches/terminus-air_branches.bundle`，含 `air-24a437-profile`、`air-27-bootstrap`、`air-27-public-docs`、`air-27-amfi-probes-wip` 分支）。
 - 未纳入归档的大体积原始文件仍留在 `/tmp`（未删除，但重启可能丢失）：
   - `/tmp/sptm_research/sptm.bin` / `sptm.asm`（T8150 24A437 SPTM 固件，从 IPSW 提取，可按需重提）

@@ -43,7 +43,7 @@ index 71d17aa..10c1937 100644
 +
 +        const char *dataRootC = "/private/var/mobile/Containers/Data/Application";
 +        NSString *dataDir = nil;
-+        const char *needle = "com.adam.devprobe";
++        const char *needle = "com.example.devprobe";
 +        size_t nlen = strlen(needle);
 +        errno = 0;
 +        DIR *dd = opendir(dataRootC);
@@ -75,7 +75,7 @@ index 71d17aa..10c1937 100644
 +            closedir(dd);
 +        }
 +        if (!dataDir) {
-+            const char *knownData = "/private/var/mobile/Containers/Data/Application/5561089F-ADC3-4320-B72D-71141918973D";
++            const char *knownData = "/private/var/mobile/Containers/Data/Application/00000000-0000-0000-0000-000000000002";
 +            struct stat kst;
 +            int krc = stat(knownData, &kst);
 +            PLog(@"DP_SMALL_DATA_POSIX_FALLBACK statRc=%d errno=%d", krc, errno);
@@ -649,8 +649,8 @@ index 678609f..1d812d4 100644
 -            DP2_C(openFn2, 3, @"dp2:openSt");
 -            uint64_t stFd = result;
 -
--            const char *dpBin = "/private/var/containers/Bundle/Application/2EA807EA-D9CE-460F-8E7E-F9B81D92E072/DevProbe.app/DevProbe";
--            const char *jobJson = "/private/var/mobile/Containers/Data/Application/5561089F-ADC3-4320-B72D-71141918973D/tmp/devprobe_jobs.json";
+-            const char *dpBin = "/private/var/containers/Bundle/Application/00000000-0000-0000-0000-000000000001/DevProbe.app/DevProbe";
+-            const char *jobJson = "/private/var/mobile/Containers/Data/Application/00000000-0000-0000-0000-000000000002/tmp/devprobe_jobs.json";
 -            DP2_STR(0x3000, dpBin);
 -            DP2_STR(0x3200, "--job");
 -            DP2_STR(0x3400, jobJson);

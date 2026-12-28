@@ -1,4 +1,4 @@
-Launched application with com.adam.devprobe bundle identifier.
+Launched application with com.example.devprobe bundle identifier.
 === UAT_STAGE_BEGIN v3_mmap_purgeE_64k ===
 Waiting for the application to terminate…
 2026-12-27 14:43:35.518 DevProbe[1138:176785] === UAT_STAGE_BEGIN v3_mmap_purgeE_64k ===

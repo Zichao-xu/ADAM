@@ -8,7 +8,7 @@
 
 - `steal_gart.mm`：Stage 1 / Stage 2 全套测试实现（iOS `clientType=1` 裸连接队列/资源/`sel 25` 提交、多 `MTLDevice` 实例池测试、`fillCommandBufferArgs` swizzle 抓包、命名空间 rid 矩阵、72 连接占池与重提交）。
 - `sg_main.mm`：App 侧入口，通过环境变量 / 参数选择 `stage` 与 `mode`（如默认 `stage=2` 跑 `run_stage2f`，`s2c=1`、`s2d=1` 切换子测试）。
-- `logs/`：真机运行原始日志（`com.adam.devprobe`）。
+- `logs/`：真机运行原始日志（`com.example.devprobe`）。
 
 ## 各阶段真机结论摘要
 

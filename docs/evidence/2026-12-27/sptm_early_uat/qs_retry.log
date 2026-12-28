@@ -1,5 +1,5 @@
 === QUICKSEL BEGIN ===
 2026-12-27 15:28:41.957 DevProbe[1314:223344] Successfully load keyboard extensions
-Launched application with com.adam.devprobe bundle identifier.
+Launched application with com.example.devprobe bundle identifier.
 Waiting for the application to terminate…
 App terminated due to signal 15.

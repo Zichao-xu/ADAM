@@ -1,4 +1,4 @@
-Launched application with com.adam.devprobe bundle identifier.
+Launched application with com.example.devprobe bundle identifier.
 Waiting for the application to terminate…
 2026-12-27 14:59:22.341 DevProbe[1175:194042] === UAT_STAGE_BEGIN heap32m_purgeE_ro ===
 === UAT_STAGE_BEGIN heap32m_purgeE_ro ===

@@ -1,7 +1,7 @@
 import os, subprocess, time, signal, sys
 
 DEV = "6CD9CC47-8750-5C1B-AAC2-4014A91CE1FB"
-BID = "com.adam.cyanide"
+BID = "com.example.cyanide"
 WORK = "/private/tmp/cy_p1_fixed"
 os.makedirs(WORK, exist_ok=True)
 

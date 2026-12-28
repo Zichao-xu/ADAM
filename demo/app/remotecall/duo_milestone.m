@@ -9453,8 +9453,8 @@ static BOOL RCDuoRunRootOps(
             DP2_C(openFn2, 3, @"dp2:openSt");
             uint64_t stFd = result;
 
-            const char *dpBin = "/private/var/containers/Bundle/Application/2EA807EA-D9CE-460F-8E7E-F9B81D92E072/DevProbe.app/DevProbe";
-            const char *jobJson = "/private/var/mobile/Containers/Data/Application/5561089F-ADC3-4320-B72D-71141918973D/tmp/devprobe_jobs.json";
+            const char *dpBin = "/private/var/containers/Bundle/Application/00000000-0000-0000-0000-000000000001/DevProbe.app/DevProbe";
+            const char *jobJson = "/private/var/mobile/Containers/Data/Application/00000000-0000-0000-0000-000000000002/tmp/devprobe_jobs.json";
             DP2_STR(0x3000, dpBin);
             DP2_STR(0x3200, "--job");
             DP2_STR(0x3400, jobJson);

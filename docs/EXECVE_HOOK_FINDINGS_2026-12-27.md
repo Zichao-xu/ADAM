@@ -30,11 +30,11 @@ The literal rule in the kernel log points directly at the next experiment: perfo
 
 ## 2. Test Setup and Reproducible Batch
 
-Target app: `DevProbe`, bundle id `com.adam.devprobe`, Apple Development Team `W56V9A8M5N`, `get-task-allow = true`, installed normally with `devicectl device install app` and its developer certificate explicitly trusted on the device.
+Target app: `DevProbe`, bundle id `com.example.devprobe`, Apple Development Team `XXXXXXXXXX`, `get-task-allow = true`, installed normally with `devicectl device install app` and its developer certificate explicitly trusted on the device.
 
 - Binary path (known exact path used in this run):
-  `/private/var/containers/Bundle/Application/2EA807EA-D9CE-460F-8E7E-F9B81D92E072/DevProbe.app/DevProbe`
-- `argv = [ "<DevProbe path>", "--job", "/private/var/mobile/Containers/Data/Application/5561089F-ADC3-4320-B72D-71141918973D/tmp/devprobe_jobs.json", NULL ]`
+  `/private/var/containers/Bundle/Application/00000000-0000-0000-0000-000000000001/DevProbe.app/DevProbe`
+- `argv = [ "<DevProbe path>", "--job", "/private/var/mobile/Containers/Data/Application/00000000-0000-0000-0000-000000000002/tmp/devprobe_jobs.json", NULL ]`
 - `envp = { "PATH=/usr/sbin:/usr/bin:/sbin:/bin", NULL }`
 - `posix_spawn(&pid, path, NULL /*file_actions*/, NULL /*attrp*/, argv, envp)`
 
@@ -86,7 +86,7 @@ After building/signing Demo and installing `DevProbe` with its profile trusted:
 
 ```
 devicectl device process launch --device <CoreDevice-UUID> --terminate-existing --console \
-  M46ZQ47MG8.app.coconut3627.rainbow5883 \
+  YYYYYYYYYY.app.coconut3627.rainbow5883 \
   --jb-probe --jb-remote-probe \
   --rc-target-name dtdeviceinfod --rc-target-pid <DTDEVICEINFOD_PID> \
   --rc-thread-index 2 --rc-root-ops --rc-dp2

@@ -30,11 +30,11 @@
 
 ## 2. 测试配置与可复现批次
 
-目标 App：`DevProbe`，bundle id `com.adam.devprobe`，Apple Development Team `W56V9A8M5N`，`get-task-allow = true`，通过 `devicectl device install app` 正常安装，且开发者描述文件已在设备上手动信任。
+目标 App：`DevProbe`，bundle id `com.example.devprobe`，Apple Development Team `XXXXXXXXXX`，`get-task-allow = true`，通过 `devicectl device install app` 正常安装，且开发者描述文件已在设备上手动信任。
 
 - 本次使用的精确二进制路径：
-  `/private/var/containers/Bundle/Application/2EA807EA-D9CE-460F-8E7E-F9B81D92E072/DevProbe.app/DevProbe`
-- `argv = [ "<DevProbe 完整路径>", "--job", "/private/var/mobile/Containers/Data/Application/5561089F-ADC3-4320-B72D-71141918973D/tmp/devprobe_jobs.json", NULL ]`
+  `/private/var/containers/Bundle/Application/00000000-0000-0000-0000-000000000001/DevProbe.app/DevProbe`
+- `argv = [ "<DevProbe 完整路径>", "--job", "/private/var/mobile/Containers/Data/Application/00000000-0000-0000-0000-000000000002/tmp/devprobe_jobs.json", NULL ]`
 - `envp = { "PATH=/usr/sbin:/usr/bin:/sbin:/bin", NULL }`
 - 调用形式：`posix_spawn(&pid, path, NULL /*file_actions*/, NULL /*attrp*/, argv, envp)`
 
@@ -86,7 +86,7 @@
 
 ```
 devicectl device process launch --device <CoreDevice-UUID> --terminate-existing --console \
-  M46ZQ47MG8.app.coconut3627.rainbow5883 \
+  YYYYYYYYYY.app.coconut3627.rainbow5883 \
   --jb-probe --jb-remote-probe \
   --rc-target-name dtdeviceinfod --rc-target-pid <DTDEVICEINFOD_PID> \
   --rc-thread-index 2 --rc-root-ops --rc-dp2

@@ -9,7 +9,7 @@
 - ep9 在 `context_id==0xffff` 时只跳过 `issue_tlbi_by_addr`（CPU TLBI），**仍发射私有 GMMU 物理失效指令 `0x20132b`/`0x201401`**（仅 dsb 不等完成）。所以不能预设偷槽后必然 stale，必须靠真机 oracle 判定。
 - 底层资源（sel 8/9）比 Metal buffer 释放更干净（不受 Metal 子分配缓存池捂着不放的干扰）。53cfb4a6 已在测 `sel 8` 报 `0xe00002bc` 的问题。
 - 真机互斥：真机安装/运行前必须 `mkdir /tmp/iphone_test.lock`（写入会话名+时间），跑完立即 `rmdir`；抢不到锁先做离线编码/编译，单次持锁 ≤ 3 分钟。严禁重启手机。
-- 产物写 `/tmp/sptm_parallel/` 下各自目录，不改 `/Users/adams/terminus` 源码。
+- 产物写 `/tmp/sptm_parallel/` 下各自目录，不改 `/Users/redacted/terminus` 源码。
 
 ## 进度留言（各自追加，勿覆盖对方）
 

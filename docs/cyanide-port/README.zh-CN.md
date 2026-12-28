@@ -6,8 +6,8 @@
   - 分支：`iphone18-4-24a437-mte-fix`
   - 已推送提交：`9ea0a6c`（fork：`https://github.com/Zichao-xu/Cyanide-terminus`）
   - 上游 PR（开放未合并）：https://github.com/kolbicz/Cyanide-terminus/pull/13
-  - 未提交的本地工程改动（bundle id `com.adam.cyanide`、移除 `CyanideControls.appex`、Team `W56V9A8M5N`）已单独存为 `../../patches/2026-12-27/cyanide-terminus_local_pbxproj.patch`。
-- 已打包 IPA（本机路径）：`/tmp/Cyanide-Air-24A437.ipa`（bundle id `com.adam.cyanide`，曾以独立 App 与 DevProbe 共存安装）。
+  - 未提交的本地工程改动（bundle id `com.example.cyanide`、移除 `CyanideControls.appex`、Team `XXXXXXXXXX`）已单独存为 `../../patches/2026-12-27/cyanide-terminus_local_pbxproj.patch`。
+- 已打包 IPA（本机路径）：`/tmp/Cyanide-Air-24A437.ipa`（bundle id `com.example.cyanide`，曾以独立 App 与 DevProbe 共存安装）。
 
 ## 源码修复要点（`9ea0a6c`）
 1. `kexploit/xpaci.h`：对 `0xfXfffe...` 内核窗口（含无 tag 的 `0xfffffe`）原样返回，保留 MTE tag（bits 59:56）；其余指针仍走 `__xpaci`。

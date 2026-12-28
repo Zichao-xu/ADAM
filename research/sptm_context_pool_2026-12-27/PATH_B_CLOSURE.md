@@ -1,7 +1,7 @@
 # 路径 B（Context 池偷取 → `context_id == 0xffff` Stale TLB）离线闭环结论
 
 目标：iPhone Air (`iPhone18,4` / A19 Pro / T8150, `D23AP`)，iOS 27.0 (`24A437`)，内核缓存 `/tmp/vm_work/darwin-vm/firmware/bootkc`。
-状态：**纯离线反汇编闭环**（未连接物理手机；未修改 `/Users/adams/terminus` 源文件）。
+状态：**纯离线反汇编闭环**（未连接物理手机；未修改 `/Users/redacted/terminus` 源文件）。
 
 ## 1. 多独立 GART 来源（每 user client 一个独立 GART）
 

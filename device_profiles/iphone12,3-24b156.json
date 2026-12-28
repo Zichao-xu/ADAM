@@ -54,7 +54,7 @@
   "runtime_validated": true,
   "runtime_validation": {
     "date": "2026-12-14",
-    "device": "iPhone12,3 / 24B156 / UDID 00008030-00161159110A802E",
+    "device": "iPhone12,3 / 24B156 / UDID 00008030-0000000000000000",
     "kaslr": "V2 PASS attempt 1, slide 0x3a56c000, base 0xfffffff041578000, image 0x3ff8000",
     "kread_oracle": "0xfffffff044720400 -> 0xd503201f14000a2d, byte-identical to the offline file at 0xfffffff00a1b4400",
     "proof": "KRW PROOF PASS total_ms=281216; KWRITE 0xfffffff04531b813 size=0xd unaligned=1 cross_qword=1 neighbors=preserved restore=exact",

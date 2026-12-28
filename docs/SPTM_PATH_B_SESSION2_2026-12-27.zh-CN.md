@@ -2,7 +2,7 @@
 
 - **目标设备：** iPhone Air（`iPhone18,4`，A19 Pro / T8150，arm64e），iOS 27.0 build `24A437`（Darwin 27.0.0）。
 - **终极目标：** 完整越狱 → Sileo + 原生 `.dylib` 插件注入（当前整体进度约 **15%～20%**，仅打通部分前置通道，尚无 kRW / PPL 绕过 / AMFI 关闭 / rootless bootstrap / Sileo）。
-- **设备红线（全程遵守）：** 死守 `24A437`，不升级、不主动重启；不修改 `/Users/adams/terminus`；不使用 Codex。
+- **设备红线（全程遵守）：** 死守 `24A437`，不升级、不主动重启；不修改 `/Users/redacted/terminus`；不使用 Codex。
 - **本次结束状态：**
   - 手机 **无 panic、无重启**，仍在 `24A437`。
   - `/tmp/iphone_test.lock` **已释放**（目录不存在），与另一会话 `de081bdc` 的互斥未破坏。
@@ -66,7 +66,7 @@
 ## 3. 本次归档文件
 
 - `research/sptm_context_pool_2026-12-27/poc53_main.mm`：本 session 真机测试源码（`findMetalConn` 修正版 + 70 连接 `sel 25` 提交 + A/B 缓存池交叉验证）。
-- `research/sptm_context_pool_2026-12-27/poc53_build.sh`：构建/签名脚本（`com.adam.devprobe`）。
+- `research/sptm_context_pool_2026-12-27/poc53_build.sh`：构建/签名脚本（`com.example.devprobe`）。
 - `research/sptm_context_pool_2026-12-27/mtl_multi_gart.h` / `.mm`：多原生 `MTLDevice` 实例及获取 `_deviceRef` 底层连接辅助代码。
 - `research/sptm_context_pool_2026-12-27/SHARED_DEVICE_FACTS.md`：共享设备静态/动态事实汇总。
 - `docs/evidence/2026-12-27/poc53_run5_sel25_70ok_sel9_cache.log`：`run5.log` 原始真机输出。

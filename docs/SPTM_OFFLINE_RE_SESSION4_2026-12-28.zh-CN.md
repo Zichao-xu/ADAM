@@ -10,8 +10,8 @@
 已通过 HTTP Range 从 Apple CDN 的 `iPhone18,4_27.0_24A437_Restore.ipsw`（URL 在归档 `reports/a2_scripts/range_zip.py` 中）只读取 `kernelcache.release.d23` 与 `sptm.t8150.release.im4p` 两个条目，用 `ipsw img4 im4p extract --output ...` 解压恢复。
 - 恢复出的 `kernelcache.macho` 大小 **78,528,512 字节**，SHA256 **`55e83b2d63dacd10536c62f5d45e9c53489eaf003b7f6df7477b2eb3e9a62037`**，与 12/27 原始 kernelcache **完全一致**。
 - 为防再次丢失，已持久备份到本地持久目录：
-  - `/Users/adams/Research/ADAM-SPTM-2026-12-27/binaries/kernelcache.iphone18,4-24A437.macho`
-  - `/Users/adams/Research/ADAM-SPTM-2026-12-27/binaries/sptm.t8150.24A437.bin`
+  - `/Users/redacted/Research/ADAM-SPTM-2026-12-27/binaries/kernelcache.iphone18,4-24A437.macho`
+  - `/Users/redacted/Research/ADAM-SPTM-2026-12-27/binaries/sptm.t8150.24A437.bin`
   - 脚本 `dis2.py` / `u.py` 在 `~/Research/ADAM-SPTM-2026-12-27/reports/session3_tools/`。
 - capstone 5.0.9 安装在 `/tmp/sptm_parallel/A2_agx_abi/pylibs`（`dis2.py` 已自动 `sys.path.insert`）。
 
