@@ -8,6 +8,7 @@
 
 
 > - **2026-12-28 追加（第四轮离线）**：Context Pool 初始化（`AGXAccelerator::start` 内 `0x84db524..`）与 `free_stack` 回收模型完整闭环：`N` 来自 `vt+0x780`、`min_limit=1`、`free_stack` 初值压入 `63..1`（`free_top=62`）、`ctx=0` 归默认 GART（`owner[0]`、`refcount[0]=1`、调 `vt+0x128(...,0)`）；`pool_release` 及内联副本均不写 `free_stack`，运行期唯一入栈点 `0x856557c` 在 GART teardown 中。详见 [SPTM_OFFLINE_RE_SESSION4_2026-12-28.zh-CN.md](SPTM_OFFLINE_RE_SESSION4_2026-12-28.zh-CN.md)。另：kernelcache/sptm.bin 已备份到本地 `~/Research/ADAM-SPTM-2026-12-27/binaries/`（SHA256 `55e83b2d...` 验证一致）。
+> - **2026-12-28 第七轮离线（官方段循环字节级核验与池布局不变量）**：字节级核验官方 segment 循环与 pool oracle 布局及不变量。详见 [SPTM_OFFLINE_RE_SESSION7_2026-12-28.zh-CN.md](SPTM_OFFLINE_RE_SESSION7_2026-12-28.zh-CN.md)。
 > - **2026-12-28 第六轮离线（`rec` 布局与 shmem ABI 闭环）**：从用户态 `IOGPU.framework` 还原 64B `rec` 官方布局（`+0`/`+4` 为 segment list 与 kernel command shmem 的 `shmemID`，`+0x20` 非 0 触发额外资源组调用）；真机历史日志与内核 `0xa09a1e4` 交叉证实 `sel 12`（`sIn={1,0x10000}`）直接返回用户态可读写映射指针（`out+0`）与 namespace ID（`out+0xc`，即 `sel 25` 查表所用 ID），并还原了段头格式。详见 [SPTM_OFFLINE_RE_SESSION6_2026-12-28.zh-CN.md](SPTM_OFFLINE_RE_SESSION6_2026-12-28.zh-CN.md)。
 > - **2026-12-28 第五轮离线（重要修正 `sel 25` 结论）**：`sel 25` 并非只能走 `AGXBlockFence`——`queue->vt+0x118` 尾跳父类 `0xa0ae008` 后会解析 `rec+0/rec+4` 资源中的命令段，在满足条件时走到 `desc->vt+0x90`（命令描述符 prepare disc `0xbed3`）与 `pool_alloc`；Stage 2F 72/72 `status=0` 是因为 `id=1` 资源未提供有效命令段，在循环前检查即退出。详见 [SPTM_OFFLINE_RE_SESSION5_2026-12-28.zh-CN.md](SPTM_OFFLINE_RE_SESSION5_2026-12-28.zh-CN.md)。
 > **最新离线更新（20:35 追加，见 `docs/SPTM_OFFLINE_RE_SESSION3_2026-12-27.zh-CN.md`）**：
