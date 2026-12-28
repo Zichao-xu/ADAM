@@ -1,4 +1,4 @@
-# SPTM Path B — 未完探针交接（2026-12-28 14:40）
+# SPTM Path B — 未完探针交接（2026-12-28 17:05 更新）
 
 > 状态：Session 11 已归档提交 `b0bb83e` / 定时归档 `e53b9fa`；其后启动的探针因模型限流中断，未产出最终报告。本目录仅归档**去敏后的源码**（不含 `ent.plist`、`.mobileprovision`、`.app` 及设备 UDID / Team ID），供恢复后的会话直接接续，不代表任何未证实结论。
 
@@ -22,17 +22,25 @@
 | `shmem_addr` | 核对 `sel 12` 返回的用户态指针与 `MTLBuffer.gpuAddress` | 输出 `shaddr.log`，无结果归档 |
 | `raw_compute` | 裸连接 `sel 6/14/24/12` + compute 提交 | 源码归档，无结果归档 |
 | `pool_70` | 多连接池耗尽 / 偷槽验证骨架 | 输出 `pool70.log`，**未运行**，注意 64/70/72 连接红线 |
+| `pool_64` | 恰好 64 连接受控偷槽 PoC（Session 12） | 已跑：64/64 `status=0`、无 panic；**不能证明偷槽** |
+| `steal_tlb` | 64 连接后受害 GART stale TLB 写尝试（Session 12，3 版） | 已跑：4 组旧 VA 魔数写后物理回读 `hits=0 0 0 0`，未命中 |
 | `gart_vis` | GART 状态可视化探针 | 输出 `gart_vis.log`，无结果归档 |
 | `props_check` | 读取 `AGXAcceleratorG18P` 属性并检查 `clientType=1..6` | 输出 `props2.log`，无结果归档 |
 | `qin_scan` | `sel 6` `qIn` 参数扫描 | 源码归档，无结果归档 |
 | `sel25_intercept` | Metal `_submitCommandBuffers:count:` hook + 原连接 `sel 25` 重放 | 含 `compute_main.mm` / `dump_main.mm` / `empty_kernel_main.mm` 等变体 |
 
-## 恢复后的优先顺序
-1. 先查 `multi_inst` 的 dev[1] SIGSEGV：离线从 macOS dyld shared cache 提取 `IOGPU` / `Metal` 符号（`/tmp/dyld_ext/` 已提取过），确认 `initWithAcceleratorPort:` 的正确 port 参数；若单进程能拿到多个独立 GART，可用远小于 64 的连接数凑满池，避免红线。
-2. 若多实例路线 30 分钟内无结论，直接执行用户已放行的 **64 个受控串行 GART 最小偷槽 PoC**（`pool_70` 骨架需按 64 而非 70 调整），观察受害 `m_contextID` 是否变 `-1`。
-3. 无论哪条路，均不得对 `m_contextID == -1` 的受害 GART 重提交；不得用 KRW 盲读未知 tag 内核堆。
+## Session 12 真机结果（2026-12-28 16:35–17:00）
+- 设备保持 iOS 27.0 `24A437`，在线，无 panic、无重启；测试锁已释放。
+- `pool_64`：64 个全新 `IOServiceOpen(type=1)` 连接，每个一次 type 0 segment 提交，`opened=64 submitted=64 status0=64 nonzero=0`，正常退出。**仅证明提交无用户态错误，不证明偷槽。**
+- `steal_tlb` 初版：64 连接后 `sel 8/9` 在 conn 0 上 `kr=0`，连续 4 次复用同一 VA `0x10000000000` / rid 1，属驱动资源缓存池复用，非 stale TLB。
+- `steal_tlb` v3（物理判据）：先在 Metal 默认设备自己的连接上 `sel 8` 建 64KB 资源（VA `0x10000088000`，rid 24）、CPU warm `a1b20000`、Metal 队列 raw store 预热成功；64 连接提交后 `sel 9` 删除（`kr=0`）；再用同一 Metal GART 自己的队列对 4 个旧 VA 页各打独立魔数（`0xd0010001..0xd0040004`），命令缓冲均 `store_result=1`；**物理回读 8 个新分配 MTLBuffer 的 canary，`PHYS_READBACK hits=0 0 0 0`**，旧 VA raw load 全 0。**未命中，不能宣称偷槽或绕过 SPTM。**
+
+## 恢复后的优先顺序（Session 12 后更新）
+1. **先让“偷槽发生”具备物理/行为判据**：64 连接已跑完、无 panic，但 `status=0`、`sel 8/9 kr=0`、`rid=1` 都不算证据。下一步要证明受害 GART 的 `m_contextID == -1`（或等价可观测差异），或确认 `0x10000` 命令块确实进入 `pool_alloc` 慢路径。`multi_inst` 原生多 `MTLDevice` 路线已因用户态 SIGSEGV 降级，不再优先。
+2. **再做 stale TLB 窗口验证**：在偷槽可确认的前提下，用“旧 VA 打魔数 + 物理页回读”判据跑多组变体（每组独立编号、目标页、魔数）。
+3. 始终不重提交 `m_contextID == -1` 的受害 GART；不用 KRW 盲读未知 tag 内核堆；死守 `24A437`。
 
 ## 硬约束
 - 设备保持 iOS 27.0 `24A437`，不升级。
-- 不用 Codex；不碰 `/tmp/iphone_test.lock` 以外的并发真机会话。
+- 不碰 `/tmp/iphone_test.lock` 以外的并发真机会话。
 - 复现实验前先备份；所有日志按现有 `docs/evidence/` 约定归档。

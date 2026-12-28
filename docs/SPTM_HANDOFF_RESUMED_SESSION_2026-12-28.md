@@ -1,4 +1,4 @@
-# SPTM Path B 会话交接文档（2026-12-28 15:43）
+# SPTM Path B 会话交接文档（2026-12-28 17:05 更新）
 
 > 用途：**直接复制全文发给恢复后的攻坚会话**，使其在不读历史聊天的情况下接上进度。
 > 中断原因：上一会话因模型限流停止，未产出最终报告；真机实验无半截残留，测试锁已释放。
@@ -11,7 +11,7 @@
 - **目标设备**：iPhone Air（`iPhone18,4` / T8150），**iOS 27.0 `24A437`**；机器必须死守该版本，不升级，已升级不可降级。
 - **主线目标**：SPTM Path B —— 通过 AGX IOGPU context pool 偷槽，把受害 GART 的 `m_contextID` 改成 `-1`，制造 UAT/GMMU TLBI 异步完成窗口（stale TLB），进而绕过 SPTM 对页表的保护；后续才是 AMFI / 原生 dylib / Sileo。
 - **硬约束（必须遵守）**：
-  1. 不用 Codex；不碰 `/tmp/iphone_test.lock` 以外的并发真机会话；上机前先备份。
+  1. 不碰 `/tmp/iphone_test.lock` 以外的并发真机会话；上机前先备份。
   2. **不用 KRW 盲读未知 tag 的内核堆**（Session 8 已因此 2 次 `esr=0x96000011` tag panic + 1 次 watchdog 复位；`0xF` 不是 match-all）。
   3. **绝不重提交 `m_contextID == -1` 的受害 GART**。
   4. 用户已明确放行「**64 个受控串行 GART 的最小偷槽 PoC**」（已推导证实，不是 64/70/72 连接盲测）。
@@ -45,6 +45,30 @@
 - **跨连接 GART 严格隔离**：把 Metal 原连接的 `shA/shB` 拷到另一个裸连接重放触发 `BIF0 page fault`（`bug_type=284`），GPU 固件自动恢复，**手机未重启/未 panic**；反证裸连接 `0x10000` compute 提交确实穿透内核 prepare（含 `pool_alloc`）下发硬件。
 - **prepare 调用点**：`vt+0x90`（disc `0xbed3`）在硬件 ring 分发时由 `0xa0a3d5c`（`0xa0a3cac` 内）与 `0xa091660`（`0xa091564` 路径）虚调用，不在 `0x84fc080` 解析阶段。
 
+### Session 12（16:35–17:00，真机：64 连接偷槽 + stale TLB 写入尝试）
+
+**设备状态**：全程 iOS 27.0 `24A437`，在线，无 panic、无重启；测试锁已释放，无残留进程。未重提交 `m_contextID == -1` 的受害 GART，未做 KRW 盲读。
+
+**已执行的三轮探针**（日志在 `docs/evidence/2026-12-28/`）：
+
+| 轮次 | 探针 | 关键结果 |
+|---|---|---|
+| 1 | `research/sptm_probes_2026-12-28/pool_64/`（`pool64_console.log`） | 恰好 64 个全新 `IOServiceOpen(type=1)` 连接，每个 1 次 type 0 segment 提交：`opened=64 submitted=64 status0=64 nonzero=0 submitFail=0`，App 正常退出。仅证明 64 次提交均无用户态错误，**不证明偷槽**。 |
+| 2 | `steal_tlb/` 初版（`steal_tlb_console.log`） | 64 连接后在 conn 0 上 `sel 8` 建 64KB 资源、CPU warm、`sel 9` 删除，随后重复 `sel 8/9` 4 次 + conn 63 建资源：每次 `kr=0`，VA 均为 `0x10000000000`、rid 均为 1。**这是驱动资源缓存池复用，不是 stale TLB 证据。** |
+| 3 | `steal_tlb/` 物理判据版（`steal_tlb_v3_console.log`） | 先在 Metal 默认设备自己的连接（`metalConn`）上 `sel 8` 建 64KB 资源（VA `0x10000088000`，rid 24），CPU 写 warm `a1b20000` 并用 Metal 队列 raw store 预热成功；再开 64 个裸连接提交（`status0=64`）；随后对该资源 `sel 9` 删除（`kr=0`，unmap 时 `m_contextID` 预期为 `-1`）；最后用**同一 Metal GART 自己的队列**对 4 个旧 VA 页各打独立魔数（目标页 `0x10000088000/+0x4000/+0x8000/+0xc000`，魔数 `0xd0010001/0xd0020002/0xd0030003/0xd0040004`），4 组命令缓冲均 `store_result=1`；**物理回读 8 个新分配同尺寸 MTLBuffer 的 canary，`PHYS_READBACK hits=0 0 0 0`**，旧 VA raw load 全 0。 |
+
+**结论（区分已证明与推测）**：
+- 已证明：64 连接最小 PoC 可重复执行且不触发 panic/重启；`sel 8/9` 资源路径在 64 连接后仍正常；Session 12 第 3 轮中 4 组带独立编号/目标页/魔数的旧 VA 写尝试**没有改写到任何被回收的物理页**。
+- 未证明：第 64 次提交是否真的进入 `pool_alloc` 偷槽分支、受害 GART 的 `m_contextID` 是否真的变成 `-1`、stale TLB 窗口是否存在。
+- 明确否定：`sel 8/9 kr=0`、`rid=1`、同 VA 复用、`sel 25 status=0` 都不能当作偷槽或 stale TLB 命中证据。
+- 当前阻塞：需要先让“偷槽发生”本身具备物理/行为判据，才能把后续 miss 解释为“窗口不存在”而不是“偷槽未发生”。
+
+**下一步（按优先级）**：
+1. 给偷槽本身找可观测副作用：在偷槽前让受害 GART 持有池槽并建立可验证映射，偷槽后观察其行为变化（而不是只看 `status=0`/`kr=0`）。
+2. 或先用受控方式确认 `pool_alloc` 慢路径确由 `0x10000` 命令块触发（例如用只读 oracle 或内核可观测计数器），再重跑 64 连接 + stale TLB 写入。
+3. 之后才是多组 stale TLB 变体（写后物理回读判据）。
+
+
 ---
 
 ## 3. 未完探针与已知状态（限流中断点）
@@ -61,16 +85,18 @@
 | `shmem_addr` | `sel 12` 用户态指针与 `MTLBuffer.gpuAddress` 关系 | 输出 `shaddr.log`，无结果 |
 | `raw_compute` | 裸连接 `sel 6/14/24/12` + compute | 源码归档 |
 | `pool_70` | 多连接池耗尽 / 偷槽骨架 | **未运行**；若用必须改成 64 而非 70 |
+| `pool_64` | 恰好 64 连接受控偷槽 PoC（Session 12 已跑） | 64/64 `status=0`，无 panic；不能证明偷槽（见 Session 12） |
+| `steal_tlb` | 64 连接后受害 GART stale TLB 写尝试（Session 12 已跑 3 版） | 物理回读 `hits=0 0 0 0`；未命中（见 Session 12） |
 | `gart_vis` / `props_check` / `qin_scan` | GART 可视化 / 服务属性 / `qIn` 扫描 | 无结果归档 |
 | `sel25_intercept` | Metal hook + 原连接 `sel 25` 重放多变体 | `compute_main.mm` / `dump_main.mm` / `empty_kernel_main.mm` 等 |
 
 ---
 
-## 4. 恢复后的优先顺序
+## 4. 恢复后的优先顺序（Session 12 后更新）
 
-1. **先解 `multi_inst` 的 dev[1] SIGSEGV**：离线从 macOS dyld shared cache 提取 `IOGPU` / `Metal` 符号（`/tmp/dyld_ext/` 曾提取过），核对 `initWithAcceleratorPort:` 的 port 参数与正确多实例建法。若单进程能拿到多个独立 GART，就能用远小于 64 的连接数凑满池，彻底避开红线。
-2. **30 分钟内无结论则执行已放行的 64 连接受控偷槽 PoC**：以 `pool_70` 骨架改 64 个受控串行 GART，观察第 64 次慢路径是否进入偷槽扫描、受害 `m_contextID` 是否变 `-1` 且系统不 panic。绝不重提交已 `-1` 的受害 GART。
-3. 偷槽坐实后，再进入 stale TLB 窗口验证（F1 竞态，无任何真机证据，是全程最大赌点；门控字节 `0xfffffff02709c319 == 1` 限制 ep6/ep7/ep9）。
+1. **先把“偷槽发生”变成可观测事实**：64 连接已跑完、无 panic，但 `status=0` 不算证据。下一步要给偷槽本身找物理/行为判据（受害 GART 的 `m_contextID == -1` 或等价可观测差异），或确认 `0x10000` 命令块确实进入 `pool_alloc` 慢路径。`multi_inst` 原生多 `MTLDevice` 路线已因用户态 SIGSEGV 降级，不再作为优先项。
+2. **再做 stale TLB 窗口验证**：在偷槽可确认的前提下，用“旧 VA 打魔数 + 物理页回读”判据跑多组变体（每组独立编号、目标页、魔数）。Session 12 第 3 轮物理回读 0 命中，当前没有 stale TLB 证据。
+3. 始终不重提交 `m_contextID == -1` 的受害 GART；不用 KRW 盲读未知 tag 内核堆；死守 `24A437`。
 
 ---
 
@@ -78,10 +104,11 @@
 
 - 远端：`https://github.com/Zichao-xu/ADAM`，分支 `air-27-public-docs` / `air-27-amfi-probes-wip`（同步），交接归档提交 `d6450cd`。
 - 本地归档：`<local-archive>/`；报告在 `reports/`（Session 4–11），去敏探针源码在 `research/sptm_probes_2026-12-28/`。
+- Session 12 真机日志：`docs/evidence/2026-12-28/pool64_console.log`、`steal_tlb_console.log`、`steal_tlb_v2_console.log`、`steal_tlb_v3_console.log`。
 - 设备：iPhone Air（`iPhone18,4`），iOS 27.0 `24A437`，在线（`xcrun devicectl list devices` 可查 UDID），测试锁已释放，无残留进程。
 
 ---
 
 ## 6. 可直接粘给恢复会话的开场指令
 
-> 继续 ADAM 项目的 SPTM Path B 攻坚，设备 iPhone Air `iPhone18,4` / iOS 27.0 `24A437`（死守不升级）。先读 `https://github.com/Zichao-xu/ADAM` 分支 `air-27-public-docs` 的 `docs/SPTM_ONDEVICE_SESSION8..11_2026-12-28.zh-CN.md`、`research/sptm_probes_2026-12-28/HANDOFF.md` 和本地 `docs/SPTM_HANDOFF_RESUMED_SESSION_2026-12-28.md`。Session 8–11 已坐实 `sel 25` 命令流执行、Metal 拦截重放、`pool_alloc` 触发链与 63+第 64 GART 偷槽数学；用户已放行 64 个受控串行 GART 的最小偷槽 PoC。优先解 `multi_inst` 的 dev[1] SIGSEGV（单进程多 GART），30 分钟无结论就执行已放行的 64 连接受控 PoC。硬约束：不用 Codex、不 KRW 盲读未知 tag 内核堆、不重提交 `m_contextID == -1` 的受害 GART、上机前先备份并复核 `24A437`。
+> 继续 ADAM 项目的 SPTM Path B 攻坚，设备 iPhone Air `iPhone18,4` / iOS 27.0 `24A437`（死守不升级）。先读 `https://github.com/Zichao-xu/ADAM` 分支 `air-27-public-docs` 的 `docs/SPTM_ONDEVICE_SESSION8..11_2026-12-28.zh-CN.md`、`research/sptm_probes_2026-12-28/HANDOFF.md` 和本地 `docs/SPTM_HANDOFF_RESUMED_SESSION_2026-12-28.md`。Session 8–11 已坐实 `sel 25` 命令流执行、Metal 拦截重放、`pool_alloc` 触发链与 63+第 64 GART 偷槽数学；用户已放行 64 个受控串行 GART 的最小偷槽 PoC。硬约束：不 KRW 盲读未知 tag 内核堆、不重提交 `m_contextID == -1` 的受害 GART、上机前先备份并复核 `24A437`。

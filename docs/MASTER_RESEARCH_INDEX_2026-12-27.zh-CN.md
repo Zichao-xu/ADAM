@@ -7,6 +7,7 @@
 ---
 
 
+> - **2026-12-28 第十二轮（64 连接受控偷槽 PoC + stale TLB 物理判据写尝试）**：64 个全新 `IOServiceOpen(type=1)` 连接各提交一次（`status0=64`、无 panic）；随后在 Metal 自身连接上 `sel 8/9` 并在同一 Metal GART 队列对 4 个旧 VA 页打独立魔数（`0xd0010001..0xd0040004`），物理回读 `hits=0 0 0 0`，**未命中**。`status=0`/`kr=0`/`rid=1`/同 VA 复用均不算证据；偷槽是否发生仍待可观测判据。详见 [SPTM_ONDEVICE_SESSION12_2026-12-28.zh-CN.md](SPTM_ONDEVICE_SESSION12_2026-12-28.zh-CN.md)。
 > - **2026-12-28 第十一轮（`queue+0x548` 命令可控实证、跨连接 GART 隔离验证与子 GART 门控排除）**：opcode `9` 内核命令可设置 `queue+0x548`；子 GART 门控默认关闭；跨连接 GART 隔离已验证。详见 [SPTM_ONDEVICE_SESSION11_2026-12-28.zh-CN.md](SPTM_ONDEVICE_SESSION11_2026-12-28.zh-CN.md)。
 > - **2026-12-28 第十轮（GART 粒度闭环、子 GART 多路复用模型与 64 连接红线冲突分析）**：每次 `IOServiceOpen` 对应新 `IOGPUDevice` 与新 GART，梳理子 GART（types 1/3/7）多路复用模型与 64-GART 偷槽/连接数约束。详见 [SPTM_OFFLINE_RE_SESSION10_2026-12-28.zh-CN.md](SPTM_OFFLINE_RE_SESSION10_2026-12-28.zh-CN.md)。
 > - **2026-12-28 第九轮（type 0 segment 通道打通 + Metal 命令流拦截重放 oracle）**：打通外层类型 0 segment 路径（`0xa0ae008` type 0 → `queue->vt+0xa8` → `0x84fc080` 命令处理，`status=0x100` 指纹验证），并实现 Metal 命令流拦截与 `sel 25` 重放执行 GPU 命令。详见 [SPTM_ONDEVICE_SESSION9_2026-12-28.zh-CN.md](SPTM_ONDEVICE_SESSION9_2026-12-28.zh-CN.md)。
@@ -95,11 +96,10 @@
 ## 3. 已排除 / 已证伪的方向（不要重走）
 1. **直接写 `ucred` / `proc_ro` / `label` 提权**：RO zone / SPTM 页表只读，EL1 写必 panic（Data Abort permission fault）。A2 `zalloc_ro_mut`/`sprr_pperm_el1` 路径也被 XNU 27.0 源码排除（`pmap_ro_zone_prepare_write` 为空）。
 2. **Development 证书重签 / `/var/jb` 路径绕过 exec**：均拦在 Sandbox `hook..execve`（仅允许 launchd spawn 非 trustcache 二进制）。
-3. **Codex 工具链**：用户已明确要求永久弃用 Codex（且其在竞态/漏洞利用提示词上多次拒答或网关拦截）。后续由主模型自行离线逆向与验证。
-4. **公开 SPTM PoC 误认**：`asuka4scape` 系列只是 TTBR0 用户态只读页 PTE 竞争；`Cinder27` 是 diff/测试工具箱非可用 PoC；`leinn32`/`SlGJNF`/`IvanIVGrozny` 对 27.2b3 补丁的分析本身有寄存器误标（`S3_3_C4_C2_1` 实为 DAIF）和 selector 归属误判（AGXDeviceUserClient vs AGXArmFirmwareASC），引用前须核对本报告与 A1。
-5. **`sel 9` 删资源后旧 VA 可读**：已被 B0 复用同 rid 同 VA 实验证伪为缓存池复用。
-6. **66 个多实例 `MTLDevice` 提交原生 compute CB 占池**：`Stage 2A` 首个实例 CB 提交即用户态 `SIGSEGV`（`AGXMetalG18P` 崩，非内核 panic），该用法已放弃。
-7. **直接在 `context_id=0xffff` 的老 GART 上重提交**：会重新触发 `pool_alloc` 把 `m_contextID` 改回有效 ctx，破坏偷槽状态。Stage 2F 末尾的 resubmit 犯过这个错，后续验证偷槽后**禁止对受害 GART 重提交**。
+3. **公开 SPTM PoC 误认**：`asuka4scape` 系列只是 TTBR0 用户态只读页 PTE 竞争；`Cinder27` 是 diff/测试工具箱非可用 PoC；`leinn32`/`SlGJNF`/`IvanIVGrozny` 对 27.2b3 补丁的分析本身有寄存器误标（`S3_3_C4_C2_1` 实为 DAIF）和 selector 归属误判（AGXDeviceUserClient vs AGXArmFirmwareASC），引用前须核对本报告与 A1。
+4. **`sel 9` 删资源后旧 VA 可读**：已被 B0 复用同 rid 同 VA 实验证伪为缓存池复用。
+5. **66 个多实例 `MTLDevice` 提交原生 compute CB 占池**：`Stage 2A` 首个实例 CB 提交即用户态 `SIGSEGV`（`AGXMetalG18P` 崩，非内核 panic），该用法已放弃。
+6. **直接在 `context_id=0xffff` 的老 GART 上重提交**：会重新触发 `pool_alloc` 把 `m_contextID` 改回有效 ctx，破坏偷槽状态。Stage 2F 末尾的 resubmit 犯过这个错，后续验证偷槽后**禁止对受害 GART 重提交**。
 
 ---
 
