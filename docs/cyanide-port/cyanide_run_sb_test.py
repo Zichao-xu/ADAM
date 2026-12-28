@@ -1,6 +1,6 @@
 import os, subprocess, time, signal
 
-DEV = "6CD9CC47-8750-5C1B-AAC2-4014A91CE1FB"
+DEV = "00008030-0000000000000000"
 BID = "com.example.cyanide"
 WORK = "/private/tmp/cy_p1_sb_run"
 os.makedirs(WORK, exist_ok=True)

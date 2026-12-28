@@ -10000,9 +10000,9 @@ static BOOL RCDuoRunRootOps(
 
             // Spawn other installed apps' main executables (LaunchServices-registered paths)
             const char *otherPaths[3] = {
-                "/private/var/containers/Bundle/Application/52D64ECB-A29F-49F2-A4E5-10CD47A9E286/NSKSign.app/NSKSign",
-                "/private/var/containers/Bundle/Application/A2D57DD8-CD51-47B7-9621-CE5085415021/Erosion.app/Erosion",
-                "/private/var/containers/Bundle/Application/235E6BE9-269E-4B38-8CD4-EF2F2FB9B470/Runner.app/Runner"
+                "/private/var/containers/Bundle/Application/00000000-0000-0000-0000-000000000004/NSKSign.app/NSKSign",
+                "/private/var/containers/Bundle/Application/00000000-0000-0000-0000-000000000005/Erosion.app/Erosion",
+                "/private/var/containers/Bundle/Application/00000000-0000-0000-0000-000000000003/Runner.app/Runner"
             };
             long long rcOthers[3] = {-99,-99,-99};
             for (int k=0;k<3;k++) {

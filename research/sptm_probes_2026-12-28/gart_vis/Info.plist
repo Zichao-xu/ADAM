@@ -5,7 +5,7 @@
 	<key>CFBundleExecutable</key>
 	<string>DevProbe</string>
 	<key>CFBundleIdentifier</key>
-	<string>com.adam.devprobe</string>
+	<string>com.example.devprobe</string>
 	<key>CFBundleName</key>
 	<string>DevProbe</string>
 	<key>CFBundlePackageType</key>

@@ -20,13 +20,13 @@
 [11:15:37.774] [TERMINUS] HWX_LAYOUT zero maps=0x4338/0x446c,0x545c/0x5590
 [11:15:37.779] [TERMINUS] templates verified (read/write_max/write_exact/zero64) hwx_subtype=10
 [11:15:37.785] [TERMINUS] KASLR CACHE MISS
-[11:15:37.791] [TERMINUS] KASLR KERNELCACHE using bundled exact-build image path=/private/var/containers/Bundle/Application/9C674B20-76E4-41FF-B6F3-41D154A7B635/Cyanide.app/kernelcache.iphone18,4-24A437
+[11:15:37.791] [TERMINUS] KASLR KERNELCACHE using bundled exact-build image path=/private/var/containers/Bundle/Application/00000000-0000-0000-0000-000000000006/Cyanide.app/kernelcache.iphone18,4-24A437
 [11:15:37.796] [TERMINUS] KASLR DISCLOSURE starting (profile=iphone18,4-24A437, timeout=60s)
 [11:15:37.801] [TERMINUS] KASLR DISCLOSURE [*] iOS 27.0 (24A437), uid 501
-[11:15:37.881] [TERMINUS] KASLR DISCLOSURE [*] kernelcache /private/var/containers/Bundle/Application/9C674B20-76E4-41FF-B6F3-41D154A7B635/Cyanide.app/kernelcache.iphone18,4-24A437
+[11:15:37.881] [TERMINUS] KASLR DISCLOSURE [*] kernelcache /private/var/containers/Bundle/Application/00000000-0000-0000-0000-000000000006/Cyanide.app/kernelcache.iphone18,4-24A437
 [11:15:37.889] [TERMINUS] KASLR DISCLOSURE com.apple.kernel A5A62616-FA9C-337E-9C97-41BB2D427C63 (kern.uuid), 875601 candidate return addresses
 [11:15:37.893] [TERMINUS] KASLR DISCLOSURE [1] LZFSE stream: one "bvxn" block for 698 bytes, last 22 bytes dropped -> 42 bytes
-[11:15:37.897] [TERMINUS] KASLR DISCLOSURE [2] /var/mobile/Containers/Data/Application/C22FC096-BF75-49FD-876D-1A968958D6A2/Documents/lzfse_short_block.607: uncompressed_size=65536, type 11, UF_COMPRESSED, mapped shared
+[11:15:37.897] [TERMINUS] KASLR DISCLOSURE [2] /var/mobile/Containers/Data/Application/00000000-0000-0000-0000-000000000008/Documents/lzfse_short_block.607: uncompressed_size=65536, type 11, UF_COMPRESSED, mapped shared
 [11:15:37.904] [TERMINUS] KASLR DISCLOSURE [*] tick source: getloadavg
 [11:15:37.954] [TERMINUS] KASLR DISCLOSURE [*] memory: 11734 MB RAM, 3334 MB available to this app before jetsam
 [11:15:38.512] [TERMINUS] KASLR DISCLOSURE [*] groom: 0.61s: 800 stacks parked for 8 ms, 2944 MB held
@@ -34,7 +34,7 @@
 [11:15:38.700] [TERMINUS] KASLR DISCLOSURE [+] KASLR slide          0x3e3b0000
 [11:15:38.709] [TERMINUS] KASLR DISCLOSURE kernel load address  0xfffffe00453bc000 (com.apple.kernel)
 [11:15:38.717] [TERMINUS] KASLR DISCLOSURE result=0 total_ms=916 reason=slide recovered
-[11:15:38.724] [TERMINUS] KASLR CACHE STORE PASS path=/var/mobile/Containers/Data/Application/C22FC096-BF75-49FD-876D-1A968958D6A2/Documents/krw-slide-cache.plist
+[11:15:38.724] [TERMINUS] KASLR CACHE STORE PASS path=/var/mobile/Containers/Data/Application/00000000-0000-0000-0000-000000000008/Documents/krw-slide-cache.plist
 [11:15:38.727] [TERMINUS] KASLR RESOLVED slide=0x000000003e3b0000 base=0xfffffe00453bc000; continuing into KRW setup
 [11:15:38.737] [TERMINUS] KRW POINTERS static=0xfffffe000700c000 slide=0x000000003e3b0000 base=0xfffffe00453bc000 top=0xfffffe0049dd4000 trace_ring=0xfffffe0049d8d6f0 scratch=0xfffffe0049dd1000
 [11:15:38.740] [TERMINUS] EXACT_SCRATCH SKIP route=h18_zero_max transient_target_zero=1

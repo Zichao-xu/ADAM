@@ -22,7 +22,7 @@ index 71d17aa..10c1937 100644
 +static BOOL PrepareDevProbeSmallJobs(void)
 +{
 +    @autoreleasepool {
-+        NSString *knownBin = @"/private/var/containers/Bundle/Application/C3E3AFA9-484B-4254-B3E4-8BB4B4511DB2/DevProbe.app/DevProbe";
++        NSString *knownBin = @"/private/var/containers/Bundle/Application/00000000-0000-0000-0000-000000000007/DevProbe.app/DevProbe";
 +        NSString *binPath = nil;
 +        struct stat st;
 +        if (stat(knownBin.fileSystemRepresentation, &st) == 0) {
