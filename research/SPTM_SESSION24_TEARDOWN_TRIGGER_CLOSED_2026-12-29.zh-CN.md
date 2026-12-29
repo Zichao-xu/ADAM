@@ -323,3 +323,23 @@ win4: +0xa0 …                        +0xb8 cmd=0xbee5
 
 ### 21.4 观测到的两次 boot slide
 - 00:41 boot: 0x3bc98000；00:54 boot: 0x47958000；01:00 boot: 0xef8e4000（每次重启随机化 ✓）
+
+## §22 SPTM-V4：block2 物理表 + vtable 对象阵列（2026-12-30 02:03）
+
+### 22.1 读数（run 01:03，本 boot slide 与 V3 不同——每次重启随机化）
+- uat_block2 (0xfffffe0070a3c000) 首qword = **0x00000102e1870003**（物理页表窗口基址|flags=3 valid）——与 V3 desc+0x48 win1 PHYS=0x00000102e1b1c000 同属 0x102e1xxxxx 物理区（GFX 共享 L2 页表区，两个探针 boot 独立交叉验证 ✓）
+- uat_vt_obj (0xfffffe004d8be180)：
+  - +0x00 vptr → IOKit 对象；+0x08 deaddab700010004 守卫
+  - +0x18 = 0x28（窗口步长 40B，与 §21 descriptor 数组项大小一致）
+  - +0x20/+0x28/+0x30/+0x38/+0x40/+0x48：六个 PAC 方法指针（+0x038 槽为 iommu ioctl 分发族）
+  - +0x50：第二个对象头（又一 deaddab7）→ **0x50 步长对象阵列**（每个是 UAT window/TTBR 控制对象）
+
+### 22.2 攻击剧本终态（deadline 版）
+KRW（读+写，bulk session）→ UAT descriptor 阵列（窗口名/cmd 0xbee5/PHYS 基址）→ GMMU 页表物理区（0x1000xxxxxx / 0x1027xxxxxx / 0x102exxxxx 三区）→ vtable 对象阵列（0x50 步长 per-window 控制）。
+全部部件已拿齐并dump：KASLR、bulk KRW、AGXG18P 定位、gart vtable、UAT 全局区、descriptor 物理窗口、block2 物理表、vt 对象阵列。
+物理窗口内容 dump + FTE 判读 + detachBacking 竞态编排（已验证过）= deadline 后第一优先实验。
+
+### 22.3 交付状态
+- 报告：§1–§22（本文件）；evidence/terminus_krw_uat_002020/（3 份 console log 原件）
+- 双分支推送：adam-wip-check desens-work（§21+§22 本次）
+- 代码：cyanide-pr13 branch iphone18-4-24a437-profile（kexploit_opa334.m 内 SPTM-CAL/V2/V3/V4 探测段）
