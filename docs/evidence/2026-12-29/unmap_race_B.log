@@ -1,0 +1,17 @@
+UNMAP_RACE mode=B begin wall=1798515242.598184 compA_len=16384
+VICTIM open=0 conn=0x250f qid=1 ownVA=0x10000000000 ownCPU=0x10925c000 ownRid=1
+VICTIM cpuMapped=1048576
+VICTIM marker: cafe0000 cafe0001 cafe0002 cafe0003
+VICTIM submit status=0 t=1798515242.599840
+conn 16 status=0 t=1798515243.952906
+conn 32 status=0 t=1798515245.179912
+conn 48 status=0 t=1798515246.412003
+conn 62 status=0 t=1798515247.509893
+POOL_DRAINED 63 conns t=1798515247.585021
+B thief open=0 conn=0x2007 ownVA=0x10000000000 ownRid=1
+B thief submit status=0 t=1798515247.994296 (STEAL)
+B unmap(post-steal) kr=0 dt=0.076ms t=1798515248.399185
+B thief cpuMapped=1048576
+B thief read: 00000000 00000000 00000000 00000000
+B PHYS_JUDGE hits=0/64 (nonzero => victim page reached thief)
+B done

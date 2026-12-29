@@ -7,6 +7,7 @@
 ---
 
 
+> - **2026-12-29 第十六轮（用户态 fault oracle + 干净执行原语 + AGXChannel 独立占槽路径）**：① **`recoveryCount` 用户态 GPU fault oracle 打通**（`AGXAcceleratorG18P` 的 `PerformanceStatistics` 可读，取前后差值判决重启，**不依赖 idevicesyslog**，网络配对下可用）；据此推翻 v15 的 `fault=0` 假阴性——精确 ridfix 后仍每次 fault，Metal 块重放维持否定。② **裸连接干净可执行 GPU 原语确认**：type 1 SignalEvent **63/63 signaled、零 GPU 重启**，成功由 `MTLSharedEvent.signaledValue` 直接观测；但反汇编确认 `AGXBlockFence::prepare` **不调 `pool_alloc`**，故它**不占 context 槽**，不能当干净占槽用。③ **★ 定位 `AGXChannel` 独立占槽函数 `0x856fb94`**：仅检查 `obj+0x4c==-1` 即调 `pool_alloc`，**完全不读命令块**，是"占槽但不执行脏命令"的正解方向，待找用户态入口。④ `unmap_race` A/B/C 真机：`sel 9` 仅 0.07ms 返回 → **unmap 入队延迟提交**，并发窗口须对齐 commitUnmaps 而非 sel9 返回。详见 [SPTM_SESSION16_CLEAN_PRIMITIVE_AND_CHANNEL_ALLOC_2026-12-29.zh-CN.md](SPTM_SESSION16_CLEAN_PRIMITIVE_AND_CHANNEL_ALLOC_2026-12-29.zh-CN.md)。
 > - **2026-12-29 第十五轮（★ GMMU 失效点全枚举：偷槽路径零 GMMU 失效）**：全枚举 SPTM `__TEXT` 中 **7 个** GMMU 私有失效点并归属 endpoint，**`ep11 REMOVE_CTX_ID` 与 `ep10 SET_CTX_ID` 命中数均为 0**。配合"`SET_CTX_ID` 描述符无权限位（权限在 SAPT）"与"`perform_gmmu_tlbi_if_needed` 存在即证明 TLB 命中不重验 SAPT"，判定 stale GMMU 翻译是**权限绕过面**而非单纯数据泄露。另发现 `+0x198` 条件门（unmap/revoke 路径的失效也是有条件执行）。真机侧：`steal_verify` 证实偷槽转移 **ctx ID 而非页表根**（CPU 侧不共享）；`tlb_oracle` **否定** fault 计数当 oracle；Metal AGXCL 块**无法纯内存拷贝重放**（rid 表耦合），但内核提交层已打通（最小 shB → `status=0`）。详见 [SPTM_SESSION15_GMMU_INVALIDATION_MAP_2026-12-29.zh-CN.md](SPTM_SESSION15_GMMU_INVALIDATION_MAP_2026-12-29.zh-CN.md)。
 > - **2026-12-29 第十四轮（纯离线：偷槽生命周期与 GMMU 指令编码核查）**：核实 UAT 24B dispatch 表与 ep9/ep10/ep11 映射；`SET_CTX_ID` 只接受 ctx<64 且要求对象 `context_id==0xffff`；`REMOVE_CTX_ID` 在 24A437 门控字节 `[0x...09c319]` bit0=1 下**跳过 refcount 检查**；解出私有 GMMU sysop 的 `Rt` 在 bits[4:0]、参数为**物理页帧号不含 ASID**（推翻"ctx=0xffff 刷错 ASID"假设）；`sptm_retype` 发完只有 `dsb oshnxs` 无完成轮询；retype 白名单仅 `XNU_DEFAULT`(11) 可多向转换。**§7 已回填 Session 15 的修正**（DT 键"读不到"是沙盒过滤，不能推断 SPTM 没读到）。详见 [SPTM_OFFLINE_SESSION14_STEAL_LIFECYCLE_2026-12-29.zh-CN.md](SPTM_OFFLINE_SESSION14_STEAL_LIFECYCLE_2026-12-29.zh-CN.md)。
 > - **2026-12-29 第十三轮（O1：64/64 偷槽真机成立）**：64 个独立裸连接各提交一次**未修改**官方 `compA`，70ms 串行间隔，得到精确 **64 次 `GPURestartSignaled`**（1.7–5ms），证明前 63 个 GART fault 后 refcount 归零、第 64 个走偷槽分支。**全程纯用户态、无 KRW、无 panic**。详见 [SPTM_ONDEVICE_SESSION13_2026-12-29.zh-CN.md](SPTM_ONDEVICE_SESSION13_2026-12-29.zh-CN.md)。
@@ -53,6 +54,7 @@
 | `SPTM_ONDEVICE_SESSION13_2026-12-29.zh-CN.md` | **O1：64/64 偷槽真机成立**（64 次 `GPURestartSignaled` 归因，纯用户态无 KRW）；§4 回填 Session 15 判决 |
 | `SPTM_OFFLINE_SESSION14_STEAL_LIFECYCLE_2026-12-29.zh-CN.md` | 偷槽生命周期精确反汇编：`SET/REMOVE_CTX_ID` 语义、门控字节跳过 refcount 检查、私有 GMMU sysop 编码（`Rt` 在 bits[4:0]、参数为 PA 不含 ASID）、retype 白名单；§7 回填 Session 15 修正 |
 | `SPTM_SESSION15_GMMU_INVALIDATION_MAP_2026-12-29.zh-CN.md` | **★ 判决性：GMMU 失效点全枚举（7 个）+ 偷槽路径零 GMMU 失效**；第一性原理定性 stale TLB 为权限绕过面；`+0x198` 条件门；v4→v14 与两条否定结论 |
+| `SPTM_SESSION16_CLEAN_PRIMITIVE_AND_CHANNEL_ALLOC_2026-12-29.zh-CN.md` | **用户态 `recoveryCount` fault oracle**；type 1 SignalEvent 干净执行原语（63/63，零重启，但不占槽）；**`AGXChannel` 独立占槽 `0x856fb94`**；unmap 入队延迟；v15 假阴性修正 |
 
 ### 1.2 离线逆向与并行线报告（`docs/research-reports/`）
 | 文件 | 关键结论 |
@@ -64,7 +66,7 @@
 | `COORD_BOARD_ARCHIVE_2026-12-27.md` | 多会话并行协调板完整存档（含各线实时纠错记录，避免重复踩坑） |
 
 ### 1.3 代码与证据目录
-- `research/sptm_probes_2026-12-29/`：**Session 13–15 探针归档**（`sc_fullflat` / `steal_verify` / `tlb_oracle` / `dt_keys2`；`pool_o1` 见 `sptm_probes_2026-12-28/`）+ `HANDOFF.md`（含已否定路线与剩余缺口）；证据在 `docs/evidence/2026-12-29/`。
+- `research/sptm_probes_2026-12-29/`：**Session 13–15 探针归档**（`sc_fullflat` / `steal_verify` / `tlb_oracle` / `dt_keys2` / `signal_steal` / `gpu_stats` / `unmap_race`；`pool_o1` 见 `sptm_probes_2026-12-28/`）+ `HANDOFF.md`（含已否定路线与剩余缺口）；证据在 `docs/evidence/2026-12-29/`。
 - `research/sptm_context_pool_2026-12-27/`：Path B / `stale_tlb_oracle` / `poc53` / `steal_gart` Stage 2 源码与真机日志。
 - `research/sptm_offline_candidates/`：候选 A（区分 stale hit 与 VA 复用假阳性）与候选 B（context rebind 对照）离线 Metal 探针模块及 Mac 基线说明。
 - `research/stage1_uat_env/`：`UATEnvProbe` 与 `MetalLoadGen`（已在 `com.example.devprobe` 槽位真机跑通，15ms 退出码 0；证明沙盒内 `IOServiceOpen(IOGPU, clientType=1)` `kr=0`，sel 2/3/4/5 均可达，但 IOKit 过滤了 DT `sgx` 属性）。

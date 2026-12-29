@@ -26,6 +26,24 @@ static int safe_read(const void* src, void* dst, size_t n) {
     memcpy(dst, src, n); return 1;
 }
 
+
+// Userspace GPU-restart oracle: AGXAcceleratorG18P publishes PerformanceStatistics
+// with recoveryCount. Reading it before/after a submission tells us whether the
+// GPU restarted, without needing idevicesyslog (which fails on network pairing).
+static uint64_t readRecoveryCount(void) {
+    io_service_t acc = IOServiceGetMatchingService(kIOMainPortDefault, IOServiceMatching("AGXAcceleratorG18P"));
+    if (!acc) return UINT64_MAX;
+    uint64_t val = UINT64_MAX;
+    CFTypeRef v = IORegistryEntryCreateCFProperty(acc, CFSTR("PerformanceStatistics"), kCFAllocatorDefault, 0);
+    if (v) {
+        NSDictionary* d = (__bridge_transfer NSDictionary*)v;
+        NSNumber* n = d[@"recoveryCount"];
+        if (n) val = n.unsignedLongLongValue;
+    }
+    IOObjectRelease(acc);
+    return val;
+}
+
 static uint64_t rwRegionLen(const void* p) {
     uint64_t cur = (uint64_t)p, total = 0;
     for (int i = 0; i < 64; i++) {
@@ -312,16 +330,41 @@ static void runTest(int idx, const char* name, Capture* cap, id<MTLDevice> dev, 
     }
     logline("[%s] copied %d pages, skipped %d (outside ownCPU)\n", name, copied, skipped);
 
-    // Also remove the aggressive u16 rid zeroing in copied pages
-    logline("[%s] copied pages kept unmodified\n", name);
+    // TARGETED rid-table repair (v15).
+    // The block's +0x120 / +0x128 are pointers to u16 rid tables living in GPU memory.
+    // 0x855c4a4 reads [ptr + index*2]; 0xa0798d0 looks the rid up in THIS connection.
+    // Metal's table at +0x128 holds private rids (0x160 / 0x6000 / 0x4000) that do not
+    // exist here -> GPU fault. Earlier v10 zeroed u16s blindly across whole pages and
+    // corrupted legitimate data. Here we only touch the exact table slots the block
+    // actually points at, for the exact entry count the block declares.
+    {
+        uint32_t nIB = *(uint32_t*)(cap->block + 0x88);   // indirect-buffer count
+        if (nIB == 0 || nIB > 64) nIB = 4;
+        int fixed = 0;
+        for (int t = 0; t < 2; t++) {
+            uint64_t tblVA = *(uint64_t*)(cap->block + (t == 0 ? 0x120 : 0x128));
+            if (tblVA < GPU_VA_LO || tblVA >= GPU_VA_LO + OWN_SIZE) continue;
+            uint64_t base = (tblVA + delta) - ownVA;
+            for (uint32_t k = 0; k < nIB; k++) {
+                uint64_t o = base + k*2;
+                if (o + 2 > cpuMapped) break;
+                uint16_t* slot = (uint16_t*)(ownCPU + o);
+                uint16_t old = *slot;
+                if (old != 0) {
+                    *slot = 0;   // rid 0 => direct-VA path, no resource lookup
+                    logline("[%s] ridfix tbl%d[%u] @own+%#llx: %#x -> 0\n", name, t, k,
+                            (unsigned long long)o, old);
+                    fixed++;
+                }
+            }
+        }
+        logline("[%s] targeted ridfix: nIB=%u fixed=%d slots\n", name, nIB, fixed);
+    }
 
     // Patch pointers in block and copied pages if delta != 0
     uint8_t blk[0x358];
     memcpy(blk, cap->block, sizeof(blk));
-    // Keep block unmodified except VA delta patch. No rid patching, no descriptor zeroing.
-    // The block references Metal's internal structures via direct VAs (type 0x100).
-    // Since ownVA == wbase, the VAs resolve through our GART to our copied pages.
-    logline("[%s] block kept unmodified (no rid/descriptor patching)\n", name);
+    logline("[%s] block kept unmodified (rid repair done in copied pages)\n", name);
     if (delta != 0) {
         int patched = 0;
         for (uint64_t off = 0; off + 0x4000 <= cpuMapped; off += 8) {
@@ -359,12 +402,14 @@ static void runTest(int idx, const char* name, Capture* cap, id<MTLDevice> dev, 
 
     uint8_t rec[0x40] = {0}; *(uint32_t*)rec = ridA; *(uint32_t*)(rec + 4) = ridB;
     uint64_t si[4] = {qid, 0, 1, 0x40}; uint64_t so[1] = {0}; uint32_t soc = 1;
+    uint64_t rcBefore = readRecoveryCount();
     struct timespec ts0, ts1;
     clock_gettime(CLOCK_MONOTONIC, &ts0);
     kern_return_t ks = IOConnectCallMethod(c, 25, si, 4, rec, 0x40, so, &soc, NULL, NULL);
     clock_gettime(CLOCK_MONOTONIC, &ts1);
     double submitMs = (ts1.tv_sec - ts0.tv_sec)*1000.0 + (ts1.tv_nsec - ts0.tv_nsec)/1e6;
-    logline("[%s] sel25 start=%#x end=%#x kr=%#x status=%llu submit=%.1fms\n", name, startOff, endOff, ks, (unsigned long long)so[0], submitMs);
+    logline("[%s] sel25 start=%#x end=%#x kr=%#x status=%llu submit=%.1fms recoveryBefore=%llu\n",
+            name, startOff, endOff, ks, (unsigned long long)so[0], submitMs, (unsigned long long)rcBefore);
 
     for (int t = 0; t < 10; t++) {
         usleep(100 * 1000);
@@ -376,6 +421,10 @@ static void runTest(int idx, const char* name, Capture* cap, id<MTLDevice> dev, 
         logline("[%s] t=%dms target=%08x %08x %08x (changed=%d)\n", name, (t+1)*100, v0, v1, v2, v0 != 0x11111111);
         if (v0 != 0x11111111 && t >= 3) break;
     }
+    uint64_t rcAfter = readRecoveryCount();
+    logline("[%s] GPU_FAULT_ORACLE recoveryBefore=%llu recoveryAfter=%llu delta=%lld (delta>0 => GPU restarted)\n",
+            name, (unsigned long long)rcBefore, (unsigned long long)rcAfter,
+            (rcBefore == UINT64_MAX || rcAfter == UINT64_MAX) ? -1LL : (long long)(rcAfter - rcBefore));
     logline("[%s] finished (conn kept open)\n", name);
     (void)targetVA;
 }

@@ -1,0 +1,110 @@
+GPU_STATS begin
+
+=== [AGXAcceleratorG18P] name=AGXAcceleratorG18P path=IOService:/AppleARMPE/arm-io@10F00000/AppleSoCIO/sgx@78000000/AGXAcceleratorG18P ===
+[AGXAcceleratorG18P] ENUM count=8
+  IOClass = AGXAcceleratorG18P
+  IOGLESBundleName = AppleMetalGLRenderer
+  MetalPluginName = AGXMetalG18P
+  AGXParameterBufferMaxSizeEverMemless = 438304768 (0x1a200000)
+  MetalPluginClassName = AGXG18PDevice
+  AGXParameterBufferMaxSize = 657457152 (0x27300000)
+  PerformanceStatistics = dict(11)
+    In use system memory (driver) = 0 (0x0)
+    Alloc system memory = 967835648 (0x39b00000)
+    Tiler Utilization % = 26 (0x1a)
+    recoveryCount = 960 (0x3c0)
+    lastRecoveryTime = 1734247427841 (0x193c933af01)
+    Renderer Utilization % = 50 (0x32)
+    TiledSceneBytes = 2129920 (0x208000)
+    Device Utilization % = 51 (0x33)
+    SplitSceneCount = 0 (0x0)
+    Allocated PB Size = 40894464 (0x2700000)
+    In use system memory = 411418624 (0x1885c000)
+  AGXParameterBufferMaxSizeNeverMemless = 219152384 (0xd100000)
+[AGXAcceleratorG18P] DIRECT hit:
+  PerformanceStatistics = dict(11)
+    In use system memory (driver) = 0 (0x0)
+    Alloc system memory = 967835648 (0x39b00000)
+    Tiler Utilization % = 0 (0x0)
+    recoveryCount = 960 (0x3c0)
+    lastRecoveryTime = 1734247427841 (0x193c933af01)
+    Renderer Utilization % = 0 (0x0)
+    TiledSceneBytes = 0 (0x0)
+    Device Utilization % = 0 (0x0)
+    SplitSceneCount = 0 (0x0)
+    Allocated PB Size = 40894464 (0x2700000)
+    In use system memory = 411418624 (0x1885c000)
+
+=== [child0] name=AGXDeviceUserClient path=IOService:/AppleARMPE/arm-io@10F00000/AppleSoCIO/sgx@78000000/AGXAcceleratorG18P/AGXDeviceUserClient ===
+[child0] ENUM count=0
+
+=== [child1] name=AGXDeviceUserClient path=IOService:/AppleARMPE/arm-io@10F00000/AppleSoCIO/sgx@78000000/AGXAcceleratorG18P/AGXDeviceUserClient ===
+[child1] ENUM count=0
+
+=== [child2] name=AGXDeviceUserClient path=IOService:/AppleARMPE/arm-io@10F00000/AppleSoCIO/sgx@78000000/AGXAcceleratorG18P/AGXDeviceUserClient ===
+[child2] ENUM count=0
+
+=== [child3] name=AGXDeviceUserClient path=IOService:/AppleARMPE/arm-io@10F00000/AppleSoCIO/sgx@78000000/AGXAcceleratorG18P/AGXDeviceUserClient ===
+[child3] ENUM count=0
+
+=== [child4] name=AGXDeviceUserClient path=IOService:/AppleARMPE/arm-io@10F00000/AppleSoCIO/sgx@78000000/AGXAcceleratorG18P/AGXDeviceUserClient ===
+[child4] ENUM count=0
+
+=== [child5] name=AGXDeviceUserClient path=IOService:/AppleARMPE/arm-io@10F00000/AppleSoCIO/sgx@78000000/AGXAcceleratorG18P/AGXDeviceUserClient ===
+[child5] ENUM count=0
+
+=== [child6] name=AGXDeviceUserClient path=IOService:/AppleARMPE/arm-io@10F00000/AppleSoCIO/sgx@78000000/AGXAcceleratorG18P/AGXDeviceUserClient ===
+[child6] ENUM count=0
+
+=== [child7] name=AGXDeviceUserClient path=IOService:/AppleARMPE/arm-io@10F00000/AppleSoCIO/sgx@78000000/AGXAcceleratorG18P/AGXDeviceUserClient ===
+[child7] ENUM count=0
+
+=== [child8] name=AGXDeviceUserClient path=IOService:/AppleARMPE/arm-io@10F00000/AppleSoCIO/sgx@78000000/AGXAcceleratorG18P/AGXDeviceUserClient ===
+[child8] ENUM count=0
+
+=== [child9] name=AGXDeviceUserClient path=IOService:/AppleARMPE/arm-io@10F00000/AppleSoCIO/sgx@78000000/AGXAcceleratorG18P/AGXDeviceUserClient ===
+[child9] ENUM count=0
+
+=== [child10] name=AGXDeviceUserClient path=IOService:/AppleARMPE/arm-io@10F00000/AppleSoCIO/sgx@78000000/AGXAcceleratorG18P/AGXDeviceUserClient ===
+[child10] ENUM count=0
+
+=== [child11] name=AGXDeviceUserClient path=IOService:/AppleARMPE/arm-io@10F00000/AppleSoCIO/sgx@78000000/AGXAcceleratorG18P/AGXDeviceUserClient ===
+[child11] ENUM count=0
+
+=== [child12] name=AGXDeviceUserClient path=IOService:/AppleARMPE/arm-io@10F00000/AppleSoCIO/sgx@78000000/AGXAcceleratorG18P/AGXDeviceUserClient ===
+[child12] ENUM count=0
+
+=== [child13] name=AGXDeviceUserClient path=IOService:/AppleARMPE/arm-io@10F00000/AppleSoCIO/sgx@78000000/AGXAcceleratorG18P/AGXDeviceUserClient ===
+[child13] ENUM count=0
+
+=== [child14] name=AGXDeviceUserClient path=IOService:/AppleARMPE/arm-io@10F00000/AppleSoCIO/sgx@78000000/AGXAcceleratorG18P/AGXDeviceUserClient ===
+[child14] ENUM count=0
+
+=== [child15] name=AGXDeviceUserClient path=IOService:/AppleARMPE/arm-io@10F00000/AppleSoCIO/sgx@78000000/AGXAcceleratorG18P/AGXDeviceUserClient ===
+[child15] ENUM count=0
+
+=== [child16] name=AGXDeviceUserClient path=IOService:/AppleARMPE/arm-io@10F00000/AppleSoCIO/sgx@78000000/AGXAcceleratorG18P/AGXDeviceUserClient ===
+[child16] ENUM count=0
+
+=== [child17] name=AGXDeviceUserClient path=IOService:/AppleARMPE/arm-io@10F00000/AppleSoCIO/sgx@78000000/AGXAcceleratorG18P/AGXDeviceUserClient ===
+[child17] ENUM count=0
+
+=== [child18] name=AGXDeviceUserClient path=IOService:/AppleARMPE/arm-io@10F00000/AppleSoCIO/sgx@78000000/AGXAcceleratorG18P/AGXDeviceUserClient ===
+[child18] ENUM count=0
+
+=== [child19] name=AGXDeviceUserClient path=IOService:/AppleARMPE/arm-io@10F00000/AppleSoCIO/sgx@78000000/AGXAcceleratorG18P/AGXDeviceUserClient ===
+[child19] ENUM count=0
+
+=== [child20] name=AGXDeviceUserClient path=IOService:/AppleARMPE/arm-io@10F00000/AppleSoCIO/sgx@78000000/AGXAcceleratorG18P/AGXDeviceUserClient ===
+[child20] ENUM count=0
+
+=== [child21] name=AGXDeviceUserClient path=IOService:/AppleARMPE/arm-io@10F00000/AppleSoCIO/sgx@78000000/AGXAcceleratorG18P/AGXDeviceUserClient ===
+[child21] ENUM count=0
+
+=== [child22] name=AGXDeviceUserClient path=IOService:/AppleARMPE/arm-io@10F00000/AppleSoCIO/sgx@78000000/AGXAcceleratorG18P/AGXDeviceUserClient ===
+[child22] ENUM count=0
+
+=== [child23] name=AGXDeviceUserClient path=IOService:/AppleARMPE/arm-io@10F00000/AppleSoCIO/sgx@78000000/AGXAcceleratorG18P/AGXDeviceUserClient ===
+[child23] ENUM count=0
+
+GPU_STATS done

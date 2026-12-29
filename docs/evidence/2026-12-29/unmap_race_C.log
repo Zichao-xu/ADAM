@@ -1,0 +1,18 @@
+UNMAP_RACE mode=C begin wall=1798515268.792540 compA_len=16384
+VICTIM open=0 conn=0x2a13 qid=1 ownVA=0x10000000000 ownCPU=0x102318000 ownRid=1
+VICTIM cpuMapped=1048576
+VICTIM marker: cafe0000 cafe0001 cafe0002 cafe0003
+VICTIM submit status=0 t=1798515268.794971
+conn 16 status=0 t=1798515270.147582
+conn 32 status=0 t=1798515271.379373
+conn 48 status=0 t=1798515272.618824
+conn 62 status=0 t=1798515273.717259
+POOL_DRAINED 63 conns t=1798515273.792427
+C unmap(race) kr=0 t_start=1798515274.245190 t_end=1798515274.245395 dt=0.205ms
+THREAD thief open=0 conn=0x6003 t=1798515274.246141
+THREAD thief submit status=0 t=1798515274.249910
+C thiefDone=1 thiefStatus=0 thiefSubmitT=1798515274.246257
+C ORDER: unmap_start - thief_submit = -1.067ms (negative => unmap first)
+C thief read: 00000000 00000000 00000000 00000000
+C PHYS_JUDGE hits=0/64
+C done

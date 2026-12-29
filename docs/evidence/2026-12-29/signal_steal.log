@@ -1,0 +1,12 @@
+SIGNAL_STEAL begin
+P1 CONTROL open=0 status=0 evPort=15619 signaled=1 value=4242 recovery 967->967 delta=0
+P1 PASS: clean executable GPU primitive confirmed on raw connection.
+conn 0 status=0 signaled=1 value=10000
+conn 16 status=0 signaled=1 value=10016
+conn 32 status=0 signaled=1 value=10032
+conn 48 status=0 signaled=1 value=10048
+conn 62 status=0 signaled=1 value=10062
+P2 DRAINED 63 conns: status0=63 signaled=63 recovery 967->967 delta=0
+P2 THIEF(64th) open=0 status=0 signaled=1 value=646464 recovery 967->967 delta=0
+P2 VICTIM-AFTER status=0 signaled=1 value=777777 (victim queue still executes?)
+SIGNAL_STEAL done total recovery 967->967 delta=0
