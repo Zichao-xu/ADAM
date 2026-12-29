@@ -1,0 +1,44 @@
+UAT_EP10EP11 begin
+victim VA=0x10000058100 canaryA=11110000
+filldone0 t=124232685126.0
+realloc0 VAreuse=YES t=124232685181.0
+filldone1 t=124232690882.0
+realloc1 VAreuse=YES t=124232690934.0
+filldone2 t=124232696277.0
+realloc2 VAreuse=YES t=124232696310.0
+filldone3 t=124232702172.0
+realloc3 VAreuse=YES t=124232702198.0
+filldone4 t=124232708328.0
+realloc4 VAreuse=YES t=124232708361.0
+filldone5 t=124232714086.0
+realloc5 VAreuse=YES t=124232714132.0
+filldone6 t=124232719976.0
+realloc6 VAreuse=YES t=124232720016.0
+filldone7 t=124232725967.0
+realloc7 VAreuse=YES t=124232726009.0
+filldone8 t=124232732034.0
+realloc8 VAreuse=YES t=124232732076.0
+filldone9 t=124232737484.0
+realloc9 VAreuse=YES t=124232737517.0
+filldone10 t=124232743422.0
+realloc10 VAreuse=YES t=124232743456.0
+filldone11 t=124232749359.0
+realloc11 VAreuse=YES t=124232749394.0
+filldone12 t=124232755810.0
+realloc12 VAreuse=YES t=124232755845.0
+filldone13 t=124232761412.0
+realloc13 VAreuse=YES t=124232761442.0
+filldone14 t=124232767366.0
+realloc14 VAreuse=YES t=124232767398.0
+filldone15 t=124232773343.0
+realloc15 VAreuse=YES t=124232773388.0
+filldone16 t=124232779229.0
+realloc16 VAreuse=YES t=124232779266.0
+filldone17 t=124232785226.0
+realloc17 VAreuse=YES t=124232785270.0
+filldone18 t=124232791156.0
+realloc18 VAreuse=YES t=124232791189.0
+filldone19 t=124232797528.0
+realloc19 VAreuse=YES t=124232797550.0
+TIMING tFree=124232684084.0 tFirstZero=124232684542.0 (Δzero=458.0 us) tFirstB=124232685909.0 (ΔB=1825.0 us)
+reading with fresh control...
