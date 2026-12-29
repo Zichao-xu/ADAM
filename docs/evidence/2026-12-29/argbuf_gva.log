@@ -1,0 +1,16 @@
+ARGBUF_GVA begin — clean Metal stream + raw GVA via argument-buffer pointer
+recovery baseline=967 argBufTier=1
+P0 encodedLength=8 slots:
+P0   argBuf[+0]=0x1000001cd00
+P0 pointer slot offset=0
+P0 slot holds 0x1000001cd00 (a raw GPU VA, low 48=0x1000001cd00)
+P1 baseline: cb=0 status=4 hitA=256/256 dst0=aaaa0000 recDelta=0
+P2 bufB encoded VA=0x1000001d100 (delta vs A=1024)
+P2 REWRITTEN->B: cb=0 status=4 hitB=256 hitA=0 dst0=bbbb0000 recDelta=0
+P2 VERDICT: GPU dereferences the encoded pointer -> ARBITRARY-GVA READ CONFIRMED
+P3 sel8 req=0x2000000000 kr=0 -> gva=0x2000000000 cpu=0x102470000 rid=1 EXACT
+P3 sel11{rid,5} kr=0xe00002c2
+P3 FIXED-GVA 0x2000000000: cb=0 status=4 hitRaw=0 zero=256 other=0 dst0=00000000 recDelta=0
+P3 VERDICT: all zero -> residency/eviction, NOT a cross-owner negative
+FINAL recovery=967 totalDelta=0
+ARGBUF_GVA done

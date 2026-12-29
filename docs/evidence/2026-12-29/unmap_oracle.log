@@ -1,0 +1,16 @@
+UNMAP_ORACLE begin — GPU-side mapping oracle applied to deferred unmap
+GATE control hit=64/64 st=4 rec=967
+A sel8 kr=0 gva=0x10000000000 cpu=0x102bb8000 rid=1
+A mapped read: hit=0 zero=15 other=49 st=4 recDelta=0
+A VERDICT: raw GVA reads zero even before delete -> residency not held; window test invalid
+B sel9 kr=0 lat=15.0us
+B +0ms: hit=0 zero=15 other=49 st=4 partial
+B +1ms: hit=0 zero=15 other=49 st=4 partial
+B +10ms: hit=0 zero=15 other=49 st=4 partial
+B +100ms: hit=0 zero=15 other=49 st=4 partial
+B +500ms: hit=0 zero=15 other=49 st=4 partial
+B deferred-window: stillMapped=0/5 (sel9 return was 15.0us)
+C trigger sel6+7 kr=0 qid=2 lat=462.0us -> hit=0 zero=15 other=49 st=4
+C VERDICT: partial — inspect
+FINAL recovery=967 totalDelta=0
+UNMAP_ORACLE done

@@ -1,0 +1,14 @@
+UNMAP_WIN2 begin — establish a GPU-readable raw target, then measure the window
+GATE control hit=64/64 st=4
+route1 sel8 kr=0 gva=0x2000000000 cpu=0x102ef0000 rid=1
+route3 sel11 all ABI forms rejected
+route2 sel52 sc=1 kr=0xe00002c2
+route2 sel52 sc=2 kr=0xe00002c2
+readability trial0: hit=0 zero=64 other=0 st=4
+readability trial1: hit=0 zero=64 other=0 st=4
+readability trial2: hit=0 zero=64 other=0 st=4
+readability trial3: hit=0 zero=64 other=0 st=4
+VERDICT: raw fixed-GVA target NOT GPU-readable by any route tried (bestHit=0).
+         Window measurement REMAINS BLOCKED on residency, not on the read primitive.
+         The read primitive itself is proven (argbuf_gva P2) and non-faulting (gva_reach).
+FINAL recovery=967 totalDelta=0

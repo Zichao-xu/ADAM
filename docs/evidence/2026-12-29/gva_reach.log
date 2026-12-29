@@ -1,0 +1,16 @@
+GVA_REACH begin — reach of the clean arbitrary-GVA read primitive
+myGVA=0x1000001cd00 slot=0 rec=967
+R1 control: st=4 hit=64/64
+raw sel8 kr=0 gva=0x2000000000 cpu=0x1007ac000 rid=1
+R2 arena+0x100000 gva=0x1000011cd00 cb=0 st=4 rawHit=0 zero=64 other=0 dst0=00000000 recDelta=0
+   post-control intact=1 st=4
+R2 arena+0x10000000 gva=0x1001001cd00 cb=0 st=4 rawHit=0 zero=64 other=0 dst0=00000000 recDelta=0
+   post-control intact=1 st=4
+R3 rawfixed gva=0x2000000000 cb=0 st=4 rawHit=0 zero=64 other=0 dst0=00000000 recDelta=0
+   post-control intact=1 st=4
+R4 unalloc 0x3000000000 gva=0x3000000000 cb=0 st=4 rawHit=0 zero=64 other=0 dst0=00000000 recDelta=0
+   post-control intact=1 st=4
+R4 unalloc 0x1000000000 gva=0x1000000000 cb=0 st=4 rawHit=0 zero=60 other=4 dst0=00000080 recDelta=0
+   post-control intact=1 st=4
+FINAL recovery=967 totalDelta=0
+GVA_REACH done
