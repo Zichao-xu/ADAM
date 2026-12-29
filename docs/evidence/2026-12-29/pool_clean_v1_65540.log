@@ -1,0 +1,4 @@
+POOL_CLEAN begin (T8150 / G18P port of the 65540 stepping-threshold recipe)
+recoveryCount baseline = 967
+P0 conn ok qid=1 ridA=1 ridB=2
+P0 createEvent(sel28) FAILED — recipe needs an event handle. Aborting.

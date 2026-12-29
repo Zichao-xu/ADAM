@@ -1,0 +1,7 @@
+ID_PROBE — semantics of accepted ids 2/3/4 on G18P
+port=10755 ridA=1 ridB=2
+id=2 T=0x1000 -> kr=0 o0=0 10755659.0us | ev 0->4096
+id=3 T=0x2000 -> kr=0 o0=0 54.0us | ev 4096->8192
+id=4 T=0x3000 -> kr=0 o0=2 63.0us | ev 8192->12288
+recovery 967->967 delta=0
+ID_PROBE done
