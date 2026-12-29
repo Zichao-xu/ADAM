@@ -1,0 +1,77 @@
+STEAL_VERIFY begin wall=1798512789.132823 compA_len=16384
+VICTIM open=0 conn=0x2a0b qid=1 ownVA=0x10000000000 ownCPU=0x106e68000 ownRid=1
+VICTIM cpuMapped=1048576
+VICTIM marker written at ownCPU+0x1000: dead0000 dead0001 dead0002 dead0003
+VICTIM submit status=0 wall=1798512789.134514
+conn 1 status=0 wall=1798512789.341118
+conn 2 status=0 wall=1798512789.417030
+conn 3 status=0 wall=1798512789.495036
+conn 4 status=0 wall=1798512789.571862
+conn 5 status=0 wall=1798512789.645825
+conn 6 status=0 wall=1798512789.725295
+conn 7 status=0 wall=1798512789.800102
+conn 8 status=0 wall=1798512789.873489
+conn 9 status=0 wall=1798512789.948773
+conn 10 status=0 wall=1798512790.027115
+conn 11 status=0 wall=1798512790.105247
+conn 12 status=0 wall=1798512790.183704
+conn 13 status=0 wall=1798512790.261174
+conn 14 status=0 wall=1798512790.338688
+conn 15 status=0 wall=1798512790.412395
+conn 16 status=0 wall=1798512790.489782
+conn 17 status=0 wall=1798512790.563360
+conn 18 status=0 wall=1798512790.640654
+conn 19 status=0 wall=1798512790.719354
+conn 20 status=0 wall=1798512790.798029
+conn 21 status=0 wall=1798512790.872457
+conn 22 status=0 wall=1798512790.951144
+conn 23 status=0 wall=1798512791.029179
+conn 24 status=0 wall=1798512791.106724
+conn 25 status=0 wall=1798512791.183867
+conn 26 status=0 wall=1798512791.261583
+conn 27 status=0 wall=1798512791.337712
+conn 28 status=0 wall=1798512791.415432
+conn 29 status=0 wall=1798512791.493170
+conn 30 status=0 wall=1798512791.570781
+conn 31 status=0 wall=1798512791.644927
+conn 32 status=0 wall=1798512791.723010
+conn 33 status=0 wall=1798512791.799015
+conn 34 status=0 wall=1798512791.877247
+conn 35 status=0 wall=1798512791.955106
+conn 36 status=0 wall=1798512792.032434
+conn 37 status=0 wall=1798512792.108705
+conn 38 status=0 wall=1798512792.186598
+conn 39 status=0 wall=1798512792.263922
+conn 40 status=0 wall=1798512792.341223
+conn 41 status=0 wall=1798512792.418386
+conn 42 status=0 wall=1798512792.495629
+conn 43 status=0 wall=1798512792.573009
+conn 44 status=0 wall=1798512792.651333
+conn 45 status=0 wall=1798512792.729112
+conn 46 status=0 wall=1798512792.806890
+conn 47 status=0 wall=1798512792.882575
+conn 48 status=0 wall=1798512792.957360
+conn 49 status=0 wall=1798512793.035531
+conn 50 status=0 wall=1798512793.110533
+conn 51 status=0 wall=1798512793.188701
+conn 52 status=0 wall=1798512793.267002
+conn 53 status=0 wall=1798512793.341689
+conn 54 status=0 wall=1798512793.419791
+conn 55 status=0 wall=1798512793.494369
+conn 56 status=0 wall=1798512793.572507
+conn 57 status=0 wall=1798512793.650620
+conn 58 status=0 wall=1798512793.728885
+conn 59 status=0 wall=1798512793.807031
+conn 60 status=0 wall=1798512793.883698
+conn 61 status=0 wall=1798512793.962481
+conn 62 status=0 wall=1798512794.036034
+PHASE2 done: 63 connections submitted wall=1798512794.111212
+THIEF open=0 conn=0x2207 qid=1 ownVA=0x10000000000 ownCPU=0x108278000 ownRid=1
+THIEF submit status=0 wall=1798512794.620150
+THIEF cpuMapped=1048576 ownVA=0x10000000000 victimVA=0x10000000000
+THIEF read at ownCPU+0x1000: 00000000 00000000 00000000 00000000
+THIEF marker match=0 (expect DEAD0000 DEAD0001 if steal worked)
+VICTIM re-read at ownCPU+0x1000: dead0000 dead0001 dead0002 dead0003
+CROSS-WRITE thief wrote BEEF0000 at +0x1100, victim reads: 00000000 00000000
+CROSS-WRITE match=0 (if 1, thief and victim share physical pages!)
+STEAL_VERIFY done wall=1798512795.230343

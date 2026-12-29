@@ -35,3 +35,23 @@ GPURestartEnd = 64
 1. 受害者 `idx=0` 在偷槽时 `m_contextID=-1`、SPTM `context_id=0xffff`。在其上 `sel 8` 建资源（偷槽前后均可，注意偷槽前建好的 VA 映射 PTE 在 ep11 中被保留）并 warm TLB，偷槽后对它做 `sel 9` unmap：
    - 必须核实：ep11 `REMOVE_CTX_ID` 本身是否已把该 `context_id` 的 GMMU/CPU TLB 全部刷干净；`m_contextID=-1` 时 `IOUAT::unmap` / `commitUnmaps` 的私有 GMMU invalidate（`0x20132b`/`0x201401`）是否仍会清掉 GMMU TLB。
 2. 禁止在 `idx=0` 上重提交 `sel 25` 来 warm TLB（会重新走 `pool_alloc` 绑回有效 ctx，破坏 `0xffff` 状态）；如需 post-theft warm，须找不触发 `pool_alloc` 的 GART 翻译路径，或证明 pre-theft warm 的 TLB 在 ep11 + `ctx=0xffff` unmap 后仍残留。
+
+---
+
+## 4. 后续核查回填（Session 15，2026-12-29 12:30）
+
+§3 提出的两个待确认点均已离线判决，见 [SPTM_SESSION15_GMMU_INVALIDATION_MAP_2026-12-29.zh-CN.md](SPTM_SESSION15_GMMU_INVALIDATION_MAP_2026-12-29.zh-CN.md)：
+
+1. **ep11 `REMOVE_CTX_ID` 是否刷干净 GMMU TLB → 答案：它根本不刷 GMMU TLB。**
+   全函数范围（`0xb7ab0` + 0x420）机器码扫描 GMMU 私有 sysop `{0x20132b, 0x201330, 0x201328, 0x201401}` **命中 0**；它只发 **CPU** ASID TLBI（`sys #0,c9,c1,#2`，`ctx<<48`）。
+   `ep10 SET_CTX_ID`（`0xb80e4` + 0x37c）同样 **命中 0**，且只有一条 `dmb osh`，**无任何 TLB 失效**。
+   对照组 ep9 `UNMAP_CONTINUE` 命中 2 条，证明扫描方法有效。
+
+2. **`m_contextID=-1` 时 unmap 的私有 GMMU invalidate 是否会清掉 GMMU TLB → 会，但前提是 unmap 真的发生。**
+   ep9 的 `0x20132b` 按**物理页帧号**失效（`>>12` 后 `& ~3` 对齐 16KB），**不带 ASID**。
+   偷槽场景下 victim 的页**没有被 unmap**，因此 ep9 **根本不触发** → 按该 ctx 标记的 victim 旧 GMMU 翻译无人失效。
+   另发现所有 UAT 侧 GMMU 失效前还有 `[base+0x198] != 0` 条件门，即使在 unmap/revoke 路径上失效也是**有条件执行**。
+
+3. **§3.2 的"禁止重提交受害 GART"约束仍然有效且必须遵守**（重提交会走 `pool_alloc` 绑回有效 ctx，破坏偷槽状态）。
+
+**新增真机结论**：`steal_verify` 证实偷槽转移的是 **SPTM ctx ID，GART 页表根仍 per-connection**（CPU 侧 marker / cross-write 全 0）；`tlb_oracle` 证实 **fault 计数不能当映射状态 oracle**（69 次提交 = 69 次 restart，连已映射 VA 也 fault）。

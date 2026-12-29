@@ -1,0 +1,80 @@
+Launched application with com.adam.devprobe bundle identifier.
+Waiting for the application to terminate…
+[DT2] begin
+[DT2] ENUM IODeviceTree:/arm-io/sgx count=5
+[DT2] IODeviceTree:/arm-io/sgx procedural-antialiasing = data[0] {length = 0, bytes = 0x}
+[DT2] IODeviceTree:/arm-io/sgx opengl-standard = data[4] {length = 4, bytes = 0x00030000}
+[DT2] IODeviceTree:/arm-io/sgx metal-standard = data[4] {length = 4, bytes = 0x00010000}
+[DT2] IODeviceTree:/arm-io/sgx name = data[4] {length = 4, bytes = 0x73677800}
+[DT2] IODeviceTree:/arm-io/sgx device_type = data[4] {length = 4, bytes = 0x73677800}
+[DT2] DIRECT IODeviceTree:/arm-io/sgx gpu-iouat = <null>
+[DT2] DIRECT IODeviceTree:/arm-io/sgx agx-address-space-mgmt-mode = <null>
+[DT2] DIRECT IODeviceTree:/arm-io/sgx issue-gmmu-tlbis-at-retype = <null>
+[DT2] DIRECT IODeviceTree:/arm-io/sgx verify-gmmu-tlbis-at-sync = <null>
+[DT2] DIRECT IODeviceTree:/arm-io/sgx uat-vaddr-size = <null>
+[DT2] DIRECT IODeviceTree:/arm-io/sgx uat-segment-limit = <null>
+[DT2] DIRECT IODeviceTree:/arm-io/sgx uat-mapping-limit = <null>
+[DT2] DIRECT IODeviceTree:/arm-io/sgx uat-enforce-gpu-carveout = <null>
+[DT2] DIRECT IODeviceTree:/arm-io/sgx gfx-shared-region-base = <null>
+[DT2] DIRECT IODeviceTree:/arm-io/sgx gfx-shared-region-size = <null>
+[DT2] DIRECT IODeviceTree:/arm-io/sgx avoid-tlbi-in-map = <null>
+[DT2] DIRECT IODeviceTree:/arm-io/sgx uat-ttbat-size = <null>
+[DT2] ENUM IODeviceTree:/chosen count=6
+[DT2] IODeviceTree:/chosen software-behavior = data[16] {length = 16, bytes = 0x41010000000000000000000000000000}
+[DT2] IODeviceTree:/chosen display-rotation = data[4] {length = 4, bytes = 0x00000000}
+[DT2] IODeviceTree:/chosen name = data[7] {length = 7, bytes = 0x63686f73656e00}
+[DT2] IODeviceTree:/chosen chip-id = data[4] {length = 4, bytes = 0x50810000}
+[DT2] IODeviceTree:/chosen display-scale = data[4] {length = 4, bytes = 0x03000000}
+[DT2] IODeviceTree:/chosen display-corner-radius = data[4] {length = 4, bytes = 0x00000000}
+[DT2] DIRECT IODeviceTree:/chosen gpu-iouat = <null>
+[DT2] DIRECT IODeviceTree:/chosen agx-address-space-mgmt-mode = <null>
+[DT2] DIRECT IODeviceTree:/chosen issue-gmmu-tlbis-at-retype = <null>
+[DT2] DIRECT IODeviceTree:/chosen verify-gmmu-tlbis-at-sync = <null>
+[DT2] DIRECT IODeviceTree:/chosen uat-vaddr-size = <null>
+[DT2] DIRECT IODeviceTree:/chosen uat-segment-limit = <null>
+[DT2] DIRECT IODeviceTree:/chosen uat-mapping-limit = <null>
+[DT2] DIRECT IODeviceTree:/chosen uat-enforce-gpu-carveout = <null>
+[DT2] DIRECT IODeviceTree:/chosen gfx-shared-region-base = <null>
+[DT2] DIRECT IODeviceTree:/chosen gfx-shared-region-size = <null>
+[DT2] DIRECT IODeviceTree:/chosen avoid-tlbi-in-map = <null>
+[DT2] DIRECT IODeviceTree:/chosen uat-ttbat-size = <null>
+[DT2] ENUM IODeviceTree:/arm-io count=5
+[DT2] IODeviceTree:/arm-io iommu-present = data[0] {length = 0, bytes = 0x}
+[DT2] IODeviceTree:/arm-io name = data[7] {length = 7, bytes = 0x61726d2d696f00}
+[DT2] IODeviceTree:/arm-io soc-generation = data[4] {length = 4, bytes = 0x48313800}
+[DT2] IODeviceTree:/arm-io compatible = data[13] {length = 13, bytes = 0x61726d2d696f2c743831353000}
+[DT2] IODeviceTree:/arm-io device_type = data[9] {length = 9, bytes = 0x74383135302d696f00}
+[DT2] DIRECT IODeviceTree:/arm-io gpu-iouat = <null>
+[DT2] DIRECT IODeviceTree:/arm-io agx-address-space-mgmt-mode = <null>
+[DT2] DIRECT IODeviceTree:/arm-io issue-gmmu-tlbis-at-retype = <null>
+[DT2] DIRECT IODeviceTree:/arm-io verify-gmmu-tlbis-at-sync = <null>
+[DT2] DIRECT IODeviceTree:/arm-io uat-vaddr-size = <null>
+[DT2] DIRECT IODeviceTree:/arm-io uat-segment-limit = <null>
+[DT2] DIRECT IODeviceTree:/arm-io uat-mapping-limit = <null>
+[DT2] DIRECT IODeviceTree:/arm-io uat-enforce-gpu-carveout = <null>
+[DT2] DIRECT IODeviceTree:/arm-io gfx-shared-region-base = <null>
+[DT2] DIRECT IODeviceTree:/arm-io gfx-shared-region-size = <null>
+[DT2] DIRECT IODeviceTree:/arm-io avoid-tlbi-in-map = <null>
+[DT2] DIRECT IODeviceTree:/arm-io uat-ttbat-size = <null>
+[DT2] ENUM IODeviceTree:/ count=7
+[DT2] IODeviceTree:/ platform-name = data[32] {length = 16, bytes = 0x74383135300000000000000000000000}
+[DT2] IODeviceTree:/ name = data[12] {length = 12, bytes = 0x6465766963652d7472656500}
+[DT2] IODeviceTree:/ region-info = data[32] {length = 16, bytes = 0x43482f41000000000000000000000000}
+[DT2] IODeviceTree:/ regulatory-model-number = data[32] {length = 16, bytes = 0x41333531380000000000000000000000}
+[DT2] IODeviceTree:/ model = data[11] {length = 11, bytes = 0x6950686f6e6531382c3400}
+[DT2] IODeviceTree:/ model-number = data[32] {length = 16, bytes = 0x4d473333340000000000000000000000}
+[DT2] IODeviceTree:/ device_type = data[8] {length = 8, bytes = 0x626f6f74726f6d00}
+[DT2] DIRECT IODeviceTree:/ gpu-iouat = <null>
+[DT2] DIRECT IODeviceTree:/ agx-address-space-mgmt-mode = <null>
+[DT2] DIRECT IODeviceTree:/ issue-gmmu-tlbis-at-retype = <null>
+[DT2] DIRECT IODeviceTree:/ verify-gmmu-tlbis-at-sync = <null>
+[DT2] DIRECT IODeviceTree:/ uat-vaddr-size = <null>
+[DT2] DIRECT IODeviceTree:/ uat-segment-limit = <null>
+[DT2] DIRECT IODeviceTree:/ uat-mapping-limit = <null>
+[DT2] DIRECT IODeviceTree:/ uat-enforce-gpu-carveout = <null>
+[DT2] DIRECT IODeviceTree:/ gfx-shared-region-base = <null>
+[DT2] DIRECT IODeviceTree:/ gfx-shared-region-size = <null>
+[DT2] DIRECT IODeviceTree:/ avoid-tlbi-in-map = <null>
+[DT2] DIRECT IODeviceTree:/ uat-ttbat-size = <null>
+[DT2] done (exiting 0)
+The app terminated with the exit code 0.

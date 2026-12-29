@@ -1,0 +1,80 @@
+Dec 29 12:02:01.849472 kernel(IOGPUFamily)[0] <Fault>: void IOGPUScheduler::signalHardwareError(eRestartRequest, int32_t): GPURestartSignaled stampIdx=128 type=1 prevType=0 numStamps=128
+Dec 29 12:02:01.849507 kernel(IOGPUFamily)[0] <Fault>: void IOGPUScheduler::hardware_error_interrupt(IOInterruptEventSource *, int): GPURestartBegin stampIdx=128 type=1
+Dec 29 12:02:02.453319 kernel(IOGPUFamily)[0] <Fault>: void IOGPUScheduler::signalHardwareError(eRestartRequest, int32_t): GPURestartSignaled stampIdx=128 type=1 prevType=0 numStamps=128
+Dec 29 12:02:02.453487 kernel(IOGPUFamily)[0] <Fault>: void IOGPUScheduler::hardware_error_interrupt(IOInterruptEventSource *, int): GPURestartBegin stampIdx=128 type=1
+Dec 29 12:02:03.863799 kernel(IOGPUFamily)[0] <Fault>: void IOGPUScheduler::signalHardwareError(eRestartRequest, int32_t): GPURestartSignaled stampIdx=128 type=1 prevType=0 numStamps=128
+Dec 29 12:02:03.863935 kernel(IOGPUFamily)[0] <Fault>: void IOGPUScheduler::hardware_error_interrupt(IOInterruptEventSource *, int): GPURestartBegin stampIdx=128 type=1
+Dec 29 12:02:04.171090 kernel(IOGPUFamily)[0] <Fault>: void IOGPUScheduler::signalHardwareError(eRestartRequest, int32_t): GPURestartSignaled stampIdx=128 type=1 prevType=0 numStamps=128
+Dec 29 12:02:04.171135 kernel(IOGPUFamily)[0] <Fault>: void IOGPUScheduler::hardware_error_interrupt(IOInterruptEventSource *, int): GPURestartBegin stampIdx=128 type=1
+Dec 29 12:02:04.244121 kernel(IOGPUFamily)[0] <Fault>: void IOGPUScheduler::signalHardwareError(eRestartRequest, int32_t): GPURestartSignaled stampIdx=128 type=1 prevType=0 numStamps=128
+Dec 29 12:02:04.244182 kernel(IOGPUFamily)[0] <Fault>: void IOGPUScheduler::hardware_error_interrupt(IOInterruptEventSource *, int): GPURestartBegin stampIdx=128 type=1
+Dec 29 12:02:04.322360 kernel(IOGPUFamily)[0] <Fault>: void IOGPUScheduler::signalHardwareError(eRestartRequest, int32_t): GPURestartSignaled stampIdx=128 type=1 prevType=0 numStamps=128
+Dec 29 12:02:04.322464 kernel(IOGPUFamily)[0] <Fault>: void IOGPUScheduler::hardware_error_interrupt(IOInterruptEventSource *, int): GPURestartBegin stampIdx=128 type=1
+Dec 29 12:02:04.400424 kernel(IOGPUFamily)[0] <Fault>: void IOGPUScheduler::signalHardwareError(eRestartRequest, int32_t): GPURestartSignaled stampIdx=128 type=1 prevType=0 numStamps=128
+Dec 29 12:02:04.400526 kernel(IOGPUFamily)[0] <Fault>: void IOGPUScheduler::hardware_error_interrupt(IOInterruptEventSource *, int): GPURestartBegin stampIdx=128 type=1
+Dec 29 12:02:04.478449 kernel(IOGPUFamily)[0] <Fault>: void IOGPUScheduler::signalHardwareError(eRestartRequest, int32_t): GPURestartSignaled stampIdx=128 type=1 prevType=0 numStamps=128
+Dec 29 12:02:04.478702 kernel(IOGPUFamily)[0] <Fault>: void IOGPUScheduler::hardware_error_interrupt(IOInterruptEventSource *, int): GPURestartBegin stampIdx=128 type=1
+Dec 29 12:02:04.555754 kernel(IOGPUFamily)[0] <Fault>: void IOGPUScheduler::signalHardwareError(eRestartRequest, int32_t): GPURestartSignaled stampIdx=128 type=1 prevType=0 numStamps=128
+Dec 29 12:02:04.555853 kernel(IOGPUFamily)[0] <Fault>: void IOGPUScheduler::hardware_error_interrupt(IOInterruptEventSource *, int): GPURestartBegin stampIdx=128 type=1
+Dec 29 12:02:04.630857 kernel(IOGPUFamily)[0] <Fault>: void IOGPUScheduler::signalHardwareError(eRestartRequest, int32_t): GPURestartSignaled stampIdx=128 type=1 prevType=0 numStamps=128
+Dec 29 12:02:04.630917 kernel(IOGPUFamily)[0] <Fault>: void IOGPUScheduler::hardware_error_interrupt(IOInterruptEventSource *, int): GPURestartBegin stampIdx=128 type=1
+Dec 29 12:02:04.705603 kernel(IOGPUFamily)[0] <Fault>: void IOGPUScheduler::signalHardwareError(eRestartRequest, int32_t): GPURestartSignaled stampIdx=128 type=1 prevType=0 numStamps=128
+Dec 29 12:02:04.705693 kernel(IOGPUFamily)[0] <Fault>: void IOGPUScheduler::hardware_error_interrupt(IOInterruptEventSource *, int): GPURestartBegin stampIdx=128 type=1
+Dec 29 12:02:04.778939 kernel(IOGPUFamily)[0] <Fault>: void IOGPUScheduler::signalHardwareError(eRestartRequest, int32_t): GPURestartSignaled stampIdx=128 type=1 prevType=0 numStamps=128
+Dec 29 12:02:04.779044 kernel(IOGPUFamily)[0] <Fault>: void IOGPUScheduler::hardware_error_interrupt(IOInterruptEventSource *, int): GPURestartBegin stampIdx=128 type=1
+Dec 29 12:02:04.856350 kernel(IOGPUFamily)[0] <Fault>: void IOGPUScheduler::signalHardwareError(eRestartRequest, int32_t): GPURestartSignaled stampIdx=128 type=1 prevType=0 numStamps=128
+Dec 29 12:02:04.856426 kernel(IOGPUFamily)[0] <Fault>: void IOGPUScheduler::hardware_error_interrupt(IOInterruptEventSource *, int): GPURestartBegin stampIdx=128 type=1
+Dec 29 12:02:04.929445 kernel(IOGPUFamily)[0] <Fault>: void IOGPUScheduler::signalHardwareError(eRestartRequest, int32_t): GPURestartSignaled stampIdx=128 type=1 prevType=0 numStamps=128
+Dec 29 12:02:04.929514 kernel(IOGPUFamily)[0] <Fault>: void IOGPUScheduler::hardware_error_interrupt(IOInterruptEventSource *, int): GPURestartBegin stampIdx=128 type=1
+Dec 29 12:02:05.004410 kernel(IOGPUFamily)[0] <Fault>: void IOGPUScheduler::signalHardwareError(eRestartRequest, int32_t): GPURestartSignaled stampIdx=128 type=1 prevType=0 numStamps=128
+Dec 29 12:02:05.004554 kernel(IOGPUFamily)[0] <Fault>: void IOGPUScheduler::hardware_error_interrupt(IOInterruptEventSource *, int): GPURestartBegin stampIdx=128 type=1
+Dec 29 12:02:05.081712 kernel(IOGPUFamily)[0] <Fault>: void IOGPUScheduler::signalHardwareError(eRestartRequest, int32_t): GPURestartSignaled stampIdx=128 type=1 prevType=0 numStamps=128
+Dec 29 12:02:05.081786 kernel(IOGPUFamily)[0] <Fault>: void IOGPUScheduler::hardware_error_interrupt(IOInterruptEventSource *, int): GPURestartBegin stampIdx=128 type=1
+Dec 29 12:02:05.158736 kernel(IOGPUFamily)[0] <Fault>: void IOGPUScheduler::signalHardwareError(eRestartRequest, int32_t): GPURestartSignaled stampIdx=128 type=1 prevType=0 numStamps=128
+Dec 29 12:02:05.158849 kernel(IOGPUFamily)[0] <Fault>: void IOGPUScheduler::hardware_error_interrupt(IOInterruptEventSource *, int): GPURestartBegin stampIdx=128 type=1
+Dec 29 12:02:05.236073 kernel(IOGPUFamily)[0] <Fault>: void IOGPUScheduler::signalHardwareError(eRestartRequest, int32_t): GPURestartSignaled stampIdx=128 type=1 prevType=0 numStamps=128
+Dec 29 12:02:05.236151 kernel(IOGPUFamily)[0] <Fault>: void IOGPUScheduler::hardware_error_interrupt(IOInterruptEventSource *, int): GPURestartBegin stampIdx=128 type=1
+Dec 29 12:02:05.313554 kernel(IOGPUFamily)[0] <Fault>: void IOGPUScheduler::signalHardwareError(eRestartRequest, int32_t): GPURestartSignaled stampIdx=128 type=1 prevType=0 numStamps=128
+Dec 29 12:02:05.313604 kernel(IOGPUFamily)[0] <Fault>: void IOGPUScheduler::hardware_error_interrupt(IOInterruptEventSource *, int): GPURestartBegin stampIdx=128 type=1
+Dec 29 12:02:05.388306 kernel(IOGPUFamily)[0] <Fault>: void IOGPUScheduler::signalHardwareError(eRestartRequest, int32_t): GPURestartSignaled stampIdx=128 type=1 prevType=0 numStamps=128
+Dec 29 12:02:05.388378 kernel(IOGPUFamily)[0] <Fault>: void IOGPUScheduler::hardware_error_interrupt(IOInterruptEventSource *, int): GPURestartBegin stampIdx=128 type=1
+Dec 29 12:02:05.463736 kernel(IOGPUFamily)[0] <Fault>: void IOGPUScheduler::signalHardwareError(eRestartRequest, int32_t): GPURestartSignaled stampIdx=128 type=1 prevType=0 numStamps=128
+Dec 29 12:02:05.463765 kernel(IOGPUFamily)[0] <Fault>: void IOGPUScheduler::hardware_error_interrupt(IOInterruptEventSource *, int): GPURestartBegin stampIdx=128 type=1
+Dec 29 12:02:05.541373 kernel(IOGPUFamily)[0] <Fault>: void IOGPUScheduler::signalHardwareError(eRestartRequest, int32_t): GPURestartSignaled stampIdx=128 type=1 prevType=0 numStamps=128
+Dec 29 12:02:05.541446 kernel(IOGPUFamily)[0] <Fault>: void IOGPUScheduler::hardware_error_interrupt(IOInterruptEventSource *, int): GPURestartBegin stampIdx=128 type=1
+Dec 29 12:02:05.619608 kernel(IOGPUFamily)[0] <Fault>: void IOGPUScheduler::signalHardwareError(eRestartRequest, int32_t): GPURestartSignaled stampIdx=128 type=1 prevType=0 numStamps=128
+Dec 29 12:02:05.619675 kernel(IOGPUFamily)[0] <Fault>: void IOGPUScheduler::hardware_error_interrupt(IOInterruptEventSource *, int): GPURestartBegin stampIdx=128 type=1
+Dec 29 12:02:05.697258 kernel(IOGPUFamily)[0] <Fault>: void IOGPUScheduler::signalHardwareError(eRestartRequest, int32_t): GPURestartSignaled stampIdx=128 type=1 prevType=0 numStamps=128
+Dec 29 12:02:05.697299 kernel(IOGPUFamily)[0] <Fault>: void IOGPUScheduler::hardware_error_interrupt(IOInterruptEventSource *, int): GPURestartBegin stampIdx=128 type=1
+Dec 29 12:02:05.775006 kernel(IOGPUFamily)[0] <Fault>: void IOGPUScheduler::signalHardwareError(eRestartRequest, int32_t): GPURestartSignaled stampIdx=128 type=1 prevType=0 numStamps=128
+Dec 29 12:02:05.775249 kernel(IOGPUFamily)[0] <Fault>: void IOGPUScheduler::hardware_error_interrupt(IOInterruptEventSource *, int): GPURestartBegin stampIdx=128 type=1
+Dec 29 12:02:05.853846 kernel(IOGPUFamily)[0] <Fault>: void IOGPUScheduler::signalHardwareError(eRestartRequest, int32_t): GPURestartSignaled stampIdx=128 type=1 prevType=0 numStamps=128
+Dec 29 12:02:05.854074 kernel(IOGPUFamily)[0] <Fault>: void IOGPUScheduler::hardware_error_interrupt(IOInterruptEventSource *, int): GPURestartBegin stampIdx=128 type=1
+Dec 29 12:02:05.932076 kernel(IOGPUFamily)[0] <Fault>: void IOGPUScheduler::signalHardwareError(eRestartRequest, int32_t): GPURestartSignaled stampIdx=128 type=1 prevType=0 numStamps=128
+Dec 29 12:02:05.932297 kernel(IOGPUFamily)[0] <Fault>: void IOGPUScheduler::hardware_error_interrupt(IOInterruptEventSource *, int): GPURestartBegin stampIdx=128 type=1
+Dec 29 12:02:06.010065 kernel(IOGPUFamily)[0] <Fault>: void IOGPUScheduler::signalHardwareError(eRestartRequest, int32_t): GPURestartSignaled stampIdx=128 type=1 prevType=0 numStamps=128
+Dec 29 12:02:06.010133 kernel(IOGPUFamily)[0] <Fault>: void IOGPUScheduler::hardware_error_interrupt(IOInterruptEventSource *, int): GPURestartBegin stampIdx=128 type=1
+Dec 29 12:02:06.088448 kernel(IOGPUFamily)[0] <Fault>: void IOGPUScheduler::signalHardwareError(eRestartRequest, int32_t): GPURestartSignaled stampIdx=128 type=1 prevType=0 numStamps=128
+Dec 29 12:02:06.088654 kernel(IOGPUFamily)[0] <Fault>: void IOGPUScheduler::hardware_error_interrupt(IOInterruptEventSource *, int): GPURestartBegin stampIdx=128 type=1
+Dec 29 12:02:06.166459 kernel(IOGPUFamily)[0] <Fault>: void IOGPUScheduler::signalHardwareError(eRestartRequest, int32_t): GPURestartSignaled stampIdx=128 type=1 prevType=0 numStamps=128
+Dec 29 12:02:06.166679 kernel(IOGPUFamily)[0] <Fault>: void IOGPUScheduler::hardware_error_interrupt(IOInterruptEventSource *, int): GPURestartBegin stampIdx=128 type=1
+Dec 29 12:02:06.244470 kernel(IOGPUFamily)[0] <Fault>: void IOGPUScheduler::signalHardwareError(eRestartRequest, int32_t): GPURestartSignaled stampIdx=128 type=1 prevType=0 numStamps=128
+Dec 29 12:02:06.244745 kernel(IOGPUFamily)[0] <Fault>: void IOGPUScheduler::hardware_error_interrupt(IOInterruptEventSource *, int): GPURestartBegin stampIdx=128 type=1
+Dec 29 12:02:06.322449 kernel(IOGPUFamily)[0] <Fault>: void IOGPUScheduler::signalHardwareError(eRestartRequest, int32_t): GPURestartSignaled stampIdx=128 type=1 prevType=0 numStamps=128
+Dec 29 12:02:06.322636 kernel(IOGPUFamily)[0] <Fault>: void IOGPUScheduler::hardware_error_interrupt(IOInterruptEventSource *, int): GPURestartBegin stampIdx=128 type=1
+Dec 29 12:02:06.406348 kernel(IOGPUFamily)[0] <Fault>: void IOGPUScheduler::signalHardwareError(eRestartRequest, int32_t): GPURestartSignaled stampIdx=128 type=1 prevType=0 numStamps=128
+Dec 29 12:02:06.406429 kernel(IOGPUFamily)[0] <Fault>: void IOGPUScheduler::hardware_error_interrupt(IOInterruptEventSource *, int): GPURestartBegin stampIdx=128 type=1
+Dec 29 12:02:06.484591 kernel(IOGPUFamily)[0] <Fault>: void IOGPUScheduler::signalHardwareError(eRestartRequest, int32_t): GPURestartSignaled stampIdx=128 type=1 prevType=0 numStamps=128
+Dec 29 12:02:06.484695 kernel(IOGPUFamily)[0] <Fault>: void IOGPUScheduler::hardware_error_interrupt(IOInterruptEventSource *, int): GPURestartBegin stampIdx=128 type=1
+Dec 29 12:02:06.564875 kernel(IOGPUFamily)[0] <Fault>: void IOGPUScheduler::signalHardwareError(eRestartRequest, int32_t): GPURestartSignaled stampIdx=128 type=1 prevType=0 numStamps=128
+Dec 29 12:02:06.564965 kernel(IOGPUFamily)[0] <Fault>: void IOGPUScheduler::hardware_error_interrupt(IOInterruptEventSource *, int): GPURestartBegin stampIdx=128 type=1
+Dec 29 12:02:06.639404 kernel(IOGPUFamily)[0] <Fault>: void IOGPUScheduler::signalHardwareError(eRestartRequest, int32_t): GPURestartSignaled stampIdx=128 type=1 prevType=0 numStamps=128
+Dec 29 12:02:06.639523 kernel(IOGPUFamily)[0] <Fault>: void IOGPUScheduler::hardware_error_interrupt(IOInterruptEventSource *, int): GPURestartBegin stampIdx=128 type=1
+Dec 29 12:02:06.717449 kernel(IOGPUFamily)[0] <Fault>: void IOGPUScheduler::signalHardwareError(eRestartRequest, int32_t): GPURestartSignaled stampIdx=128 type=1 prevType=0 numStamps=128
+Dec 29 12:02:06.717571 kernel(IOGPUFamily)[0] <Fault>: void IOGPUScheduler::hardware_error_interrupt(IOInterruptEventSource *, int): GPURestartBegin stampIdx=128 type=1
+Dec 29 12:02:06.794051 kernel(IOGPUFamily)[0] <Fault>: void IOGPUScheduler::signalHardwareError(eRestartRequest, int32_t): GPURestartSignaled stampIdx=128 type=1 prevType=0 numStamps=128
+Dec 29 12:02:06.794137 kernel(IOGPUFamily)[0] <Fault>: void IOGPUScheduler::hardware_error_interrupt(IOInterruptEventSource *, int): GPURestartBegin stampIdx=128 type=1
+Dec 29 12:02:06.869552 kernel(IOGPUFamily)[0] <Fault>: void IOGPUScheduler::signalHardwareError(eRestartRequest, int32_t): GPURestartSignaled stampIdx=128 type=1 prevType=0 numStamps=128
+Dec 29 12:02:06.869649 kernel(IOGPUFamily)[0] <Fault>: void IOGPUScheduler::hardware_error_interrupt(IOInterruptEventSource *, int): GPURestartBegin stampIdx=128 type=1
+Dec 29 12:02:06.947815 kernel(IOGPUFamily)[0] <Fault>: void IOGPUScheduler::signalHardwareError(eRestartRequest, int32_t): GPURestartSignaled stampIdx=128 type=1 prevType=0 numStamps=128
+Dec 29 12:02:06.948017 kernel(IOGPUFamily)[0] <Fault>: void IOGPUScheduler::hardware_error_interrupt(IOInterruptEventSource *, int): GPURestartBegin stampIdx=128 type=1

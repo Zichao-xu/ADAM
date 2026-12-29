@@ -1,0 +1,335 @@
+#import <Metal/Metal.h>
+#import <IOKit/IOKitLib.h>
+#import <objc/runtime.h>
+#import <objc/message.h>
+#include <mach/mach.h>
+#include <mach/vm_region.h>
+#include <stdio.h>
+#include <stdint.h>
+#include <string.h>
+#include <unistd.h>
+#include <stdarg.h>
+
+static FILE* lf = NULL;
+static void logline(const char* fmt, ...) {
+    char buf[2048]; va_list ap; va_start(ap, fmt); vsnprintf(buf, sizeof(buf), fmt, ap); va_end(ap);
+    fprintf(stderr, "%s", buf);
+    if (lf) { fprintf(lf, "%s", buf); fflush(lf); }
+}
+
+static int safe_read(const void* src, void* dst, size_t n) {
+    mach_vm_size_t rsz = 0; mach_vm_address_t ra = (mach_vm_address_t)src;
+    vm_region_basic_info_data_64_t info; mach_msg_type_number_t c = VM_REGION_BASIC_INFO_COUNT_64; mach_port_t port;
+    if (vm_region_64(mach_task_self(), (vm_address_t*)&ra, (vm_size_t*)&rsz, VM_REGION_BASIC_INFO_64, (vm_region_info_t)&info, &c, &port) != KERN_SUCCESS) return 0;
+    if (!(info.protection & VM_PROT_READ)) return 0;
+    if ((uintptr_t)src < (uintptr_t)ra || (uintptr_t)src + n > (uintptr_t)ra + rsz) return 0;
+    memcpy(dst, src, n); return 1;
+}
+
+static uint64_t rwRegionLen(const void* p) {
+    uint64_t cur = (uint64_t)p, total = 0;
+    for (int i = 0; i < 64; i++) {
+        vm_address_t a = cur; vm_size_t sz = 0;
+        vm_region_basic_info_data_64_t info; mach_msg_type_number_t c = VM_REGION_BASIC_INFO_COUNT_64; mach_port_t port;
+        if (vm_region_64(mach_task_self(), &a, &sz, VM_REGION_BASIC_INFO_64, (vm_region_info_t)&info, &c, &port) != KERN_SUCCESS) break;
+        if (a != cur || !(info.protection & VM_PROT_READ) || !(info.protection & VM_PROT_WRITE)) break;
+        total += sz; cur += sz;
+    }
+    return total;
+}
+
+typedef void (*SubmitFn)(id, SEL, void*, unsigned long long);
+static SubmitFn origSubmit = NULL;
+static volatile int gDone = 0;
+static int gIntercept = 0;
+static uint8_t gShA[0x4000], gShB[0x4000];
+
+static void hookedSubmit(id self, SEL _cmd, void* cbs, unsigned long long count) {
+    if (!gIntercept || count != 1) { origSubmit(self, _cmd, cbs, count); return; }
+    id cb = ((__unsafe_unretained id*)cbs)[0];
+    memset(gShA, 0, sizeof(gShA)); memset(gShB, 0, sizeof(gShB));
+    for (int off = 8; off < 0x600; off += 8) {
+        uint64_t st = 0;
+        if (!safe_read((char*)(__bridge void*)cb + off, &st, 8) || !st) continue;
+        uint64_t r20=0, r28=0, r60=0, r68=0;
+        if (!safe_read((void*)(st+0x20), &r20, 8) || !safe_read((void*)(st+0x28), &r28, 8) ||
+            !safe_read((void*)(st+0x60), &r60, 8) || !safe_read((void*)(st+0x68), &r68, 8)) continue;
+        if (!r20 || !r28 || !r60 || !r68) continue;
+        if (!safe_read((void*)r28, gShA, 0x4000) || !safe_read((void*)r68, gShB, 0x4000)) continue;
+        break;
+    }
+    gDone++;
+    origSubmit(self, _cmd, cbs, count);
+}
+
+static const char* kReadMSL = R"MSL(
+#include <metal_stdlib>
+using namespace metal;
+kernel void rdwords(device uint32_t* dst [[buffer(0)]], constant uint64_t& srcAddr [[buffer(1)]], constant uint32_t& n [[buffer(2)]], uint tid [[thread_position_in_grid]]) {
+    if (tid >= n) return;
+    device atomic_uint* p = (device atomic_uint*)(uintptr_t)(srcAddr + (uint64_t)tid * 4);
+    dst[tid] = atomic_fetch_add_explicit(p, 0u, memory_order_relaxed);
+}
+)MSL";
+
+static id<MTLComputePipelineState> gRdPso = nil;
+
+static int readGpuRange(id<MTLDevice> dev, id<MTLCommandQueue> q, uint64_t srcAddr, uint32_t nwords, uint32_t* outCpu) {
+    const uint32_t CHUNK = 16384; // 64KB per dispatch
+    id<MTLBuffer> out = [dev newBufferWithLength:CHUNK*4 options:MTLResourceStorageModeShared];
+    uint32_t done = 0;
+    while (done < nwords) {
+        uint32_t n = nwords - done; if (n > CHUNK) n = CHUNK;
+        uint64_t base = srcAddr + (uint64_t)done * 4;
+        @autoreleasepool {
+            id<MTLCommandBuffer> cb = [q commandBuffer];
+            id<MTLComputeCommandEncoder> e = [cb computeCommandEncoder];
+            [e setComputePipelineState:gRdPso];
+            [e setBuffer:out offset:0 atIndex:0];
+            [e setBytes:&base length:8 atIndex:1];
+            [e setBytes:&n length:4 atIndex:2];
+            [e dispatchThreads:MTLSizeMake(n,1,1) threadsPerThreadgroup:MTLSizeMake(64,1,1)];
+            [e endEncoding];
+            [cb commit];
+            for (int w = 0; w < 500 && cb.status < MTLCommandBufferStatusCompleted; w++) usleep(2*1000);
+            if (cb.status != MTLCommandBufferStatusCompleted) { logline("readGpuRange chunk timeout status=%ld\n", (long)cb.status); return -2; }
+        }
+        memcpy(outCpu + done, out.contents, (size_t)n * 4);
+        done += n;
+    }
+    return 0;
+}
+
+struct Capture {
+    uint8_t block[0x358];
+    uint64_t targetVA;
+    uint64_t minVA, maxVA;
+    uint32_t bOffInShA;
+};
+
+static bool findBlock(const uint8_t* shA, Capture* cap) {
+    for (uint32_t off = 0; off < 0x400; off += 4) {
+        uint32_t op = *(const uint32_t*)(shA + off);
+        uint32_t sz = *(const uint32_t*)(shA + off + 4);
+        if (op == 0x10000 && sz >= 0x330 && sz <= 0x358) {
+            memcpy(cap->block, shA + off, sz);
+            cap->bOffInShA = off;
+            cap->targetVA = *(uint64_t*)(cap->block + 0x340);
+            cap->minVA = ~0ULL; cap->maxVA = 0;
+            uint32_t vaOffs[8] = {0xc8,0x120,0x128,0x138,0x140,0x148,0x150,0x340};
+            for (int k = 0; k < 8; k++) {
+                uint64_t v = *(uint64_t*)(cap->block + vaOffs[k]);
+                if (v < cap->minVA) cap->minVA = v;
+                if (v + 0x1000 > cap->maxVA) cap->maxVA = v + 0x1000;
+            }
+            return true;
+        }
+    }
+    return false;
+}
+
+static void runTest(int idx, const char* name, Capture* cap, id<MTLDevice> dev, id<MTLCommandQueue> q, io_service_t svc) {
+    // Determine window: cover all 8 VAs plus internal sub-buffers. Base 1MB-aligned, size rounded up to 1MB + 4MB margin.
+    uint64_t wbase = cap->minVA & ~0xfffffULL;
+    uint64_t wend = ((cap->maxVA + 0xfffffULL) & ~0xfffffULL) + 0x800000ULL; // +8MB margin for pointers like 0x150000
+    uint64_t wsize = wend - wbase;
+    uint32_t nwords = (uint32_t)(wsize / 4);
+    logline("[%s] window base=%#llx size=%#llx (%.1f MB) reading from Metal GART...\n", name, wbase, wsize, (double)wsize/1048576.0, (double)wsize/1048576.0);
+    uint32_t* dump = (uint32_t*)malloc(wsize);
+    int rrc = readGpuRange(dev, q, wbase, nwords, dump);
+    logline("[%s] readGpuRange rc=%d first words: %08x %08x %08x %08x\n", name, rrc, dump[0], dump[1], dump[2], dump[3]);
+
+    // Scan for pointers into 0x10000000000+ region that fall OUTSIDE our window
+    int outsideCnt = 0;
+    for (uint64_t o = 0; o + 8 <= wsize; o += 8) {
+        uint64_t v = *(uint64_t*)((uint8_t*)dump + o);
+        if (v >= 0x10000000000ULL && v < 0x100100000000ULL && (v < wbase || v >= wend)) {
+            if (outsideCnt < 12) logline("[%s] OUTSIDE ptr at win+%#llx = %#llx (delta from wbase=%#lld)\n", name, o, v, (long long)(v - wbase));
+            outsideCnt++;
+        }
+    }
+    logline("[%s] outside-window pointers count=%d\n", name, outsideCnt);
+
+    // Fresh raw connection
+    io_connect_t c = 0;
+    kern_return_t kr = IOServiceOpen(svc, mach_task_self(), 1, &c);
+    uint8_t qIn[0x410] = {0}, qOut[16] = {0}; size_t qOutSz = 16;
+    IOConnectCallMethod(c, 6, NULL, 0, qIn, 0x410, NULL, NULL, qOut, &qOutSz);
+    uint64_t qid = *(uint64_t*)qOut;
+    uint64_t nsIn[2] = {0x100, 0x28}; uint8_t nOut[16] = {0}; size_t nOutSz = 16;
+    IOConnectCallMethod(c, 14, nsIn, 2, NULL, 0, NULL, NULL, nOut, &nOutSz);
+    uint64_t nqId = *(uint32_t*)(nOut + 8);
+    uint64_t bIn[2] = {qid, nqId};
+    IOConnectCallMethod(c, 24, bIn, 2, NULL, 0, NULL, NULL, NULL, NULL);
+    uint64_t in2[2] = {1, 0x10000}; uint8_t oA[16] = {0}, oB[16] = {0}; size_t sA = 16, sB = 16;
+    IOConnectCallMethod(c, 12, in2, 2, NULL, 0, NULL, NULL, oA, &sA);
+    IOConnectCallMethod(c, 12, in2, 2, NULL, 0, NULL, NULL, oB, &sB);
+    uint8_t* shA = (uint8_t*)*(uint64_t*)oA; uint32_t ridA = *(uint32_t*)(oA + 12);
+    uint8_t* shB = (uint8_t*)*(uint64_t*)oB; uint32_t ridB = *(uint32_t*)(oB + 12);
+
+    uint64_t ownSize = wsize + 0x400000ULL;
+    uint8_t rIn[0x68] = {0};
+    const uint8_t baseBytes[] = {0x00,0,0,0,0,0,0,0, 1,0,1,0,1,0,0,0, 1,1,0,1,0x30,0x04};
+    memcpy(rIn, baseBytes, sizeof(baseBytes));
+    *(uint64_t*)(rIn + 0x38) = ownSize; *(uint64_t*)(rIn + 0x40) = ownSize; *(uint64_t*)(rIn + 0x48) = ownSize;
+    uint8_t rOut[0x200] = {0}; size_t rOutSz = 0x200;
+    kern_return_t kr8 = IOConnectCallMethod(c, 8, NULL, 0, rIn, 0x68, NULL, NULL, rOut, &rOutSz);
+    uint64_t ownVA = *(uint64_t*)rOut, ownCPU = *(uint64_t*)(rOut + 0x08);
+    uint32_t ownRid = *(uint32_t*)(rOut + 0x24);
+    uint64_t cpuMapped = ownCPU ? rwRegionLen((void*)ownCPU) : 0;
+    logline("[%s] raw conn=%#x open=%#x qid=%llu kr8=%#x ownVA=%#llx ownCPU=%#llx ownRid=%u cpuMapped=%llu ownSize=%llu\n",
+            name, c, kr, (unsigned long long)qid, kr8, (unsigned long long)ownVA, (unsigned long long)ownCPU,
+            ownRid, (unsigned long long)cpuMapped, (unsigned long long)ownSize);
+
+    int64_t delta = (int64_t)(ownVA - wbase);
+    uint64_t copyBytes = wsize < cpuMapped ? wsize : cpuMapped;
+    if (copyBytes > 0) memcpy((void*)ownCPU, dump, copyBytes);
+
+    if (delta != 0) {
+        // Patch all embedded pointers in copied window + 8 block VAs
+        int patched = 0;
+        for (uint64_t o = 0; o + 8 <= copyBytes; o += 8) {
+            uint64_t* p = (uint64_t*)(ownCPU + o);
+            if (*p >= wbase && *p < wend) { *p = (uint64_t)((int64_t)*p + delta); patched++; }
+        }
+        logline("[%s] patched %d nested pointers by delta=%lld\n", name, patched, (long long)delta);
+    } else {
+        logline("[%s] ownVA == wbase, nested pointers unchanged (self-contained!)\n", name);
+    }
+
+    uint8_t blk[0x370];
+    memset(blk, 0, sizeof(blk));
+    memcpy(blk, cap->block, 0x358);
+    uint32_t vaOffs[8] = {0xc8,0x120,0x128,0x138,0x140,0x148,0x150,0x340};
+    for (int k = 0; k < 8; k++) {
+        uint64_t* p = (uint64_t*)(blk + vaOffs[k]);
+        *p = (uint64_t)((int64_t)*p + delta);
+    }
+    uint64_t targetOff = cap->targetVA - wbase;
+    if (targetOff + 256 <= cpuMapped) {
+        memset((void*)(ownCPU + targetOff), 0x11, 256);
+        logline("[%s] target ownVA+%#llx (targetVA=%#llx) prefilled with 0x11\n", name, targetOff, (unsigned long long)cap->targetVA);
+    } else {
+        logline("[%s] WARN targetOff=%#llx exceeds cpuMapped=%llu!\n", name, targetOff, (unsigned long long)cpuMapped);
+    }
+
+    // Fresh MTLSharedEvent for this test
+    id<MTLSharedEvent> ev = [dev newSharedEvent];
+    uint32_t evId = *(uint32_t*)((char*)(__bridge void*)ev + 8);
+    *(uint32_t*)(blk + 0x358) = 3;
+    *(uint32_t*)(blk + 0x35c) = 0x18;
+    *(uint32_t*)(blk + 0x360) = evId;
+    *(uint32_t*)(blk + 0x364) = 0;
+    *(uint64_t*)(blk + 0x368) = 7001 + idx;
+
+    memset(shA, 0, 0x4000); memset(shB, 0, 0x1000);
+    memcpy(shA, blk, 0x370);
+    *(uint32_t*)(shB + 8) = 1;
+    *(uint32_t*)(shB + 12) = 0x80000000;
+    *(uint32_t*)(shB + 0x18) = 0;        // start
+    *(uint32_t*)(shB + 0x1c) = 0x370;    // end includes SignalEvent
+    *(uint32_t*)(shB + 0x2c) = 0;        // n_extra = 0
+    uint8_t rec[0x40] = {0}; *(uint32_t*)rec = ridA; *(uint32_t*)(rec + 4) = ridB;
+    uint64_t si[4] = {qid, 0, 1, 0x40}; uint64_t so[1] = {0}; uint32_t soc = 1;
+    kern_return_t ks = IOConnectCallMethod(c, 25, si, 4, rec, 0x40, so, &soc, NULL, NULL);
+    logline("[%s] sel25 kr=%#x status=%llu evTarget=%llu\n", name, ks, (unsigned long long)so[0], (unsigned long long)(7001+idx));
+
+    for (int t = 0; t < 15; t++) {
+        usleep(100 * 1000);
+        uint32_t v0=0, v1=0, v2=0;
+        if (targetOff + 16 <= cpuMapped) {
+            uint32_t* tp = (uint32_t*)(ownCPU + targetOff);
+            v0 = tp[0]; v1 = tp[1]; v2 = tp[2];
+        }
+        logline("[%s] t=%dms ev=%llu target=%08x %08x %08x\n", name, (t+1)*100, (unsigned long long)ev.signaledValue, v0, v1, v2);
+        if (ev.signaledValue == (uint64_t)(7001+idx) && v0 != 0x11111111) {
+            // keep watching a couple more ticks then stop early
+            if (t >= 4) break;
+        }
+    }
+    logline("[%s] finished (conn kept open, no resubmit)\n", name);
+}
+
+static void runExperiment() {
+    @autoreleasepool {
+        NSString *docs = NSSearchPathForDirectoriesInDomains(NSDocumentDirectory, NSUserDomainMask, YES).firstObject;
+        lf = fopen([[docs stringByAppendingPathComponent:@"sc_fullflat.log"] UTF8String], "w");
+        logline("SC_FULLFLAT begin\n");
+
+        id<MTLDevice> dev = MTLCreateSystemDefaultDevice();
+        id<MTLCommandQueue> q = [dev newCommandQueue];
+        Class cls = [q class]; Method m = NULL;
+        while (cls && !m) {
+            Method found = class_getInstanceMethod(cls, NSSelectorFromString(@"_submitCommandBuffers:count:"));
+            Method sm = class_getSuperclass(cls) ? class_getInstanceMethod(class_getSuperclass(cls), NSSelectorFromString(@"_submitCommandBuffers:count:")) : NULL;
+            if (found && (!sm || method_getImplementation(found) != method_getImplementation(sm))) m = found;
+            if (!m) cls = class_getSuperclass(cls);
+        }
+        origSubmit = (SubmitFn)method_getImplementation(m);
+        method_setImplementation(m, (IMP)hookedSubmit);
+
+        NSError* err = nil;
+        id<MTLLibrary> lib = [dev newLibraryWithSource:@"#include <metal_stdlib>\nusing namespace metal; kernel void k(device uint32_t* p [[buffer(0)]], uint i [[thread_position_in_grid]]) { p[i] = 0x42420000u | i; }" options:nil error:&err];
+        id<MTLComputePipelineState> pso = [dev newComputePipelineStateWithFunction:[lib newFunctionWithName:@"k"] error:&err];
+        id<MTLLibrary> rlib = [dev newLibraryWithSource:[NSString stringWithUTF8String:kReadMSL] options:nil error:&err];
+        gRdPso = [dev newComputePipelineStateWithFunction:[rlib newFunctionWithName:@"rdwords"] error:&err];
+        logline("pipelines: pso=%p rdpso=%p\n", pso, gRdPso);
+
+        Capture capBlit, capComp;
+        memset(&capBlit, 0, sizeof(capBlit)); memset(&capComp, 0, sizeof(capComp));
+
+        // Capture 1: pure blit fill only
+        id<MTLBuffer> bB = [dev newBufferWithLength:256 options:MTLResourceStorageModeShared];
+        memset(bB.contents, 0x11, 256);
+        logline("blit bufB gpuVA=%#llx\n", (unsigned long long)[bB gpuAddress]);
+        int before = gDone; gIntercept = 1;
+        id<MTLCommandBuffer> cb1 = [q commandBuffer];
+        id<MTLBlitCommandEncoder> be = [cb1 blitCommandEncoder];
+        [be fillBuffer:bB range:NSMakeRange(0, 256) value:0x43];
+        [be endEncoding];
+        [cb1 commit];
+        for (int w=0; w<300 && gDone==before; w++) usleep(5*1000);
+        gIntercept = 0;
+        for (int w=0; w<500 && cb1.status < MTLCommandBufferStatusCompleted; w++) usleep(5*1000);
+        bool okB = findBlock(gShA, &capBlit);
+        logline("blit captured: ok=%d cbStatus=%ld targetBufVA=%#llx capTargetVA=%#llx minVA=%#llx maxVA=%#llx bOff=%#x\n",
+                okB, (long)cb1.status, (unsigned long long)[bB gpuAddress], (unsigned long long)capBlit.targetVA, (unsigned long long)capBlit.minVA, (unsigned long long)capBlit.maxVA, capBlit.bOffInShA);
+
+        // Capture 2: compute kernel
+        id<MTLBuffer> bC = [dev newBufferWithLength:256 options:MTLResourceStorageModeShared];
+        memset(bC.contents, 0x11, 256);
+        logline("comp bufC gpuVA=%#llx\n", (unsigned long long)[bC gpuAddress]);
+        before = gDone; gIntercept = 1;
+        id<MTLCommandBuffer> cb2 = [q commandBuffer];
+        id<MTLComputeCommandEncoder> ce = [cb2 computeCommandEncoder];
+        [ce setComputePipelineState:pso];
+        [ce setBuffer:bC offset:0 atIndex:0];
+        [ce dispatchThreads:MTLSizeMake(16,1,1) threadsPerThreadgroup:MTLSizeMake(16,1,1)];
+        [ce endEncoding];
+        [cb2 commit];
+        for (int w=0; w<300 && gDone==before; w++) usleep(5*1000);
+        gIntercept = 0;
+        for (int w=0; w<500 && cb2.status < MTLCommandBufferStatusCompleted; w++) usleep(5*1000);
+        bool okC = findBlock(gShA, &capComp);
+        logline("comp captured: ok=%d cbStatus=%ld targetBufVA=%#llx capTargetVA=%#llx minVA=%#llx maxVA=%#llx bOff=%#x\n",
+                okC, (long)cb2.status, (unsigned long long)[bC gpuAddress], (unsigned long long)capComp.targetVA, (unsigned long long)capComp.minVA, (unsigned long long)capComp.maxVA, capComp.bOffInShA);
+
+        io_service_t svc = IOServiceGetMatchingService(kIOMainPortDefault, IOServiceMatching("AGXAcceleratorG18P"));
+        if (okB) runTest(0, "blit", &capBlit, dev, q, svc);
+        if (okC) runTest(1, "comp", &capComp, dev, q, svc);
+
+        logline("SC_FULLFLAT all done (exiting cleanly)\n");
+        fclose(lf); lf = NULL;
+        _exit(0);
+    }
+}
+
+int main() {
+    @autoreleasepool {
+        dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), ^{
+            runExperiment();
+        });
+        CFRunLoopRun();
+        return 0;
+    }
+}

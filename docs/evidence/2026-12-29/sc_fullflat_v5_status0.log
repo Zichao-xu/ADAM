@@ -1,0 +1,59 @@
+SC_FULLFLAT v4 begin
+pipelines: pso=0x107874000 rdpso=0x107874380 err=-
+blit captured: ok=1 cbStatus=4 capTargetVA=0x1000001cd00
+comp captured: ok=1 cbStatus=4 capTargetVA=0x1000001ce00
+[blit] block off=0xac sz=0x358 hdrLen=0xac targetVA=0x1000001cd00 minVA=0x1000001cd00 maxVA=0x100000f2498
+[blit]   va[0] @+0xc8 = 0x100000e0000
+[blit]   va[1] @+0x120 = 0x100000f0000
+[blit]   va[2] @+0x128 = 0x100000e0028
+[blit]   va[3] @+0x138 = 0x100000f1480
+[blit]   va[4] @+0x140 = 0x100000f1488
+[blit]   va[5] @+0x148 = 0x100000f1490
+[blit]   va[6] @+0x150 = 0x100000f1498
+[blit]   va[7] @+0x340 = 0x1000001cd00
+[blit] orig shB u32[0..15]: 2cbdf996 00000001 00000001 40000001 00000000 000000ac 2cbdf996 00000001 00000001 80000130 2cbdf997 00000001 000000ac 00000404 00000000 00000000
+[blit] round1 pages ok=15 fail=0 (cand=15)
+[blit] round1 found 2 extra pages referenced inside dumped pages
+[blit] after round2: total pages ok=17 fail=0
+[blit] raw conn=0x3a0f open=0 qid=1 kr8=0 ownVA=0x10000000000 ownCPU=0x10c400000 ownRid=1 cpuMapped=8388608
+[blit] prefilled target ownVA+0x1cd00 with 0x11
+[blit] sel25 start=0xac end=0x404 kr=0 status=0
+[blit] t=100ms target=11111111 11111111 11111111 (changed=0)
+[blit] t=200ms target=11111111 11111111 11111111 (changed=0)
+[blit] t=300ms target=11111111 11111111 11111111 (changed=0)
+[blit] t=400ms target=11111111 11111111 11111111 (changed=0)
+[blit] t=500ms target=11111111 11111111 11111111 (changed=0)
+[blit] t=600ms target=11111111 11111111 11111111 (changed=0)
+[blit] t=700ms target=11111111 11111111 11111111 (changed=0)
+[blit] t=800ms target=11111111 11111111 11111111 (changed=0)
+[blit] t=900ms target=11111111 11111111 11111111 (changed=0)
+[blit] t=1000ms target=11111111 11111111 11111111 (changed=0)
+[blit] finished (conn kept open)
+[comp] block off=0xac sz=0x358 hdrLen=0xac targetVA=0x1000001ce00 minVA=0x1000001ce00 maxVA=0x100000f2498
+[comp]   va[0] @+0xc8 = 0x100000e0000
+[comp]   va[1] @+0x120 = 0x100000f0000
+[comp]   va[2] @+0x128 = 0x100000e002c
+[comp]   va[3] @+0x138 = 0x100000f1480
+[comp]   va[4] @+0x140 = 0x100000f1488
+[comp]   va[5] @+0x148 = 0x100000f1490
+[comp]   va[6] @+0x150 = 0x100000f1498
+[comp]   va[7] @+0x340 = 0x1000001ce00
+[comp] orig shB u32[0..15]: 2cbdf998 00000001 00000001 40000001 00000000 000000ac 2cbdf998 00000001 00000001 800000f0 2cbdf999 00000001 000000ac 00000404 00000000 00000000
+[comp] round1 pages ok=15 fail=0 (cand=15)
+[comp] round1 found 2 extra pages referenced inside dumped pages
+[comp] after round2: total pages ok=17 fail=0
+[comp] raw conn=0x390f open=0 qid=1 kr8=0 ownVA=0x10000000000 ownCPU=0x10d000000 ownRid=1 cpuMapped=8388608
+[comp] prefilled target ownVA+0x1ce00 with 0x11
+[comp] sel25 start=0xac end=0x404 kr=0 status=0
+[comp] t=100ms target=11111111 11111111 11111111 (changed=0)
+[comp] t=200ms target=11111111 11111111 11111111 (changed=0)
+[comp] t=300ms target=11111111 11111111 11111111 (changed=0)
+[comp] t=400ms target=11111111 11111111 11111111 (changed=0)
+[comp] t=500ms target=11111111 11111111 11111111 (changed=0)
+[comp] t=600ms target=11111111 11111111 11111111 (changed=0)
+[comp] t=700ms target=11111111 11111111 11111111 (changed=0)
+[comp] t=800ms target=11111111 11111111 11111111 (changed=0)
+[comp] t=900ms target=11111111 11111111 11111111 (changed=0)
+[comp] t=1000ms target=11111111 11111111 11111111 (changed=0)
+[comp] finished (conn kept open)
+SC_FULLFLAT v4 all done (exiting cleanly)

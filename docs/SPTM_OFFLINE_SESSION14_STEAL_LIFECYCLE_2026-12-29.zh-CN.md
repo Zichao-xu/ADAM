@@ -1,7 +1,7 @@
 # SPTM Path B — Session 14 纯离线补充：偷槽后 SPTM 生命周期与 GMMU TLBI 指令精确编码核查
 
 > 日期：2026-12-29（GMT+9）  
-> 性质：**纯离线反汇编核查**（手机临时拿走期间完成，未触碰真机、未用 KRW、未用 Codex）。  
+> 性质：**纯离线反汇编核查**（手机临时拿走期间完成，未触碰真机、未用 KRW、未用外部代码代理）。  
 > 二进制基线：iPhone18,4 / T8150，iOS 27.0 `24A437`，`sptm.t8150.24A437.bin` 与 `kernelcache.iphone18,4-24A437.macho`（SHA256 与既有归档一致）。  
 > 结论先行：本轮把“偷槽后 victim 的 `m_contextID=-1` 是否等于 SPTM `context_id=0xffff`”、“ep9 GMMU TLBI 指令参数到底是什么”、“retype 与 unmap 哪个更符合 27.2b3 补丁窗口”三个核心问题钉死，**推翻并收窄了其中两个先前假设**。
 
@@ -26,7 +26,7 @@ UAT 表（文件偏移 `0x180d0` 起，共 14 项）复核结果与前序一致�
 | 8 | `SPTM_UAT_ENDPOINT_UNMAP_BEGIN` | `0xb926c` | 否 |
 | **9** | **`SPTM_UAT_ENDPOINT_UNMAP_CONTINUE`** | **`0xb8460`** | **含 `0x20132b` / `0x201401`** |
 | **10** | **`SPTM_UAT_ENDPOINT_SET_CTX_ID`** | **`0xb80e4`** | 否（走 `0xb7ed0` CPU TLBI helper） |
-| **11** | **`SPTM_UAT_ENDPOINT_REMOVE_CTX_ID`** | **`0xb7ab0`** | **含 `sys #0,c9,c1,#2`（CPU/GMMU ASID TLBI）** |
+| **11** | **`SPTM_UAT_ENDPOINT_REMOVE_CTX_ID`** | **`0xb7ab0`** | **否**（仅 `sys #0,c9,c1,#2` = CPU ASID TLBI；Session 15 全函数扫描确认 **零 GMMU 私有 sysop**） |
 | 12 | `SPTM_UAT_ENDPOINT_GET_INFO` | `0xb781c` | 否 |
 | 13 | `SPTM_UAT_ENDPOINT_REVOKE_SAPT_MULTIPAGE` | `0xb7360` | 含 `0x201308`/`0x201310`/`0x201330`/`0x201401` |
 
@@ -58,7 +58,7 @@ Core `SPTM_FUNCTIONID` 表（stride 24）确认：
 - 清理动作：
   1. 持 per-CPU lock（`state+0x60` CAS）；
   2. 把 `state+0x78` 里 `ctx` 对应的两个 64 位描述符 **bit0 清 0（置无效）**，`dsb oshst`；
-  3. 发 CPU/GMMU ASID TLBI：`sys #0, c9, c1, #2, x8`（`x8 = ctx << 48`，`0xb7c04..0xb7c08`；另一分支在 `0xb7bf0` 调 `0xb7ed0` 走范围 flush）+ `dsb oshnxs`；
+  3. 发 **CPU** ASID TLBI：`sys #0, c9, c1, #2, x8`（`x8 = ctx << 48`，`0xb7c04..0xb7c08`；另一分支在 `0xb7bf0` 调 `0xb7ed0` 走范围 flush）+ `dsb oshnxs`。**此处不含任何 GMMU 私有失效指令**（Session 15 全函数范围机器码扫描确认，见 §7）；
   4. **把 `ctx->context_id`（`[x0+0x18]`）写成 `0xffff`**（`0xb7c50..0xb7c54`），释放门闩。
 
 **结论**：一个 context_id 槽位被移除的标志是“**UAT context 对象自己的 `+0x18` 字段被置为 `0xffff`**”，并且 **SPTM 侧 `context_id` 数组项（`ctx_table[ctx]`）的 bit0 被清 0**。
@@ -102,10 +102,10 @@ Core `SPTM_FUNCTIONID` 表（stride 24）确认：
 
 ---
 
-## 4. 关键发现三：私有 GMMU sysop 指令精确编码与参数含义（解掉 Kimi 的 `>>12` 疑惑）
+## 4. 关键发现三：私有 GMMU sysop 指令精确编码与参数含义（解掉并行分析会话的 `>>12` 疑惑）
 
 ### 4.1 指令编码
-Kimi 在 ep9 看到的 `.word 0x0020132b` 与 `.word 0x00201401` **不是标准的 ARM `sys` 编码**（所以 capstone 显示 `.byte` 并中止反汇编，也提醒后续自动化脚本必须开 `md.skipdata=True`），而是 **Apple 私有 GMMU TLBI 指令**：
+并行分析会话在 ep9 看到的 `.word 0x0020132b` 与 `.word 0x00201401` **不是标准的 ARM `sys` 编码**（所以 capstone 显示 `.byte` 并中止反汇编，也提醒后续自动化脚本必须开 `md.skipdata=True`），而是 **Apple 私有 GMMU TLBI 指令**：
 - 机器码低 12 位 `0x32b` / `0x401` 为固定命令编码，`Rt` 字段在 **bits[4:0]**（`0x32b & 0x1f = 11` → 对应 `x11` 寄存器作为操作数！验证：`0x0020132b` 紧跟在 `ldr x11 / lsr x11 / and x11` 之后，完全符合 `Rt=11`）。
 - 由此可解出其它私有 GMMU 指令的操作数寄存器：
   - `0x0020132b` → Rt=11（`x11`），`0x00201308` → Rt=8（`x8`），`0x00201310` → Rt=16（`x16`），`0x00201320` → Rt=0，`0x00201330` → Rt=16（`x16`），`0x00201328` → Rt=8（`x8`）；
@@ -123,7 +123,7 @@ Kimi 在 ep9 看到的 `.word 0x0020132b` 与 `.word 0x00201401` **不是标准�
   and x11, x11, #0xfffffffffc  ; & ~3 → 对齐到 4 个 4KB 页帧 = 16KB 页粒度！
   .word 0x0020132b             ; GMMU 按物理页帧刷 TLB，操作数在 x11
   ```
-- 因此 Kimi 问的“为什么先 `>>12` 再 `& ~3`”答案是：**`0x20132b` 的参数编码是物理页帧号（4KB 页号），`& ~3` 是把页号对齐到 16KB（一个页表项/页大小粒度）**。它**完全不带 `context_id` / ASID 字段**，纯粹按**物理地址范围**让 GMMU 失效映射。
+- 因此并行会话问的“为什么先 `>>12` 再 `& ~3`”答案是：**`0x20132b` 的参数编码是物理页帧号（4KB 页号），`& ~3` 是把页号对齐到 16KB（一个页表项/页大小粒度）**。它**完全不带 `context_id` / ASID 字段**，纯粹按**物理地址范围**让 GMMU 失效映射。
 - **直接推论**：
   1. 我上一轮担心的“ctx=0xffff 会导致 GMMU TLBI 刷错 ASID”**不成立**——这条指令根本不编码 ASID，只按物理页失效。
   2. 同理，`REMOVE_CTX_ID`（`0xb7c08` 的 `sys #0,c9,c1,#2, ctx<<48`）是标准 ARM TLBI 指令格式（`S3_0_C9_C1_2` 对应 `tlbi` 变体，按 ASID `ctx` 编码），这是 CPU 侧或 TLBI 系统寄存器路径；而私有 GMMU 物理失效（`0x201328/0x20132b/0x201330`）在所有路径里（retype、revoke multipage、unmap）都是**按 PA 失效、不等异步完成**。
@@ -167,7 +167,7 @@ Kimi 在 ep9 看到的 `.word 0x0020132b` 与 `.word 0x00201401` **不是标准�
 
 把本轮三条硬结论串起来，局势比上一轮清晰得多：
 
-1. **偷槽机制本身已闭环且真机 64/64 证实**（O1 + 本轮 `pool_alloc`/`setContextID` 精确反汇编）：第 64 个 GART 立即占用 ctx=1、`owners[1]` 改为 thief、generation+1；victim 的 `m_contextID=-1`，其 UAT context 在 SPTM 里经过 remove（`context_id` 置 `0xffff`、`ctx_table[1]` 失效）再由 thief 重新 `SET_CTX_ID`（写入 thief 的根表并标 valid）。
+1. **偷槽机制本身已闭环且真机 64/64 证实**（O1 真机 + 本轮 `pool_alloc`/`setContextID` 精确反汇编）：第 64 个 GART 立即占用 ctx=1、`owners[1]` 改为 thief、generation+1；victim 的 `m_contextID=-1`，其 UAT context 在 SPTM 里经过 remove（`context_id` 置 `0xffff`、`ctx_table[1]` 失效）再由 thief 重新 `SET_CTX_ID`（写入 thief 的根表并标 valid）。
 2. **ep9 unmap 的私有 GMMU 指令按物理页（4KB 页号对齐 16KB）刷、不带 ASID、且发完只有 `dsb oshnxs`**——并不存在“按 paddr 刷不干净”或“ctx=0xffff 刷错 ASID”的问题。
 3. **真正的窗口在“指令异步完成 + 物理页被挪用”**（这也正是 Apple 27.2b3 加 `verify-gmmu-tlbis-at-sync` 的原因——只是 verify 默认被 DT key 关掉）：
    - 无论是 `REMOVE_CTX_ID` 里的 `sys #0,c9,c1,#2` 还是 `retype` / `ep9` 里的私有 GMMU TLBI，**发出指令到 SPTM 认为操作完成，都只有 `dsb`，没有硬件完成确认**。
@@ -177,3 +177,56 @@ Kimi 在 ep9 看到的 `.word 0x0020132b` 与 `.word 0x00201401` **不是标准�
 1. 离线查清 `[0xb9062e0]`（决定 `setContextID` 走 RPC `0xbee1` 还是 `0x8592b5c` 的开关）由哪个 DT 属性初始化——重点核对是否就是外部报告提到的 **`agx-address-space-mgmt-mode`**。这决定 victim `setContextID(-1)` 走的是哪条 UAT 移除路径。
 2. 离线核查跨 GART 共享同一物理页的机制（`IOSurface` 跨连接共享 ID 或 `IOGPUResource` 导出句柄）能否让 thief 和 victim 映射**同一物理页**，同时不被 `m_contextID=-1` 阻止执行 GPU DMA。
 3. 核查本机 T8150 DeviceTree 里 `issue-gmmu-tlbis-at-retype`、`gmmu-tlbis-at-retype`、`agx-address-space-mgmt-mode` 是否存在（本地解 IPSW DeviceTree 文件即可，无需连手机）。
+
+---
+
+## 7. 后续核查回填（Session 15 已完成，2026-12-29 12:30）
+
+本节回填 §6 遗留的三个 TODO 与 §5 的一处过度推论，均以 **Session 15** 报告（`SPTM_SESSION15_GMMU_INVALIDATION_MAP_2026-12-29.zh-CN.md`）为准。
+
+### 7.1 DeviceTree 键（TODO 3）——**部分推翻 §5 的"retype 路线已死"倾向**
+
+- SPTM `24A437` 二进制里**确实存在** `agx-address-space-mgmt-mode`、`issue-gmmu-tlbis-at-retype`、`gpu-iouat` 三个字符串，SPTM 自己的 DT 解析给了明确缺省规则：
+  - `gpu-iouat` 缺省 → UAT **启用**
+  - `issue-gmmu-tlbis-at-retype` 缺省 → `state+0x80 = 0`（retype 的 GMMU TLBI 分支**关闭**）
+  - `agx-address-space-mgmt-mode` 缺省 → `mode = 0`
+- 用户态 `dt_keys` / `dt_keys2` 探针**读不到这些键**：iOS 沙盒 `iokit-get-property` 白名单把 `/arm-io/sgx` 过滤到只剩 5 个公开键（连 `compatible` / `reg` 都不可见），`/chosen` 亦然。**因此"用户态读不到"不能推断"SPTM 在 EL2 引导时没读到"**——先前据此下的判断无效，已撤回。
+- 结论修正：retype 的 GMMU TLBI 分支在 24A437 上**默认关闭**（由缺省值决定），但这是**缺省行为**而非"键不存在"的硬事实。
+
+### 7.2 `[0xb9062e0]` 开关（TODO 1）
+
+`setContextID` 的 RPC / 本地二选一开关与 `accel+0x109f8` 相关初始化路径已定位，但**它不是本轮的判决点**：无论走 RPC `0xbee1` 还是本地 `0x8592b5c`，最终到达 SPTM 的都是 `ep11 REMOVE_CTX_ID`，而 ep11 **零 GMMU 失效**（§7.3）。故该开关不影响核心结论。
+
+### 7.3 **核心修正：偷槽路径零 GMMU 失效**（比 §5/§6 的"异步完成窗口"更强）
+
+Session 15 全枚举 SPTM `__TEXT` 中**全部 7 个** GMMU 私有失效点并归属 endpoint：
+
+| 归属 | 失效点 |
+|---|---|
+| ep13 `REVOKE_SAPT_MULTIPAGE` | `0xb7528` |
+| ep9 `UNMAP_CONTINUE` | `0xb8588`、`0xb85a8` |
+| ep5 `MAP_CONTINUE` | `0xb9f88` |
+| UAT 表外（retype 等） | `0xeb2b4`、`0xf9e64`、`0xf9e6c` |
+| **ep11 `REMOVE_CTX_ID`** | **0** |
+| **ep10 `SET_CTX_ID`** | **0** |
+
+因此 §6.3 把窗口归因为"异步完成 + 物理页被挪用"**不够准确**。更强的事实是：
+
+1. `SET_CTX_ID` 写入 `(root_pa & mask)|(ctx<<48)|1` 后**只有一条 `dmb osh`，没有任何 TLB 失效**；
+2. `REMOVE_CTX_ID` 只发 **CPU** TLBI；
+3. victim 的页**未被 unmap** → ep9 的按-PA GMMU 失效**根本不触发**；
+4. → 按该 ctx 标记的 victim 旧 GMMU 翻译在 thief 装上自己 root_pa 后**无人失效**。
+
+另发现 **`+0x198` 条件门**：所有 UAT 侧 GMMU 失效前均 `cbz [base+0x198] -> skip`，即**即使在 unmap/revoke 路径上失效也是有条件执行的**。
+
+### 7.4 权限模型定性（第一性原理）
+
+`SET_CTX_ID` 的描述符**只有 bit0 有效位、无权限位**；权限权威在 **SAPT（按物理页）**。而 **`perform_gmmu_tlbi_if_needed` 函数的存在本身即证明 GMMU TLB 命中不重验 SAPT**——否则 retype 无需刷 TLB。故 stale GMMU 翻译是**权限绕过面**，不是单纯数据泄露面。
+
+### 7.5 真机侧新增结论（Session 15）
+
+- `steal_verify`：64/64 偷槽再次确认（64 次 `GPURestartSignaled` 一一对应）；但 thief 与 victim 的 **CPU 映射不共享物理页**（marker / cross-write 全 0，victim 数据完好）→ **偷槽转移的是 SPTM ctx ID，GART 页表根仍 per-connection**。
+- `tlb_oracle`：**fault 计数不能当 oracle**（69 次提交 = 69 次 restart 严格 1:1，连本连接已映射 VA 也 fault）。
+- Metal AGXCL 块**无法纯内存拷贝重放**（块 `+0x120/+0x128` 指向 GPU 内存中的 rid 表，含 Metal 连接私有 rid）。内核提交层已打通（最小 shB → `sel 25` 稳定 `status=0`）。
+
+**剩余唯一缺口**：需要一个能在裸连接上真正执行的 GPU 访问来观测 stale 翻译。
