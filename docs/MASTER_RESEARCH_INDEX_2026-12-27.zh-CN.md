@@ -7,7 +7,8 @@
 ---
 
 
-> - **2026-12-29 第二十一轮（外部细粒度资料驱动 —— "干净且能读内存"瓶颈已解决）**：① **第一性原理纠正瓶颈表述**：「干净」由**命令流来源**决定、「读内存」由**数据指针来源**决定，两者**正交**，可分别满足；S20 把它们塞进单一载体是 S19 错误的复发。② **外部终审（Kurt-228 `agx_queue_execution.md` §8.6）**：device command stream 语法只存在于 AGXMetal 编码器，kext 只校验边界 ⇒ **裸 sel 25 手工流永不执行，停止解 id=2/id=4 布局**。③ **★ 瓶颈解决**：`metal_fuzz.swift` 证实 argument buffer `.pointer` 槽即**裸 GPU VA**（`encodedLength=8`，偏移 0）。用合法编码器生成流 + 提交前改写那 8 字节 ⇒ **`argbuf_gva` P2 判决 256/256 读到另一 buffer、hitA=0、status=4、recDelta=0**，**干净任意 GVA GPU 读原语成立**，无需新命令 ID/entitlement/KRW。④ **★ 新性质**：`gva_reach` 证明未映射地址**读 0 且不 fault**、事后对照全好 ⇒ **非破坏性 GPU 侧映射探针**，填补 S20 记录的观测缺口。⑤ **纠正误判**：`xowner_arg` 的 `foreignHits=184320` **不是跨属主**——24 连接同进程同 device、GVA 同连续 arena，属同属主正常访问。⑥ **仍未闭合**：裸固定 GVA 驻留（`sel 11`/`sel 52` 在 G18P 全拒，四条路径 bestHit=0），窗口测量卡在驻留而非读原语；真跨属主需独立进程。详见 [SPTM_SESSION21_ARGBUF_GVA_BOTTLENECK_RESOLVED_2026-12-29.zh-CN.md](SPTM_SESSION21_ARGBUF_GVA_BOTTLENECK_RESOLVED_2026-12-29.zh-CN.md)。
+> - **2026-12-29 第二十二轮（外部资料再次纠偏 —— 放弃 sel 11 兔子洞，改用公开 purgeable 载体）**：① **判决性外部证据**：`rowanwang67` 固定 GVA 普查文档自述"GPU 在池 ctx ASID 下真实访存的载体（第一块拼图）**仍未证明打通**"，且其 `sel 11` 实测全为 `kr=0` 但 **`o0=2/4`**（非成功）⇒ **S21 把"mode 5 = make-resident"当已验证事实是错的，我在追一个上游自己都没落地的接口**。② **本机静态解出 sel 11 真实 ABI**（符号表给签名：三参数带输出指针；入口 `0xa09ae98` 校验 `w1!=0`/`x3!=0`/mode∈**1..6**；mode 5/6 走特殊分支；包装层 `0xa07c520` 读 structureOutput；两张分发表按 `[uc+0x103]&1` 选择、步长 0x18、56 项）——但 `resident_fix` 补齐 structureOutput 扫 mode 1..6 **仍全 `0xe00002c2`**，故停止追该兔子洞。③ **第一性原理重定载体**：需要的性质是"**可拆除/可恢复的 GPU 映射**"，普通 `MTLBuffer` + **公开 `setPurgeableState:`**（Empty/NonVolatile）即提供，无需猜 ABI/entitlement/裸资源。④ **被忽略的数据**：裸 sel 8 自然 GVA 在 **1 TiB 区**且读侧 `other=49`（有真实数据），固定 GVA 128 GiB 区全 0 ⇒ 疑为 **ctx 地址空间归属错配**而非驻留。⑤ **解锁后三轮真机跑通**：Shared 存储 + `Empty` **不拆 GPU 映射**（`emptyDropped=0` 是**载体选错**不是探针失明）；Private + 作用域 pool 同样不拆；**T1/T2 GVA 同址 = LIFO 复用 ⇒ 释放确已发生**。⑥ **★ 判决一：探针非失明**——`va_reuse` Q1 释放 A、B 复用同一 VA 后读该址 **旧金丝雀 0/64、新 64/64** ⇒ S21 原语升级为**经已知周期校准的可信测量工具**。⑦ **★ 判决二：释放后映射存活 ≥10s**（Q2 八个时间点全 STILL MAPPED、零 fault），本机存在 `GARTReclaimInterval`/`iogpu_gart_interval_ms` 周期性回收参数 ⇒ 用户态对象生命周期与 GPU 页表拆除**解耦且延迟远大于 500ms**。**边界**：GART 延迟回收是设计行为，非 UAT 漏洞证据，未触及窗口 ctx=64 的 EP7 路径、无跨属主数据。详见 [SPTM_SESSION22_PUBLIC_PURGEABLE_CARRIER_2026-12-29.zh-CN.md](SPTM_SESSION22_PUBLIC_PURGEABLE_CARRIER_2026-12-29.zh-CN.md)。
+（外部细粒度资料驱动 —— "干净且能读内存"瓶颈已解决）**：① **第一性原理纠正瓶颈表述**：「干净」由**命令流来源**决定、「读内存」由**数据指针来源**决定，两者**正交**，可分别满足；S20 把它们塞进单一载体是 S19 错误的复发。② **外部终审（Kurt-228 `agx_queue_execution.md` §8.6）**：device command stream 语法只存在于 AGXMetal 编码器，kext 只校验边界 ⇒ **裸 sel 25 手工流永不执行，停止解 id=2/id=4 布局**。③ **★ 瓶颈解决**：`metal_fuzz.swift` 证实 argument buffer `.pointer` 槽即**裸 GPU VA**（`encodedLength=8`，偏移 0）。用合法编码器生成流 + 提交前改写那 8 字节 ⇒ **`argbuf_gva` P2 判决 256/256 读到另一 buffer、hitA=0、status=4、recDelta=0**，**干净任意 GVA GPU 读原语成立**，无需新命令 ID/entitlement/KRW。④ **★ 新性质**：`gva_reach` 证明未映射地址**读 0 且不 fault**、事后对照全好 ⇒ **非破坏性 GPU 侧映射探针**，填补 S20 记录的观测缺口。⑤ **纠正误判**：`xowner_arg` 的 `foreignHits=184320` **不是跨属主**——24 连接同进程同 device、GVA 同连续 arena，属同属主正常访问。⑥ **仍未闭合**：裸固定 GVA 驻留（`sel 11`/`sel 52` 在 G18P 全拒，四条路径 bestHit=0），窗口测量卡在驻留而非读原语；真跨属主需独立进程。详见 [SPTM_SESSION21_ARGBUF_GVA_BOTTLENECK_RESOLVED_2026-12-29.zh-CN.md](SPTM_SESSION21_ARGBUF_GVA_BOTTLENECK_RESOLVED_2026-12-29.zh-CN.md)。
 （消除两大测量污染，建立可信阴性；修正 S18 对 id=2 的错误断言）**：① 审计发现**全项目零 `sel 11` 调用**且裸 GVA 读绕过 Metal 驻留追踪 ⇒ 此前 `hits=0/64` 属**不可信阴性**（驱逐/fault 污染无法排除）。② **解法用性质而非载体**：普通 Metal buffer + 真实 Metal 提交保持驻留、N 队列 SignalEvent 干净施压。**实测 40/40 有效基线、1280 次零失败提交、zeroReads=0、双向零串台、recDelta=0 ⇒ 可信阴性，假阴性嫌疑排除**。③ 固化纪律：**每轮前置基线校验 + 丢弃无效轮**，污染分离统计。④ 裸 backing 60/60 完好，但**CPU backing 不被驱逐清零，故 GPU 侧隔离仍未测**。⑤ **`sel 11` 非 G18P purgeable 接口**（300 组 ABI 穷举否定），但不阻塞目标。⑥ **修正 S18**：id=2 的 handle **不在 cmd+8**（照抄 SignalEvent 布局导致无效句柄阻塞 10.76s），换 cmd+12 即快返回；但 `wait_clean` 反证**阈值 -1 仅 8µs、步进 40 次无双峰** ⇒ 该布局不产生等待语义，**真实 threshold 字段仍未解出**，不得当作移植成功。⑦ **当前唯一瓶颈：缺"干净且能读内存"的 GPU 命令**。详见 [SPTM_SESSION20_TRUSTWORTHY_NEGATIVE_2026-12-29.zh-CN.md](SPTM_SESSION20_TRUSTWORTHY_NEGATIVE_2026-12-29.zh-CN.md)。
 （第一性原理重审 —— 修正 Session 18 的机械结论，并发现 Session 16 取证位置有误）**：① **占槽与干净正交**：占槽源于队列/描述符创建+`pool_alloc`，干净源于命令内容合法；A15 事件等待的价值是"完成条件用户态可控"而非 65540 这个数字，载体可替换。② **★ 发现 Session 16 查错函数**：ctx 由**提交 prepare 链**（`0x84cc1f8`/`0x8583430`/`0x858ef00`，写 `+0x154`）分配，而 `AGXBlockFence`（`0x84eabd8`/`0x84ead00`）只**消费** ctx；Session 16 查 fence 得出"SignalEvent 不占槽"取证位置有误。③ **ctx 是队列级资源**，type 取自队列创建配置（`[obj+0x810]+0x18` → `queue+0x984`），与命令内容无关。④ **真机：512 队列 × 干净 SignalEvent 全部成功、零重启**（B 64/64、C 64/64、D 512/512），是可复用的干净批量提交原语；但**按自设否证判据（池耗尽 `pool+0x1c=1`/返回 -1）占槽仍未证明**，36 组队列类型扫描亦无信号。⑤ 缺口：无 KRW 无法直读 `queue+0x154`，需先静态查清 `sel 6` 配置字段。详见 [SPTM_SESSION19_FIRST_PRINCIPLES_QUEUE_CTX_2026-12-29.zh-CN.md](SPTM_SESSION19_FIRST_PRINCIPLES_QUEUE_CTX_2026-12-29.zh-CN.md)。
 （公开"干净占槽"配方移植 T8150 实测 —— 判定不可移植）**：① 情报发现 A15 上用**事件等待 `65540` + 步进阈值 + 即时信号**做到 23,320 次零重启，本轮移植到 Air 独立验证。② **实测 G18P 只接受内核命令 id 2/3/4**，`65540` 一律 `o0=10`，且**八种 command_size 全拒**（排除长度写错）；id=3 是 SignalEvent，**id=2 恒阻塞 ~10.756s 固定超时**（即使 15ms 后即推事件到 T 也不返回）⇒ 非阈值等待。③ **结论：配方不可移植，Session 17 的"占槽 vs 干净"互斥在 T8150 依然成立**；本轮所有 delta=0 均发生在命令被拒或探针超时前提下，**不构成干净占槽成功**。④ 两处实现修正：事件句柄须读 `MTLSharedEvent+8`（`sel 28` 本机不支持）；**`sel 25` 在 T8150 同步阻塞**，"提交后再信号"必自死锁，须预置并发信号器。详见 [SPTM_SESSION18_T8150_PORT_OF_CLEAN_POOL_RECIPE_2026-12-29.zh-CN.md](SPTM_SESSION18_T8150_PORT_OF_CLEAN_POOL_RECIPE_2026-12-29.zh-CN.md)。
@@ -65,76 +66,4 @@
 | `SPTM_SESSION19_FIRST_PRINCIPLES_QUEUE_CTX_2026-12-29.zh-CN.md` | **占槽/干净正交**；修正 S18 机械结论；**S16 取证位置有误（fence 消费 vs 提交分配）**；ctx 为队列级；512 队列干净批量提交原语；池耗尽判据 `pool+0x1c`；占槽仍未证明 |\n| 文件 | 关键结论 |
 | `SPTM_SESSION20_TRUSTWORTHY_NEGATIVE_2026-12-29.zh-CN.md` | **可信阴性建立**（40/40 基线、zeroReads=0、1280 干净提交）；驻留/fault 双污染消除法；基线校验纪律；`sel 11` 非 G18P 接口；**修正 S18 对 id=2 的断言**；瓶颈=缺干净读内存命令 |\n| --- | --- |
 | `SPTM_SESSION21_ARGBUF_GVA_BOTTLENECK_RESOLVED_2026-12-29.zh-CN.md` | **★ 干净任意 GVA GPU 读原语**（argument buffer `.pointer` 槽=裸 GPU VA，P2 256/256、零 fault）；**非破坏性 GPU 侧映射探针**（未映射读 0 不 fault）；外部终审停止解命令 ID；纠正 xowner 跨属主误标；驻留仍未打通 |\n| `A1_T8150_SPTM_ENDPOINTS.zh-CN.md` | T8150 `sptm.bin` 逐指令核对：UAT 14 端点表、G 结构、H 交接页布局与**本机独有门控修正**（见 §2.3） |
-| `A2_AGX_IOUAT_ABI.zh-CN.md` | `iommu_ioctl` 虚表、`0xbee0–0xbee7` 命令归属、AGX 调用链与 T8150 专用 `prepareFWUnmap` 3GB VA 窗口 |
-| `B_DATA_ONLY_AND_SPTM_BYPASS_AUDIT.zh-CN.md` | 非 SPTM data-only 路径审计：哪些能纯文件达成，哪些绕不开 SPTM/AMFI；`SemiJB27` 核查结论 |
-| `M9_MTE_PROCWALK_ROOTCAUSE.md` | `allproc` 遍历触发 MTE tag check panic 的真正根因（`cleanRead` 太慢导致链表节点释放重分配）与安全遍历规则 |
-| `COORD_BOARD_ARCHIVE_2026-12-27.md` | 多会话并行协调板完整存档（含各线实时纠错记录，避免重复踩坑） |
-
-### 1.3 代码与证据目录
-- `research/sptm_probes_2026-12-29/`：**Session 13–15 探针归档**（`sc_fullflat` / `steal_verify` / `tlb_oracle` / `dt_keys2` / `signal_steal` / `gpu_stats` / `unmap_race`；`pool_o1` 见 `sptm_probes_2026-12-28/`）+ `HANDOFF.md`（含已否定路线与剩余缺口）；证据在 `docs/evidence/2026-12-29/`。
-- `research/sptm_context_pool_2026-12-27/`：Path B / `stale_tlb_oracle` / `poc53` / `steal_gart` Stage 2 源码与真机日志。
-- `research/sptm_offline_candidates/`：候选 A（区分 stale hit 与 VA 复用假阳性）与候选 B（context rebind 对照）离线 Metal 探针模块及 Mac 基线说明。
-- `research/stage1_uat_env/`：`UATEnvProbe` 与 `MetalLoadGen`（已在 `com.example.devprobe` 槽位真机跑通，15ms 退出码 0；证明沙盒内 `IOServiceOpen(IOGPU, clientType=1)` `kr=0`，sel 2/3/4/5 均可达，但 IOKit 过滤了 DT `sgx` 属性）。
-- `research/early_uat_unmap_evict/` + `docs/evidence/2026-12-27/sptm_early_uat/`：14:30–15:30 早期 unmap / evict / rebind / V3 / raw-SEL 探针源码与 35 份真机日志（当前测试形态下 stale hit 均为 0，部分日志 `signal 15` 为外部主动终止）。
-- `docs/cyanide-port/`：Cyanide 2.0 移植到 `iPhone18,4/24A437` 的脚本、M9 根因报告、3 份代表性 panic 日志与 12:15 无 bulk 自检通过日志。
-- `patches/2026-12-27/`：
-  - `terminus-air_unstaged_devprobe_and_rc.patch`：worktree `/private/tmp/terminus-air` 中尚未提交的 `jb_probe.m` / `duo_milestone.m` 改动（`--rc-dp-small`、AMFI gate 探针、DevProbe spawn 矩阵等）。
-  - `cyanide-terminus_local_pbxproj.patch`：Cyanide 本地工程文件改动（bundle id、去 appex 嵌入），刻意保留在源码仓库外，单独归档。
-
----
-
-## 2. 关键技术事实（已核实，供后续接手直接使用）
-
-### 2.1 KRW 与 RemoteCall（24A437 已验证）
-- `allproc` 未 slide 静态 VA：`0xfffffe000b7f8840`（XPF 独立交叉验证一致）。`proc_le_next=0x0`、`le_prev=0x8`、`pid=0x60`(低 32 位)、`p_name=0x56d`、`proc_pid_hash_link=0x78`（**不是** iPhone19,x 的 `0xa0`）。
-- 线程偏移与 Cyanide H18 分支一致（21 项全对：`t_tro=0x420`、`ast=0x43c`、`mach_exc` `0x3c0/0x3c4/0x3c8`、`task_exc_guard=0x614` 等）。
-- 借权 `dtdeviceinfod`（uid=0）执行 `/sbin/mount` 成功；`DevProbe` 正式开发签名从 `dtdeviceinfod` spawn `rc=0` 但被沙盒 `execve` hook 杀（`SIGKILL`）。下一步若走此路需从 `launchd`（pid=1）发起（但 launchd RemoteCall 有看门狗风险，Blu3Jay74 的“非主线程异常端口劫持 + data-only”思路尚未公开代码）。
-
-### 2.2 MTE 与 ANE sealed read 铁律
-- 24A437 不支持 socket carrier（仅 `24B156` 实现）；未开持久 bulk 时唯一读路径是 ANE `cleanRead`（单 qword 约 5.4–14 秒）。
-- 指针 bits 59:56 会作为 `aned` CPU load 的 MTE tag；`xpaci` 剥 tag 救不了跨 granule 读取。遍历链表必须先验 `(uint32_t)pid <= 65536` 再读 `p_name`，`p_name` 按 `0x568/0x570` 对齐读。
-- `-TerminusNoBulk` 在 Cyanide 中须配合显式 CLI 参数启动；iOS 会后台预热 App，手动点 GUI 或 `devicectl` 参数解析（须加 `--` 或改 plist）都踩过坑。
-
-### 2.3 UAT / SPTM 在本机（T8150 24A437）的硬事实与纠错
-- UAT 处于启用且 Private Mode（DT `agx-address-space-mgmt-mode=1`、`issue-gmmu-tlbis-at-retype=1`；缺 `gfx-handoff-base` 属 iBoot 运行期注入）。
-- **A1 逆向对社区报告的重要修正**：本机 `sptm.bin` 存在静态恒为 1 的字节 `0xfffffff02709c319`（全二进制无写 0 路径），控制 H 交接握手门控：
-  - `ep6 PREPARE_FW_UNMAP_BEGIN` 入口直接 `return 0`（空操作）。
-  - **`ep7 PREPARE_FW_UNMAP_CONTINUE` 单独调用会因入口 `tbnz` 直接触发 `uat.c:2626` panic**。
-  - `ep9` 跳过 phase 3 的 H flush 槽握手（因此外部报告里的 `uat.c:3460` Oracle 在 gate=1 时不可达），但 `unmap` 内**仍额外发射私有 GMMU 物理地址失效指令 `0x20132b` / `0x201401`**（仅 `dsb` 不等 GPU 完成，且 `context_id==0xffff` 时只跳过 CPU TLBI 不跳过这条私有指令）。
-  - `ep11 REMOVE_CTX_ID` 跳过 `flush_state != 0`（3623）与 `active_ctx_id`（3705）检查。上下文池偷槽走 `registerContextID(-1)` → PPL ioctl `0xbee1` → ep11，把受害 GART `context_id` 置 `0xffff` 且保留 PTE。
-- **T8150 `prepareFWUnmap` 特殊 VA 窗口是 `[0xFFFFFC20C0000000, 0xFFFFFC217FFFFFFF]`（3GB）**，绝不可套 A15 的 `0xFFFFFFA0...` 常量。
-- **IOUAT 32 槽延迟批队列**：`IOUAT::unmap` 只入队（`this+0x40`，count 在 `+0x540`），满 32 或 `commitUnmaps` 才真正发 ep8/ep9。ep10/ep11 在同一把锁内先 `commitUnmaps` 再发 SPTM。
-
-### 2.4 iOS `clientType=1` Table A ABI（真机验证过的坑与配方）
-- 分发器校验结构：`Table A` 每项 24B `{fn, sInCnt, stInSz, sOutCnt, stOutSz}`，`structureOutput` 调用 `sOutCnt` 必须为 **0**，`stOutSz` 必须精确匹配（如 `sel 6` 建队列 `stInSz=0x410, stOutSz=16`）。`0xe00002c2` 多为这一层校验拒绝，未进 handler。
-- iOS 选择子表与 macOS `IOGPU.framework` 表**完全不同**（Mac 上 sel 7 建队 / sel 9 建资源不能搬到 iOS）。iOS 实测：`sel 6` 建队、`sel 7` 删队、`sel 8` 建资源（`stInSz=0x68`，长度在 `+0x48`；`stOut+0` 是 GPU VA、`+8` CPU 地址、`+0x24` rid，插 `+0x10` 命名空间）、`sel 9` 删资源。
-- `sel 25` 提交可用配方（70/70 `status=0`）：`sel 6` → `sel 14`（`sIn={0x100,0x28}` 建 nq）→ `sel 24`（`{qid,nqId}` 绑定，写 `queue+0x428`）→ `sel 12`（`sIn={1,0x10000}`，rid 在 `stOut+0xc`，插 `+0x78` 命名空间）→ `sel 25`（`sIn={qid,0,1,0x40}`，64B 记录 `u32[0]=u32[1]=rid`，`sOutCnt=1` 标量返回 status）。
-- `sel 25` 的下游链：队列 `vt+0x118`（`0xa0ae008` 资源查找）→ worker `0xa0ab3b4` → 描述符分配 → `desc vt+0x90`（prepare，典型 `0x84cc1f8`，`0x84cc450` 调 `pool_alloc` `0x8507d38`）。
-- `pool_release`（`0x85080c4`）**仅当 `pool->full_flag(+0x1c)==1` 时**才把 refcount=0 的槽回收进 `free_stack`，否则 GART 保留 `m_contextID` 且 `refcount=0`——这正是池满偷取分支选目标的稳态来源。
-
----
-
-## 3. 已排除 / 已证伪的方向（不要重走）
-1. **直接写 `ucred` / `proc_ro` / `label` 提权**：RO zone / SPTM 页表只读，EL1 写必 panic（Data Abort permission fault）。A2 `zalloc_ro_mut`/`sprr_pperm_el1` 路径也被 XNU 27.0 源码排除（`pmap_ro_zone_prepare_write` 为空）。
-2. **Development 证书重签 / `/var/jb` 路径绕过 exec**：均拦在 Sandbox `hook..execve`（仅允许 launchd spawn 非 trustcache 二进制）。
-3. **公开 SPTM PoC 误认**：`asuka4scape` 系列只是 TTBR0 用户态只读页 PTE 竞争；`Cinder27` 是 diff/测试工具箱非可用 PoC；`leinn32`/`SlGJNF`/`IvanIVGrozny` 对 27.2b3 补丁的分析本身有寄存器误标（`S3_3_C4_C2_1` 实为 DAIF）和 selector 归属误判（AGXDeviceUserClient vs AGXArmFirmwareASC），引用前须核对本报告与 A1。
-4. **`sel 9` 删资源后旧 VA 可读**：已被 B0 复用同 rid 同 VA 实验证伪为缓存池复用。
-5. **66 个多实例 `MTLDevice` 提交原生 compute CB 占池**：`Stage 2A` 首个实例 CB 提交即用户态 `SIGSEGV`（`AGXMetalG18P` 崩，非内核 panic），该用法已放弃。
-6. **直接在 `context_id=0xffff` 的老 GART 上重提交**：会重新触发 `pool_alloc` 把 `m_contextID` 改回有效 ctx，破坏偷槽状态。Stage 2F 末尾的 resubmit 犯过这个错，后续验证偷槽后**禁止对受害 GART 重提交**。
-
----
-
-## 4. 下一步优先待办（接手顺序建议）
-1. **离线核实 `sel 25` `status=0` 路径**：确认最小 64B CB 记录是否真走到 `0x84cc1f8` prepare 并调用 `pool_alloc`（还是空 CB 早退）；核对 GART `vt+0x128` setter 槽位（候选 `0x857e9dc` / `0x857e9e8`）。同时观察 `pool->full_flag` 何时被置 1。
-2. **小规模占槽/偷槽可观测验证（2~3 连接起步，勿直接猛开 64）**：找用户态可观测的指标（或 KRW 只读 `accel+0x13838` 池状态与 `GART+0x230` `m_contextID`，注意 MTE tag 与读取速度限制，最好在稳态单次读）确认偷槽发生。
-3. **偷槽成功后的 unmap 触发**：对 `old_gart`（已变 `context_id=0xffff`）走 `AGXSecureGart::unmapFromThisGart`（原生支持 `m_contextID==-1`，跳过池 refcount 与 ep7，走 `IOUAT::unmap` + `commitUnmaps` 的 ep8/ep9），再用**非 Metal 资源管理器干扰**的只读 oracle 验证残留（注意 A1 指出的 `ep9` 私有 GMMU 物理失效指令，需结合 F1 异步窗口而非单靠 `ctx=0xffff`）。
-4. **Cyanide 线**：PR `kolbicz/Cyanide-terminus#13`（`9ea0a6c`）已开放未合并。若要继续非 SPTM 的 SpringBoard 内存 tweak，需先修 `cleanRead` 慢导致的遍历超时（M9 规则）或在安全条件下重开持久 bulk（修 tag 传播）。
-
----
-
-## 5. 本地持久备份位置（不在仓库中的大文件）
-- 本机目录：`/Users/redacted/Research/ADAM-SPTM-2026-12-27/`
-  - 包含 `/tmp/sptm_parallel/COORD_BOARD.md` 原版快照、`PATH_B_CLOSURE.md`、A1/A2 反汇编辅助 Python 脚本、`raw_iogpu` 用户态探针源码、外部社区仓库 README 快照与 HPI SPTM 论文 PDF（`arXiv:2510.09272`）、`retype_t8150.asm` 片段、Cyanide 其他测试脚本，以及本地 git bundle（`patches/branches/terminus-air_branches.bundle`，含 `air-24a437-profile`、`air-27-bootstrap`、`air-27-public-docs`、`air-27-amfi-probes-wip` 分支）。
-- 未纳入归档的大体积原始文件仍留在 `/tmp`（未删除，但重启可能丢失）：
-  - `/tmp/sptm_research/sptm.bin` / `sptm.asm`（T8150 24A437 SPTM 固件，从 IPSW 提取，可按需重提）
-  - `/tmp/sptm_parallel/t8150_textexec.macho`（48MB kernelcache `__TEXT_EXEC` 切片）与 `agx_userspace/`（345MB 反汇编文本，可用脚本重新生成）
+| `SPTM_SESSION22_PUBLIC_PURGEABLE_CARRIER_2026-12-29.zh-CN.md` | **放弃 sel 11**（上游自述未打通）；sel 11 真实 ABI 与两表结构；改用公开 purgeable 载体；**★ 探针经 LIFO 重分配校准确认非失明**（旧0/64 新64/64）；**★ 释放后映射存活≥10s**；GART 周期回收参数 |

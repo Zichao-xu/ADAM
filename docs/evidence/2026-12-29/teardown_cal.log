@@ -1,0 +1,20 @@
+TEARDOWN_CAL begin — controlled teardown with PRIVATE storage
+GATE control hit=64/64 st=4 rec=967
+T1 private GVA=0x10000058100 blitStatus=4
+T1 resident: hit=64 zero=0 other=0 st=4
+T1 Empty old=2
+T1 after Empty: hit=64 zero=0 other=0 st=4
+T1 VERDICT: residentOK=1 evicted=0 -> private+Empty still did not evict on this build
+T1 post-control hit=64
+T2 victim GVA=0x10000058100 pre-release hit=64 zero=0 other=0
+T2 +0ms hit=64 zero=0 other=0 st=4 STILL READABLE
+T2 +1ms hit=64 zero=0 other=0 st=4 STILL READABLE
+T2 +10ms hit=64 zero=0 other=0 st=4 STILL READABLE
+T2 +100ms hit=64 zero=0 other=0 st=4 STILL READABLE
+T2 +500ms hit=64 zero=0 other=0 st=4 STILL READABLE
+T2 stale-readable 5/5
+T3 pressure alloc 64MB private = ok
+T3 after pressure: hit=64 zero=0 other=0 st=4 still stale
+FINAL control hit=64 st=4
+FINAL recovery=967 totalDelta=0
+TEARDOWN_CAL done

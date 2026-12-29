@@ -1,0 +1,16 @@
+RESIDENT_FIX begin — correct sel11 ABI (structureOutput REQUIRED, mode 1..6)
+GATE control hit=64/64 st=4 rec=967
+sel8 kr=0 gva=0x2000000000 cpu=0x10d65c000 rid=1
+PRE  raw GVA read: hit=0 zero=64 other=0 st=4
+sel11{rid,1} +structOut: kr=0xe00002c2 out=0 outSz=32 lat=3.0us
+sel11{rid,2} +structOut: kr=0xe00002c2 out=0 outSz=32 lat=1.0us
+sel11{rid,3} +structOut: kr=0xe00002c2 out=0 outSz=32 lat=2.0us
+sel11{rid,4} +structOut: kr=0xe00002c2 out=0 outSz=32 lat=1.0us
+sel11{rid,5} +structOut: kr=0xe00002c2 out=0 outSz=32 lat=1.0us
+sel11{rid,6} +structOut: kr=0xe00002c2 out=0 outSz=32 lat=2.0us
+BEST mode=-1 hit=0/64
+VERDICT: ABI accepted=no but raw GVA still not GPU-readable (bestHit=0).
+         If accepted-but-zero, the remaining gap is address-space/context,
+         not the sel11 ABI. Do NOT claim residency.
+FINAL recovery=967 totalDelta=0
+RESIDENT_FIX done

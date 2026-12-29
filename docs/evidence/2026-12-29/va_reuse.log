@@ -1,0 +1,19 @@
+VA_REUSE begin — is the oracle blind, and how long does a freed VA persist?
+GATE control hit=64/64 rec=967
+Q1 A GVA=0x10000058100 resident hit=64 zero=0 other=0
+Q1 B GVA=0x10000058100  reuse=YES (LIFO)
+Q1 read old VA: asCAN_A hit=0 | asCAN_B hit=64 zero=0 other=0 dst0=22220000
+Q1 VERDICT: ORACLE NOT BLIND — it tracks reallocation at the same VA
+Q1 post-control hit=64
+Q2 victim GVA=0x10000058100 pre-free hit=64 zero=0 other=0
+Q2 +0ms hit=64 zero=0 other=0 st=4 STILL MAPPED
+Q2 +10ms hit=64 zero=0 other=0 st=4 STILL MAPPED
+Q2 +100ms hit=64 zero=0 other=0 st=4 STILL MAPPED
+Q2 +500ms hit=64 zero=0 other=0 st=4 STILL MAPPED
+Q2 +1000ms hit=64 zero=0 other=0 st=4 STILL MAPPED
+Q2 +2000ms hit=64 zero=0 other=0 st=4 STILL MAPPED
+Q2 +5000ms hit=64 zero=0 other=0 st=4 STILL MAPPED
+Q2 +10000ms hit=64 zero=0 other=0 st=4 STILL MAPPED
+Q2 VERDICT: firstDrop=-1ms -> freed VA stayed mapped through 10s (GART reclaim is periodic/long)
+FINAL recovery=967 totalDelta=0
+VA_REUSE done

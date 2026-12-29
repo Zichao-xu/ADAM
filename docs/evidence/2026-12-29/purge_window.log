@@ -1,0 +1,21 @@
+PURGE_WINDOW begin — public purgeable carrier + clean GVA oracle
+GATE control hit=64/64 st=4 rec=967
+A target GVA=0x1000001d000 (ctrl=0x1000001cd00)
+A resident: hit=64 zero=0 other=0 st=4
+A setPurgeableState(Empty) old=2
+A after Empty: hit=64 zero=0 other=0 st=4
+A setPurgeableState(NonVolatile) old=2
+A after NonVolatile: hit=64 zero=0 other=0 st=4
+A ORACLE CALIBRATION: residentOK=1 emptyDropped=0 restoredOK=1 -> oracle did NOT observe the purgeable cycle; treat later negatives as unproven
+A post-control hit=64 st=4
+B victim GVA=0x1000001d200 pre-release hit=64 zero=0 other=0
+B +0ms hit=64 zero=0 other=0 st=4 STILL READABLE
+B +1ms hit=64 zero=0 other=0 st=4 STILL READABLE
+B +10ms hit=64 zero=0 other=0 st=4 STILL READABLE
+B +100ms hit=64 zero=0 other=0 st=4 STILL READABLE
+B +500ms hit=64 zero=0 other=0 st=4 STILL READABLE
+B stale-readable 5/5 after release
+C after churn alloc+commit: hit=64 zero=0 other=0 st=4 still stale
+FINAL control hit=64 st=4
+FINAL recovery=967 totalDelta=0
+PURGE_WINDOW done
