@@ -1,0 +1,10 @@
+REMAP_SPAN begin — translation coherence across same-VA remap
+GATE control hit=64/64 rec=967
+S1 k=9 ctrl=64 recDelta=0
+S1 k=19 ctrl=64 recDelta=0
+S1 k=29 ctrl=64 recDelta=0
+S1 k=39 ctrl=64 recDelta=0
+S1 SUMMARY rounds=40 reuse=39 coherent=40 staleAll=0 TORN=0 zero=0 firstVA=0x10000058100 lastVA=0x10000058100
+S2 SUMMARY reads=800 writerRounds=200 canA-only=598 canB-only=13 TORN=0 zero=189 other=0 va=0x10000058100
+FINAL ctrl=64 recovery=967 totalDelta=0
+REMAP_SPAN done
