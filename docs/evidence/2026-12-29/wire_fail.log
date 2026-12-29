@@ -1,0 +1,15 @@
+WIRE_FAIL begin — force wire-budget failure to engage reclaim
+W1 recommendedMaxWorkingSetSize=8192MB hasUnifiedMemory=1
+GATE ctrl=64 rec=967
+V GVA=0x10000058100 pre hit=64
+W2 held 96 x 32MB = 3072MB
+W2 mega-commit 3072MB cb.status=4 err=none
+W2 recDelta=0
+W2 pressure done held=96 chunks failAt=-1MB cbErr=0
+W3 +0ms V hit=64 zero=0 other=0 st=4 MAPPED
+W3 +500ms V hit=64 zero=0 other=0 st=4 MAPPED
+W3 +1500ms V hit=64 zero=0 other=0 st=4 MAPPED
+W3 +3000ms V hit=64 zero=0 other=0 st=4 MAPPED
+W3 VERDICT firstDrop=-1ms
+W4 post-release V hit=64 zero=0 other=0
+FINAL ctrl=64 recovery=967 delta=0

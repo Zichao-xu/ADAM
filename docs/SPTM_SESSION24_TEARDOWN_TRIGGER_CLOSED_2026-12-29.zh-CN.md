@@ -85,3 +85,29 @@ S23 S2 的 189/800 零读发生在 **free→realloc 复用同 VA** 的并发窗�
 1. 静态追 `+0x1d8` bit6 的置位者与 0xe0000310/0xe0000250 的产生路径，找用户态可达的触发器。
 2. 若触发器可达：在错误路径入环后测真实延迟拆除窗口（此时静态 1s 预期才可检验）。
 3. Metal 连接句柄：评估 AGXMetal 私有 ivar / mach port 枚举两条路线的合法性与成本。
+---
+
+## 6. 补遗（21:3x，用户三问驱动）：秒级检索补做 + 海纳百川新源 + wire 触发器三轮
+
+### 6.1 秒级 gh 检索（12:30 UTC 实测）
+- `created:>2026-12-29T11:00:00Z` 新建 SPTM 仓库：**0**。
+- `pushed:>2026-12-29T11:30:00Z` TLBI/UAT/IOGPU：仅 WHO tng-cdn-uat（无关）。
+- 五仓库 Events 秒级：lara-f2 12:25:10 Watch / 12:22:20 IssueComment（ivydisorder：1.0.26 绕 3 app 限制，iPhone 17 Pro 27.0.1）；Cyanide 12:23:54 新 issue #212（iPhone14,5 27.0b3 设备报告）；sptm-lab / rowanwang67 无新 Push。
+- 今日新 issue 切片：seLe4n #1310（11:31）**发起核在自身 TLBI flush 前离开已退役地址空间**——seL4 微内核的 TLBI 竞态修复，与 UAT Dekker 修复同构，方法论旁证（非 Apple 代码）。
+
+### 6.2 海纳百川：三个此前未覆盖的 T8150/Air 仓库
+- **`premkumar0184/apple-agx-gpu-g18-re`**（G18P clean-room 规格，27.2 24B119）：★ 高价值。`agx_driver_dispatch_spec.json` 明确 **`fGARTCollectorLock: Controls dynamic memory deallocation and page table reclamation`**——已用本机 24A437 字符串表核验存在（`0xfffffe000799f405`）。另给出 IOGPUFamily 162.16.1 / AGXG18P 362.5 版本锚点与 RTBuddy 双核 UAT 页表布局。
+- `WhiteCat2333/Fluidity-Air`、`Cheese333334/gravity-air`：Air 适配项目，无 SPTM 新机制。
+- 由 fGARTCollectorLock 线索在本机定位 **`IOGPUScheduler::freeToWireMemory`**（`0xa095f80`，字符串签名确认）与 `gart_collector_disable_count` 门控。**wire 失败 → freeToWireMemory → 同步回收 0xa077528 或错误钩子入环**——S24 错误路径钩子的上游语义闭合。
+
+### 6.3 wire_fail 三轮（触发器 hunt）
+- v1 64MB 递增持有：3GB 时 jetsam signal 9（进程内存限，非 wire 失败）。
+- v2 单 buffer 512MB/1GB 提交：全 status=4 成功；2GB alloc 再 jetsam。
+- v3 **96×32MB=3GB 单提交 useResource mega-commit**：status=4、err=none、recDelta=0；V 在压力下 +0/0.5/1.5/3s 全 MAPPED，释放压力后仍 MAPPED。
+- ⇒ **3GB 单提交未超 kernel wire 预算**（8GB 设备 recommendedMaxWorkingSetSize=8192MB）；wire 失败触发器尚未命中。jetsam 先于 wire 预算到达是用户态硬约束。
+- 诚实边界：本轮未触发回收机构，不得声称窗口结论；但"正常路径无拆除"再获一组独立阴性。
+
+### 6.4 三问自评
+- **秒级检索**：S24 开头做过 Events 秒级，但 created/pushed 秒级切片是本轮补做——已补，0 新仓库是真实结果。
+- **第一性原理**：贯彻。S24 把"窗口多长"重构为"谁触发拆除"，本轮再追到 wire 失败上游；每次静态推断都经真机否证/确认（设备级表假说被 rid 序列推翻即例）。
+- **海纳百川**：此前漏掉 premkumar0184 的 G18 clean-room 规格（非越狱圈、纯架构逆向），本轮纳入并直接产出 fGARTCollectorLock→freeToWireMemory 关键链。教训：检索面不能只盯越狱仓库，架构逆向/微内核/驱动审计都要覆盖。
