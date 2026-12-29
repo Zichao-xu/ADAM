@@ -222,3 +222,11 @@ gmmu-tlbi-verification-bit   : 0
 
 ### 14.4 下一步边界
 PTE 落地需要系统级回收压力（16e Run 193 的场景）。要复刻只有两条路：①等设备进入真实内存压力（后台挂着大 app 再跑）；②内核侧 PA witness（无 KRW 不可得）。deadline 视角：本轮把"churn 量级不足"也钉成数据，交付链又闭合一格。
+
+---
+
+## §15 压力版 N3R：304MB 系统挤压下仍零落地（00:14，S31）
+
+- 304MB 进程内压力（jetsam 安全值）+ 双线程 PT churn + 8 轮 detach 竞态：**PTE-like 0/480、OTHER 0/480**（R0/R1 magic→zero 常规时序，R2–R7 300ms 全 magic——拆除被负载拖慢的模式与 §14 完全一致）。
+- 判决：进程内 300MB 级压力 + 用户态 churn 仍不足以触发原物理页 retype。至此 S26(v1 jetsam/56MB)、S30(纯 churn)、S31(304MB+churn) 三个量级全部钉过——**用户态单进程可制造的最大压力与 retype 触发之间确认存在结构性缺口**（需要全系统多进程内存耗尽，或设备真实后台负载——单 app 进程内存上限 ~1-2GB 先于系统 retype 触达）。
+- 攻击剧本状态不变：stale 窗口（负载可拉宽）+ trust-based retype + 全部触发器就绪；落地缺口收敛为"系统级内存压力"一个变量，超出单 app 可控范围。
