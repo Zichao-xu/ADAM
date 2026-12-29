@@ -1,0 +1,55 @@
+MTL4_DETACH begin - swarm 5.1 decisive experiment on T8150
+ctrl v0 gpuAddress=0x1000001cd00
+V1 victim pre-release (raw read) hit=64 zero=0 other=0 w0=11110000 w1=11110001
+V1 GATE OK — victim readable via MTL4 raw
+V2 released; tight reads (no spray yet)
+V2 +0ms hit=64 zero=0 other=0 w0=11110000 w1=11110001
+V2 +2ms hit=64 zero=0 other=0 w0=11110000 w1=11110001
+V2 +10ms hit=64 zero=0 other=0 w0=11110000 w1=11110001
+V2 +50ms hit=64 zero=0 other=0 w0=11110000 w1=11110001
+V2 +100ms hit=64 zero=0 other=0 w0=11110000 w1=11110001
+V2 +250ms hit=64 zero=0 other=0 w0=11110000 w1=11110001
+V2 +500ms hit=64 zero=0 other=0 w0=11110000 w1=11110001
+V2 +1000ms hit=64 zero=0 other=0 w0=11110000 w1=11110001
+V3 t=100ms hit=0 zero=0 spraytag=64 other=0 w0=51510000
+V3 t=200ms hit=0 zero=0 spraytag=64 other=0 w0=51510000
+V3 t=300ms hit=0 zero=0 spraytag=64 other=0 w0=51510000
+V3 t=400ms hit=0 zero=0 spraytag=64 other=0 w0=51510000
+V3 t=500ms hit=0 zero=0 spraytag=64 other=0 w0=51510000
+V3 t=600ms hit=0 zero=0 spraytag=64 other=0 w0=51510000
+V3 t=700ms hit=0 zero=0 spraytag=64 other=0 w0=51510000
+V3 t=800ms hit=0 zero=0 spraytag=64 other=0 w0=51510000
+V3 t=900ms hit=0 zero=0 spraytag=64 other=0 w0=51510000
+V3 t=1000ms hit=0 zero=0 spraytag=64 other=0 w0=51510000
+V3 t=1100ms hit=0 zero=0 spraytag=64 other=0 w0=51510000
+V3 t=1200ms hit=0 zero=0 spraytag=64 other=0 w0=51510000
+V3 t=1300ms hit=0 zero=0 spraytag=64 other=0 w0=51510000
+V3 t=1400ms hit=0 zero=0 spraytag=64 other=0 w0=51510000
+V3 t=1500ms hit=0 zero=0 spraytag=64 other=0 w0=51510000
+V3 t=1600ms hit=0 zero=0 spraytag=64 other=0 w0=51510000
+V3 t=1700ms hit=0 zero=0 spraytag=64 other=0 w0=51510000
+V3 t=1800ms hit=0 zero=0 spraytag=64 other=0 w0=51510000
+V3 t=1900ms hit=0 zero=0 spraytag=64 other=0 w0=51510000
+V3 t=2000ms hit=0 zero=0 spraytag=64 other=0 w0=51510000
+V3 t=2100ms hit=0 zero=0 spraytag=64 other=0 w0=51510000
+V3 t=2200ms hit=0 zero=0 spraytag=64 other=0 w0=51510000
+V3 t=2300ms hit=0 zero=0 spraytag=64 other=0 w0=51510000
+V3 t=2400ms hit=0 zero=0 spraytag=64 other=0 w0=51510000
+V3 t=2500ms hit=0 zero=0 spraytag=64 other=0 w0=51510000
+V3 t=2600ms hit=0 zero=0 spraytag=64 other=0 w0=51510000
+V3 t=2700ms hit=0 zero=0 spraytag=64 other=0 w0=51510000
+V3 t=2800ms hit=0 zero=0 spraytag=64 other=0 w0=51510000
+V3 t=2900ms hit=0 zero=0 spraytag=64 other=0 w0=51510000
+V3 t=3000ms hit=0 zero=0 spraytag=64 other=0 w0=51510000
+V3 t=3100ms hit=0 zero=0 spraytag=64 other=0 w0=51510000
+V3 t=3200ms hit=0 zero=0 spraytag=64 other=0 w0=51510000
+V3 t=3300ms hit=0 zero=0 spraytag=64 other=0 w0=51510000
+V3 t=3400ms hit=0 zero=0 spraytag=64 other=0 w0=51510000
+V3 t=3500ms hit=0 zero=0 spraytag=64 other=0 w0=51510000
+V3 t=3600ms hit=0 zero=0 spraytag=64 other=0 w0=51510000
+V3 t=3700ms hit=0 zero=0 spraytag=64 other=0 w0=51510000
+V3 t=3800ms hit=0 zero=0 spraytag=64 other=0 w0=51510000
+V3 t=3900ms hit=0 zero=0 spraytag=64 other=0 w0=51510000
+V3 t=4000ms hit=0 zero=0 spraytag=64 other=0 w0=51510000
+V3 SUMMARY sprayHeld=160 firstZero=-1ms firstSpray=100ms
+FINAL recovery=967 delta=0

@@ -1,0 +1,11 @@
+DETACH_RACE begin — explicit sel0x25 detach + argbuf stale read
+GATE ctrl=64 rec=967
+mkRes(natural) kr=0 gva=0x10000000000 cpu=0x107308000 rid=1
+mkRes(natural) kr=0 gva=0x10000048000 cpu=0x107348000 rid=2
+D1 A gva=0x10000000000 rid=1 readHit=0 zero=15 other=49 st=4
+D1 B gva=0x10000048000 rid=2 readHit=0 zero=64 other=0 st=4
+D1 VERDICT: raw resources NOT GPU-readable from Metal ctx (ctx isolation, S22-consistent).
+  => argbuf oracle cannot witness a detached raw resource on this device.
+  => explicit-detach experiment needs MTL4ArgumentTable (iOS26+) or sel19 raw compute: NOT AVAILABLE.
+  => record negative and stop.
+FINAL recovery=967 delta=0

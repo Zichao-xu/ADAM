@@ -145,3 +145,31 @@ gmmu-tlbi-verification-bit   : 0
 ### 11.3 归档
 - 四轮日志 evidence/pt_land_231251、pt_land2_231313、pt_land3_231435、pt_land4_231651。
 - 结论：24A437 上 retype 缺口静态确凿但用户态无检测/利用窗口；交付物为 DT 原始字节证据 + SPTM 门控反汇编 + 四轮窗口排除链。
+
+---
+
+## §12 泛化外部检索 + MTL4 oracle 打通（23:35–00:05，S28）
+
+### 12.1 泛化机制检索的产出（用户批评"搜法重大问题"后改横向关键词）
+- **`AzozzALFiras/iOS-Research`**（27.0.1→27.2 六项加固全解，F1=retype TLBI 竞态；**27.2 的 verify 修复被 DT 键 verify-gmmu-tlbis-at-sync 三版本全缺封死——27.2/27.3 上竞态仍活**）
+- **`SlGJNF/iOS27.0.1-SPTM-Research`**（同设备 T8150：27.0.1 与 27.2b1 SPTM 逐字节相同；AGX user client 18 selector 全遥测 stub——与我们 S17 独立互证）
+- **`Ping-2o/duper-cves` swarm_4x/51-56**（16e 全套：sel 0x25=resource_detach_backing 真 handler 在非 gpu-restricted 表；report 54 **MTL4ArgumentTable setAddress oracle PROVEN**；56 Cell S/D deferred-teardown 判决）
+- **`Snapintosh`**（SPTM 工具链 + qemu-sptm-oracle）
+- cinder27 = LethalLethes/Cinder27（CVE PoC 工具库，prior art 指其 iPhone19,7 分析）
+
+### 12.2 本机静态确认
+- 本机双表 sel 0x25：真 handler `0xa07ce80`→`0xa09c7e8`（lookup→owns_replaceable_backing→detach，与 swarm 24A435 逐条同构）；被拒表 `0xa07de38`=`0xe00002e2` 只作用于 gpu-restricted。
+- detach 谓词：`0xa08be7c`/`0xa08bd38`——OSDynamicCast sysmemory + `(flags&0x3fe000ff)==0x80` + `[res+0x30]==0`。
+
+### 12.3 真机三探针（recDelta=0 全程）
+1. **detach_race**：裸 sel8 资源从经典 Metal ctx 不可读（S22 隔离三证再确认）→ argbuf oracle 不能见证裸资源。
+2. **mtl4_detach v1-v4**：**MTL4 setAddress 裸地址 oracle 在 T8150 打通**（E2 64/64 命中；修正=直接指针 shader + GPU-touch-first 校准，缺一不可）。sel8 kind 变体 0-7 全被 detach 谓词拒（0xe00002e2）——raw 资源 flags 不落 0x80 族，谓词通往 SysMemory 类的输入路径未解。
+3. **mtl4_detach v5/v6（★ 主结果）**：经典 MTLBuffer victim + MTL4 裸读 + held spray：
+   - **V2 紧窗口**：释放后 +0/2/10/50/100/250/500/1000ms 全部 64/64 **magic（旧翻译活到至少 1 秒）**；
+   - **V3 释放后首次 spray 分配（≤100ms 内 4×256B）立即精确复用 victim VA**：t=100ms 起读到的全是 spray#0 的 tag=0x51510000，**旧翻译即刻被新资源取代，1.6KB×160 只见 spray 内容、零 fault**；
+   - 判读：与 swarm 56 16e 判决同构（magic→复用、无独立 zero 期），**旧翻译 1 秒存活是可复现的，VA LIFO 复用在首次分配即发生**——stale-vs-invalidated 的最终判据（PA 复用内容经旧 GVA 读出）在此形态下显示"翻译指向新资源"，即 unmap+remap 在首次 spray 分配处同步完成，未观测到"指向已释放 PA"的 stale 窗口。
+
+### 12.4 判决与边界
+- **MTL4 oracle 是新基线原语**（替代 argbuf：无 resource 校验、Metal4 官方 API、T8150 已验证）。
+- victim VA 释放后 1s 内翻译存活 + 首次分配即复用 = 完整的可观测生命周期；"stale translation 指向已 free 物理页"未观测——与 swarm 56 诚实墙一致（需 PA-capture witness 或显式 detach）。
+- sel 0x25 显式 detach 的 flags 谓词是下一步唯一缺口（输入结构的 sysmemory/flags 位段待解）。
