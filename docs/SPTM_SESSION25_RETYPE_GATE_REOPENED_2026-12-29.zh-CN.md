@@ -202,3 +202,23 @@ gmmu-tlbi-verification-bit   : 0
 ### 13.4 归档
 - 证据 evidence/nocopy_detach_000555（console.log 完整）。
 - 待办：窗口内 churn 版（N3+churn 并发）是下一个实验；replace_backing（0x26）三段式（detach→replace→读）是另一分支。
+
+---
+
+## §14 N3R 竞态循环：480 采样点零 PTE 落地（00:11–00:15，S30）
+
+### 14.1 设计
+8 轮循环：每轮 fresh bytesNoCopy victim（VA 全轮复用 0x100001e0500）→ GPU-touch 建映射 → **双线程 4MB×16KB 匿名页表 churn 同时 detachBacking** → 主线程 5ms 间隔 raw read 采样 300ms（60 点/轮），分类 magic/zero/PTE-like/other。
+
+### 14.2 结果（recDelta=0 全程、零 fault、无 GATE FAIL）
+- **PTE-like = 0/480**：没有任何一个采样点读到页表形状数据——churn 没有把原物理页 retype 成页表。
+- **OTHER = 0/480**：没有内容漂移。竞态窗口内的读数只有两种：完整 magic 或完整 zero。
+- 拆除时序被 churn 扰动：R0/R1 magic 31/34 点后转 zero（~150ms，与 §13 无 churn 版一致）；**R2–R7 全程 magic（60/60）**——churn 线程满负荷把 FW ring 的异步 unmap 拖到 300ms 外，即异步拆除比无 churn 时更慢。
+
+### 14.3 判决
+- **诚实阴性**：用户态 8MB 级真实页表 churn 不足以在 detach 窗口内触发原物理页 retype。16e 的 PT_LANDED 依赖系统级内存回收（jetsam 临界区），这个边界在 §11(v1) 已钉过一次——用户态 churn 与系统级回收之间隔着数量级。
+- **新正观测**：churn 压力下异步拆除被显著延迟（R2-R7 300ms 不拆）——**竞态窗口实际是可拉宽的**，stale 翻译存活时间随系统负载增长。这对 stale TLB 编排是有利参数：窗口不是固定 100-250ms，而是 100ms~∞（负载依赖）。
+- magic→zero 转换永远是**原子完整**（无撕裂、无中间态），与 S23 remap 一致性判决同构：T8150 GMMU 翻译切换在观测上始终原子。
+
+### 14.4 下一步边界
+PTE 落地需要系统级回收压力（16e Run 193 的场景）。要复刻只有两条路：①等设备进入真实内存压力（后台挂着大 app 再跑）；②内核侧 PA witness（无 KRW 不可得）。deadline 视角：本轮把"churn 量级不足"也钉成数据，交付链又闭合一格。
