@@ -1,0 +1,16 @@
+POOL_SEP begin — kernel free vs Metal userland pooling
+GATE ctrl=64 rec=967
+K0.1 A(256B) VA=0x10000058100 hit=64
+K0.2 B(4KB) VA=0x10000058100 reuseA=YES
+K0.3 C(256B) VA=0x10000058100 reuseA=YES
+K1.1 A(256B) VA=0x10000058100 hit=64
+K1.2 B(4KB) VA=0x10000058100 reuseA=YES
+K1.3 C(256B) VA=0x10000058100 reuseA=YES
+K2.1 A(256B) VA=0x10000058100 hit=64
+K2.2 B(4KB) VA=0x10000058100 reuseA=YES
+K2.3 C(256B) VA=0x10000058100 reuseA=YES
+K4 stale victim VA=0x10000058100 pre hit=64
+K4 churn held 64 x 64KB
+K4 after churn A hit=64 zero=0 other=0 STILL MAPPED (pool or kernel-delayed)
+K4 post-churn-release A hit=64 zero=0 other=0
+FINAL ctrl=64 recovery=967 delta=0
