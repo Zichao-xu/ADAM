@@ -1,0 +1,22 @@
+GART_SPAN begin — sparse-sample teardown window (static: interval 250ms, timeout 1000ms)
+GATE control hit=64/64 rec=967
+P1 victim GVA=0x10000058100 pre-free hit=64
+P1 +500ms hit=64 zero=0 other=0 MAPPED
+P1 +1000ms hit=64 zero=0 other=0 MAPPED
+P1 +2000ms hit=64 zero=0 other=0 MAPPED
+P1 +4000ms hit=64 zero=0 other=0 MAPPED
+P1 +8000ms hit=64 zero=0 other=0 MAPPED
+P1 VERDICT firstDrop=-1ms
+P2 victim GVA=0x10000058100 pre-free hit=64
+P2 +1000ms hit=64 zero=0 other=0 MAPPED
+P2 +2000ms hit=64 zero=0 other=0 MAPPED
+P2 +4000ms hit=64 zero=0 other=0 MAPPED
+P2 VERDICT firstDrop=-1ms (churn 4.0s wall)
+P3 victim GVA=0x10000058100 pre-free hit=64
+P3 big GVA=0x10000438000 (reuse of victim? no)
+P3 +500ms hit=64 zero=0 other=0 MAPPED
+P3 +1500ms hit=64 zero=0 other=0 MAPPED
+P3 +3000ms hit=64 zero=0 other=0 MAPPED
+P3 VERDICT firstDrop=-1ms
+FINAL recovery=967 totalDelta=0
+GART_SPAN done

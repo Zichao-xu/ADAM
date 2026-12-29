@@ -1,0 +1,10 @@
+GART_REG begin
+GATE ctrl=64 rec=967
+Q2 volatile victim GVA=0x10000058100 oldState=2 pre-free hit=64
+Q2 pressure applied 256MB
+Q2 +200ms hit=64 zero=0 other=0 MAPPED
+Q2 +1000ms hit=64 zero=0 other=0 MAPPED
+Q2 +2500ms hit=64 zero=0 other=0 MAPPED
+Q2 +5000ms hit=64 zero=0 other=0 MAPPED
+Q2 VERDICT firstDrop=-1ms
+FINAL recovery=967 delta=0

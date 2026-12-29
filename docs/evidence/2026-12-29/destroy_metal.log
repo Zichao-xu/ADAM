@@ -1,0 +1,8 @@
+DESTROY_METAL begin — device-wide sel13 on Metal's rid
+GATE ctrl=64 rec=967
+mkRawRes req=0x10080000000 kr=0 gva=0x10080000000 rid=1
+V GVA=0x10000058100 pre hit=64 zero=0 other=0
+mkRawRes req=0x10080100000 kr=0 gva=0x10080100000 rid=2
+rid interleave: r1=1 r2=2 delta=1 (expect 2 if V took exactly one rid)
+VERDICT firstDrop=-1ms delta=1
+FINAL recovery=967 delta=0

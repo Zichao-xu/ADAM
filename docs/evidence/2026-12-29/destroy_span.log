@@ -1,0 +1,15 @@
+DESTROY_SPAN begin — sel13 explicit destroy vs plain release
+GATE ctrl=64 rec=967
+sel8 A kr=0 gva=0x10080000000 cpu=0x109de8000 rid=1
+sel8 B kr=0 gva=0x10080100000 cpu=0x109e28000 rid=2
+D1 rawA GVA=0x10080000000 rid=1 hit=0 zero=64 other=0 st=4
+D1 rawB GVA=0x10080100000 rid=2 hit=0 zero=64 other=0 st=4
+D1 GATE: raw shmem not GPU-readable via argbuf (zero=64) — record and continue to D2 anyway
+D2 sel13{ridA=1} kr=0
+D2 +0ms A hit=0 zero=64 other=0 st=4 ZERO
+D2 FIRST DROP +0ms
+D2 ctrl B broken at +0ms (hit=0 zero=64) stop
+D2 VERDICT firstDrop=0ms (gateA=0 gateB=0)
+D3 sel13{ridB} kr=0
+D3 +500ms B hit=0 zero=64 other=0
+FINAL ctrl=64 recovery=967 delta=0
