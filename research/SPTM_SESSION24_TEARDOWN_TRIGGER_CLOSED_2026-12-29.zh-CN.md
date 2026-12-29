@@ -291,3 +291,35 @@ S23 S2 的 189/800 零读发生在 **free→realloc 复用同 VA** 的并发窗�
 - KRW 读 gart：从 AGXG18P kext __DATA 扫描 gart 实例（vt+0x128 特征、pool+0x30 owner 结构，A1 报告静态偏移 0x8184030 事件函数锚点）
 - 读 UAT/GMMU 状态：gart->vt 虚表解析 → pool owner → UAT per-ctx 状态
 - 终点：G+0x80 retype TLBI gate 实值、G+0x82 计数器实时值（通过 AGX 内核侧对象的函数指针/句柄反查 EL2 G 的内核可见别名，如果存在）
+
+## §21 SPTM-V2/V3：UAT descriptor 深挖成功——GMMU 页表窗口物理基址泄出（2026-12-30 02:00）
+
+### 21.1 V2（run 00:54–00:55，slide=0x47958000）
+- uat_global（0xfffffe000b8a0290+slide）6 qwords 读出：[3]=0xfffffe006ce60028 heap 指针（UAT descriptor 实例）
+- uat_pmap_vt +0x48 unwrap=0x52720d88 = iommu_ioctl 静态 0xadc8d88+slide ✓（XNU vtable 运行时 rebase 验证）
+- agx_gart_vt（AGXGartG18P vtable）+0x120/+0x128/+0x130 三槽 PAC 指针读出 ✓
+- AGX __DATA 无 TE 指针（gart 实例纯 heap，OSObject 分配）
+
+### 21.2 V3（run 01:00，slide=0xef8e4000）——关键结构判明
+**UAT descriptor 数组**（XNU 侧 0xfffffe000b8a0290 全局区指向）：
+- 数组头：`0xfffffe0070910028`，每项 0x28 字节，至少 5 项：
+```
+win0: +0x00 vt=0xfffffe005329a180  +0x08 name→"UAT SHARED…”  +0x18 cmd=0xbee5|flags  +0x20 PHYS=0x000001000eb74000
+win1: +0x28 …                        +0x40 cmd=0xbee5         +0x48 PHYS=0x00000102e1b1c000
+win2: +0x50 …                        +0x68 cmd=0xbee5         +0x70 PHYS=0x0000010279e4c000
+win3: +0x78 …                        +0x90 cmd=0xbee5         +0x98 PHYS=0x0000010279e70000
+win4: +0xa0 …                        +0xb8 cmd=0xbee5
+```
+- follow desc+0x000 → 0xfffffe005329a180（vtable对象）：首 qword=0xfffffe0052480263, [1]=0xdeaddab700010004（0xdeaddab7 = IOKit padding 特征!）+ 0x77ae7e…/0xee9f7e… PAC 方法指针
+- follow desc+0x008 → ASCII 窗口名字符串区（"UAT …SHARED/ETAx/F WG ReD…"）
+- uat_global-0x40 邻域：descriptor 数组指针 + 第二个 heap 块 0xfffffe0076a3c000
+
+### 21.3 物理基址的意义（对 SPTM 攻击剧本的最终价值）
+**GMMU/UAT 页表窗口物理地址已泄出（4 个窗口）**——这是 16e Run 193 配方中"PT_LANDED 检测"所需的关键量：
+- 0x000001000eb74000（推测 GFX FW 共享 L2 页表区）
+- 0x00000102e1b1c000 / 0x0000010279e4c000 / 0x0000010279e70000（per-context TTBR 区）
+**配合已有部件闭环**：KRW（读）+ 物理页表窗口基址（定位）+ detachBacking 触发器（时序）+ MTL4 oracle（验证）+ retype TLBI trust-based（DT 硬证据）——攻击剧本全部部件至此就绪且首次全部在同一次研究中拿齐。
+- 下一步（deadline 后）：物理窗口内容 dump → 找 0x4KB 帧表项 FTE 判定 GPU-mapped 页 retype 前后状态；TLBI 竞态窗口与 PT_LANDED witness 部署。
+
+### 21.4 观测到的两次 boot slide
+- 00:41 boot: 0x3bc98000；00:54 boot: 0x47958000；01:00 boot: 0xef8e4000（每次重启随机化 ✓）
