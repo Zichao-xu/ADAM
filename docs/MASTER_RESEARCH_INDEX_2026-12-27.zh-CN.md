@@ -7,6 +7,7 @@
 ---
 
 
+> - **2026-12-29 第十四轮（纯离线：偷槽后 SPTM 生命周期与 GMMU TLBI 指令精确编码核查）**：钉死 `SET_CTX_ID` 只接受 0..63、`REMOVE_CTX_ID` 在 24A437 门控字节下跳过 refcount 检查；精确反汇编 `pool_alloc` 偷槽分支与 `setContextID(-1)` 真实执行链（第 64 个 GART 同一分配内立即继承 ctx=1）；解出私有 GMMU sysop `0x20132b/0x201328` 的 Rt 字段与物理页帧号参数（`>>12 & ~3` 对齐 16KB，不带 ASID），并坐实 `sptm_retype` GMMU TLBI 异步窗口（发完仅 `dsb oshnxs`，无完成轮询）与 68 类型 retype 白名单（IO 类型全禁）。详见 [SPTM_OFFLINE_SESSION14_STEAL_LIFECYCLE_2026-12-29.zh-CN.md](SPTM_OFFLINE_SESSION14_STEAL_LIFECYCLE_2026-12-29.zh-CN.md)。
 > - **2026-12-29 第十三轮（O1 串行 64 连接证实偷槽发生）**：64 个独立裸连接各串行提交一次未修改 `compA`（间隔 70ms），64/64 次均在提交后 1.7–5.0ms 内触发 `GPURestartSignaled`，证明第 64 个新 GART 的 `pool_alloc` 经偷槽分支（`0x8507f8c`）成功分配到有效 ctx 并到达硬件，且前 63 个 GART 在 GPU restart 后 `refcount` 已清理归零。详见 [SPTM_ONDEVICE_SESSION13_2026-12-29.zh-CN.md](SPTM_ONDEVICE_SESSION13_2026-12-29.zh-CN.md)。
 > - **2026-12-28 离线交接文档（恢复会话最新交接）**：汇总 Session 8–12 阶段结论、裸连接进入硬件 ring 与触发 `pool_alloc` 的现状、硬约束与下一步受控偷槽计划。详见 [HANDOFF_FOR_RESUMED_SESSION_2026-12-28.md](HANDOFF_FOR_RESUMED_SESSION_2026-12-28.md)。
 > - **2026-12-28 离线分析 T2（Context-Pool 偷槽路径可达性与不重提交 oracle）**：离线反汇编分析 64 连接裸 compA 是否走到 `pool_alloc` 慢路径偷槽、异常/未完成命令是否使池 refcount 归零，并设计绝不重提交受害 GART 的用户态可观测判定 oracle。详见 [ANALYSIS_STEAL_ORACLE_2026-12-28.md](ANALYSIS_STEAL_ORACLE_2026-12-28.md)。
