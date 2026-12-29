@@ -1,0 +1,40 @@
+QTYPE begin — sweep sel6 config to change queue type
+base qid=1 ridA=1 ridB=2 rec=967
+off=0 type=1 qid=2 -> status=0 lat=39.0us signaled=1
+off=0 type=2 qid=3 -> status=0 lat=8.0us signaled=1
+off=0 type=3 qid=4 -> status=0 lat=10.0us signaled=1
+off=0x4 type=1 qid=5 -> status=0 lat=25.0us signaled=1
+off=0x4 type=2 qid=6 -> status=0 lat=21.0us signaled=1
+off=0x4 type=3 qid=7 -> status=0 lat=22.0us signaled=1
+off=0x8 type=1 qid=8 -> status=0 lat=28.0us signaled=1
+off=0x8 type=2 qid=9 -> status=0 lat=34.0us signaled=1
+off=0x8 type=3 qid=10 -> status=0 lat=37.0us signaled=1
+off=0xc type=1 qid=11 -> status=0 lat=24.0us signaled=1
+off=0xc type=2 qid=12 -> status=0 lat=77.0us signaled=1
+off=0xc type=3 qid=13 -> status=0 lat=26.0us signaled=1
+off=0x10 type=1 qid=14 -> status=0 lat=37.0us signaled=1
+off=0x10 type=2 qid=15 -> status=0 lat=36.0us signaled=1
+off=0x10 type=3 qid=16 -> status=0 lat=18.0us signaled=1
+off=0x14 type=1 qid=17 -> status=0 lat=28.0us signaled=1
+off=0x14 type=2 qid=18 -> status=0 lat=78.0us signaled=1
+off=0x14 type=3 qid=19 -> status=0 lat=28.0us signaled=1
+off=0x18 type=1 qid=20 -> status=0 lat=22.0us signaled=1
+off=0x18 type=2 qid=21 -> status=0 lat=21.0us signaled=1
+off=0x18 type=3 qid=22 -> status=0 lat=19.0us signaled=1
+off=0x1c type=1 qid=23 -> status=0 lat=29.0us signaled=1
+off=0x1c type=2 qid=24 -> status=0 lat=39.0us signaled=1
+off=0x1c type=3 qid=25 -> status=0 lat=32.0us signaled=1
+off=0x20 type=1 qid=26 -> status=0 lat=120.0us signaled=1
+off=0x20 type=2 qid=27 -> status=0 lat=38.0us signaled=1
+off=0x20 type=3 qid=28 -> status=0 lat=52.0us signaled=1
+off=0x40 type=1 qid=29 -> status=0 lat=38.0us signaled=1
+off=0x40 type=2 qid=30 -> status=0 lat=32.0us signaled=1
+off=0x40 type=3 qid=31 -> status=0 lat=31.0us signaled=1
+off=0x80 type=1 qid=32 -> status=0 lat=81.0us signaled=1
+off=0x80 type=2 qid=33 -> status=0 lat=43.0us signaled=1
+off=0x80 type=3 qid=34 -> status=0 lat=54.0us signaled=1
+off=0x100 type=1 qid=35 -> status=0 lat=65.0us signaled=1
+off=0x100 type=2 qid=36 -> status=0 lat=29.0us signaled=1
+off=0x100 type=3 qid=37 -> status=0 lat=48.0us signaled=1
+recovery 967->967 delta=0
+QTYPE done

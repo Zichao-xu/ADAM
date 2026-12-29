@@ -1,0 +1,13 @@
+QOCCUPY begin — queue-level occupancy with proven-clean SignalEvent
+recovery baseline=967
+A single: status=0 lat=33.0us signaled=1 value=1001 recDelta=0
+A same-queue 2nd: status=0 lat=46.0us signaled=1  (1st=33.0us)
+B 64 NEW QUEUES on 1 conn: status0=64/64 signaled=64/64 recDelta=0
+B latency FIRST submit: n=64 min=8.0 max=70.0 avg=14.3us | SECOND: min=5.0 max=68.0 avg=10.0us
+C 64 CONNS x1 queue: opened=64 status0=64 signaled=64 recDelta=0
+C latency: n=64 min=19.0 max=74.0 avg=28.4us
+D 512 queues: status0=512 fail=0 signaled=512 firstFail=-1 recDelta=0
+D latency n=512 min=5.0 max=49.0 avg=10.6us
+D VERDICT: no failure at 512 queues -> occupancy NOT yet proven
+FINAL recovery=967 totalDelta=0
+QOCCUPY done
