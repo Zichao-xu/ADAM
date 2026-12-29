@@ -1,0 +1,23 @@
+PT_LAND begin — pure-userspace page-table landing detector
+ctrlGVA=0x1000001cd00 off=0 freeStart=160908 pages (2514MB)
+L1 victim GVA=0x10000058100 (kept alive, free AFTER pressure)
+L1 post-free baseline w0=cafe0000 w1=cafe0001 can=64 zero=0 pte=0 other=0 -> CANARY(still data page)
+L1 post-free again w0=cafe0000 w1=cafe0001 can=64 zero=0 pte=0 other=0 -> CANARY(still data page)
+L3 pressure phase done, held=384 chunks, free=127MB
+L3a pre-free at pressure floor w0=cafe0000 w1=cafe0001 can=64 zero=0 pte=0 other=0 -> CANARY(still data page)
+L3b post-free at floor w0=cafe0000 w1=cafe0001 can=64 zero=0 pte=0 other=0 -> CANARY(still data page)
+L4 mmap 4GB -> 0x704e000000 (errno path ok)
+L4 cyc0 after churn w0=cafe0000 w1=cafe0001 can=64 zero=0 pte=0 other=0 -> CANARY(still data page)
+L4 cyc0 free=5314 (83MB)
+L4 cyc1 after churn w0=cafe0000 w1=cafe0001 can=64 zero=0 pte=0 other=0 -> CANARY(still data page)
+L4 cyc1 free=5493 (86MB)
+L4 cyc2 after churn w0=cafe0000 w1=cafe0001 can=64 zero=0 pte=0 other=0 -> CANARY(still data page)
+L4 cyc2 free=5479 (86MB)
+L4 cyc3 after churn w0=cafe0000 w1=cafe0001 can=64 zero=0 pte=0 other=0 -> CANARY(still data page)
+L4 cyc3 free=6152 (96MB)
+L4 cyc4 after churn w0=cafe0000 w1=cafe0001 can=64 zero=0 pte=0 other=0 -> CANARY(still data page)
+L4 cyc4 free=6146 (96MB)
+L4 cyc5 after churn w0=cafe0000 w1=cafe0001 can=64 zero=0 pte=0 other=0 -> CANARY(still data page)
+L4 cyc5 free=6146 (96MB)
+L5 after pressure release w0=cafe0000 w1=cafe0001 can=64 zero=0 pte=0 other=0 -> CANARY(still data page)
+PT_LAND done

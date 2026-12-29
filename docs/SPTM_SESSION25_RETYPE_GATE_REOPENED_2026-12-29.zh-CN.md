@@ -125,3 +125,23 @@ gmmu-tlbi-verification-bit   : 0
 ## 5. 证据归档
 - `research/external_refs_2026-12-29/DeviceTree.d23ap.24A437.decompressed`（352,928 B，md5 `12aeb201666fdb2ed6647a3716fba0c1`）
 - 本轮未改动设备；无真机数据。
+
+---
+
+## §11 pt_land 四轮真机判决（23:12–23:17）
+
+### 11.1 各轮结果
+- v1（victim 256B + pressure 1.5GB + churn 4GB）：freeStart=94MB，pressure 推到 free=56MB，churn 前被 jetsam（signal 9）杀。未获 churn 数据。
+- v2（同 victim，pressure 768MB + churn 256MB×6 轮，freeStart=3326MB）：全程跑通，free 恒 2894MB（768MB pressure 未推动系统水位），全 CANARY。
+- v3（victim 96MB 绕池化）：**post-free 即 ZERO(unmapped)**——大分配不被池化，内核 free → SPTM unmap 立即执行，检测窗口不存在。
+- v4（victim 256B 在 free=127MB 压力底部释放，churn 推到 free=83MB）：**全程 64/64 CANARY，零 PTE**——临界压力下 Metal 池化仍不放出内核 free。
+- 全四轮 GPU fault=0。
+
+### 11.2 判决
+1. **DT 硬证据成立**（本报告 §1–§4）：issue-gmmu-tlbis-at-retype=1、verify-* 全缺，retype TLBI trust-based，S14/S15"retype 路线已死"撤回。
+2. **无 KRW 复刻结构性不可达**：检测窗口要求"内核已 free 且 GMMU 映射仍存活"的中间态。用户态两条载体各缺一半：小 buffer 被 Metal 池化保护（内核 free 不发生，v4 证明至 free=83MB 仍如此）；大 buffer 映射即拆（v3）。jetsam（阈值 ≈ 数十–百 MB free）先于系统级 reclaim 到达（v1）。
+3. 16e 的 PT_LANDED 需要 KRW 或非 Metal 载体（IOKit 直连资源 ctx 不可读，S22 已证）。此为结构性边界，非执行不足。
+
+### 11.3 归档
+- 四轮日志 evidence/pt_land_231251、pt_land2_231313、pt_land3_231435、pt_land4_231651。
+- 结论：24A437 上 retype 缺口静态确凿但用户态无检测/利用窗口；交付物为 DT 原始字节证据 + SPTM 门控反汇编 + 四轮窗口排除链。
