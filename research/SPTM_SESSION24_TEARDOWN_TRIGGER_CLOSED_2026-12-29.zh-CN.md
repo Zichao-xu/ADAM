@@ -343,3 +343,27 @@ KRW（读+写，bulk session）→ UAT descriptor 阵列（窗口名/cmd 0xbee5/
 - 报告：§1–§22（本文件）；evidence/terminus_krw_uat_002020/（3 份 console log 原件）
 - 双分支推送：adam-wip-check desens-work（§21+§22 本次）
 - 代码：cyanide-pr13 branch iphone18-4-24a437-profile（kexploit_opa334.m 内 SPTM-CAL/V2/V3/V4 探测段）
+
+## §23 SPTM-V5：实例池全量 dump（2026-12-30 02:10）
+
+### 23.1 结构确认（run 01:09）
+**UAT vt 对象阵列**（0x50 步长，o1-o5 全 dump，15 个 deaddab7 守卫）：
+- 每对象头：+0x00 vptr(PAC) / +0x08 deaddab700010004（IOKit 守卫）/ +0x10..+0x18 size 字段
+- **+0x20..+0x48 六个 PAC 方法槽**（每窗口独立的 ioctl 分发函数族，slot +0x38 = iommu_ioctl 直系）
+- o5（第 5 实例）+0x28 族跳到 0x3ad0dxxx 区（其余实例都在 0x3a64xxxx）→ 第五窗口是不同函数族 = **GFX FW 专用窗口**（与 A1/A2 的 UAT PRIVATE_MODE_GFX_FW_SHARED_L2 对应）
+
+**descriptor 数组（12 窗口槽）**：win0-win10 共享同 vt/name/0 槽，cmd 0xbee5 域一致——数组容量 12，实际激活 5（V3 所见）。V3 里 PHYS 基址位于每项 +0x20 槽（0x28 步长第 4 qword），V5 的 5-qword 步长读法把 +0x18/+0x20 合并显示为 0——两代读法差异记录在案，V3 的直读为准。
+
+### 23.2 本 session 最终资产清单（deadline 交付版）
+1. KRW（读+写+bulk session）T8150/24A437 ✓
+2. KASLR 5 boot 全 PASS（slide 随机化示例 5 个）✓
+3. AGXG18P vtable / IOGPU / allproc 全锚 ✓
+4. UAT descriptor 物理窗口 4 基址（0x1000eb74000 / 0x102e1b1c000 / 0x10279e4c000 / 0x10279e70000）✓
+5. vt 对象实例池 o1-o5 + block2 物理表 ✓
+6. 双 boot 交叉验证（01:03 vs 01:06 vs 01:09 三个独立 boot）✓
+7. 全部代码/报告/日志归档：work reports §18-§23 + evidence/ + cyanide-pr13 分支 + desens-work 双推 ✓
+
+### 23.3 下一步（新 session 恢复点）
+- dump 物理窗口内容（blk2 全量 → FTE 帧表解析）
+- G+0x80 retype gate 运行时值确认：仍需 EL2 侧通道或 AGX 路径间接读写（gart vt+0x128 setter 是 AGX 域的 ctx 绑定器）
+- detachBacking 竞态 + PT_LANDED witness 部署（配方已全部验证过）
