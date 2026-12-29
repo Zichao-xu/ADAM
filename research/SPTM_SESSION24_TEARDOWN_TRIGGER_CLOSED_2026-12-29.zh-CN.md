@@ -235,3 +235,31 @@ S23 S2 的 189/800 零读发生在 **free→realloc 复用同 VA** 的并发窗�
 ### 18.7 对 SPTM 主线的意义
 - KRW 是攻击剧本最后缺失的观察/操纵部件；到手后 GART 拆除窗口、detachBacking、MTL4 oracle 可升级为对 GMMU/retype 结构的定向读改
 - H12/H18 写原语形状（双 32-bit lane 非零约束 + exact store 补丁）与我们在 GMMU/UAT 侧观察的门控行为可能同构，值得交叉验证
+
+## §19 T8150 (iPhone Air / iPhone18,4 / 24A437) Terminus KRW 首次实机跑通（2026-12-30 01:16）
+
+### 19.1 结果
+**iPhone Air (iPhone18,4) iOS 27.0 (24A437) 上 Terminus ANE KRW 全链 PASS**：
+- KASLR DISCLOSURE: 800 stacks parked, 2928MB held, 13754 reads, 49927 pages, 367 frame chains, best 0x4a10c000 **61 votes vs 14** (≥12+2x 判据通过)
+- KASLR RESOLVED: **slide=0x4a10c000**, runtime kernel base **0xfffffe0051118000**
+- KRW_API INIT ready capabilities=0xbff elapsed_ms=1160
+- bulk_session_begin PASS (host_statistics64 flavor 3/count 4 → slot 7; flavor 5/count 12 → slot 2 ack)
+- kernel header probe com.apple.kernel magic=0x100000cfeedfacf ✓
+- KASLR CACHE HIT 复用：72ms（krw-slide-cache.plist）
+- 后续 Process Viewer 安全侧两个未适配点（非阻塞）：kmap snapshot nentries implausible（vm_map 偏移）；p_stat offset suspect
+
+### 19.2 关键路径与构建
+- 源码 `/Users/adams/Research/cyanide-pr13`（branch iphone18-4-24a437-profile, commit 6945dd0）
+- 自改：`Cyanide/installer/HomeViewController.m` kHomeToolsAvailable NO→YES（解锁首页 Tools 入口）
+- 构建：`./build.sh` → build/Cyanide-2.0.2.ipa (7.4M, arm64e Release)
+- 重签名：解包→CFBundleIdentifier=com.adam.devprobe→appex .controls→embedded.mobileprovision (com.adam.devprobe, get-task-allow)→codesign 两 bundle→重打包→devicectl install
+- 触发路径：Process Viewer → Arm Kernel Access → (A19 弹窗) Run Exploit → 完整 Terminus 链
+- 关键坎：app 从 Apple CDN 下载精确 kernelcache 失败 → 需离线注入
+  **kernelcache 注入路径**：`<appDataContainer>/Library/Caches/Kernelcaches/kernelcache.iphone18,4-24A437.im4p`
+  （直接把本地 `binaries/kernelcache.iphone18,4-24A437.macho` 改扩展名；kslide 检测到 MH_MAGIC_64 直接跳过 LZFSE 解包）
+  注意：重装 app 会清掉该文件；注入后不可重装，直接 Arm Kernel Access 重试。
+
+### 19.3 对 SPTM 主线的直接价值
+- **KRW 到手**：攻击剧本最后缺失部件补齐
+- 可执行：任意内核读/写（bulk session 通道）；配合已有 GART 拆除窗口、detachBacking、MTL4 oracle 升级为对 GMMU/retype 结构定向读改
+- 下一步候选：读 SPTM 相关结构（machine_thread 的 kredzonestack、cpu_data+0x1b8/rop_pid+0x1d0/jop_pid+0x1d8）；验证 retype TLBI 门控的实际代价路径
