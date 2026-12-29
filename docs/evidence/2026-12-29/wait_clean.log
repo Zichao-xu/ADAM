@@ -1,0 +1,12 @@
+WAIT_CLEAN begin — verify threshold semantics with the CORRECT handle field
+port=10755 ridA=1 ridB=2 rec=967
+PRESAT L1 i=0 kr=0 o0=0 58.0us
+PRESAT L1 i=1 kr=0 o0=0 8.0us
+PRESAT L1 i=2 kr=0 o0=0 8.0us
+PRESAT L1 i=3 kr=0 o0=0 8.0us
+PRESAT L1 i=4 kr=0 o0=0 7.0us
+--- stepping threshold (clean recipe) ---
+STEPPING ok=40/40 min=5.0 max=15.0 avg=7.8us fast(<30)=40 slow(>60)=0 recDelta=0
+UNSAT(-1) kr=0 o0=0 8.0us recDelta=0
+FINAL recovery=967 totalDelta=0
+WAIT_CLEAN done

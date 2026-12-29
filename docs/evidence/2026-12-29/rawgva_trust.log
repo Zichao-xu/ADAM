@@ -1,0 +1,12 @@
+RAWGVA_TRUST begin — eviction kinetics on the raw fixed-GVA path
+anchor warmup OK b[0]=aaaa0000
+sel8 kr=0 gva=0x10000000000 cpu=0x10cdd0000 rid=1 size=0x40000
+raw canary written rp[0]=c1c1c1c1 rp[63]=c1c1c200
+pressure conns=32
+RESULT rounds=60 canaryIntactRounds=60 backingZero=0 backingOther=0 anchorFail=0
+RESULT firstBackingZeroRound=-1 at=-1.000s pressureRecDelta=0
+NOTE: CPU backing is NOT cleared by GVA eviction; a GPU-side read is
+      required to observe eviction. This run quantifies backing stability
+      and confirms clean pressure does not corrupt raw backing.
+FINAL recovery=967 totalDelta=0
+RAWGVA_TRUST done

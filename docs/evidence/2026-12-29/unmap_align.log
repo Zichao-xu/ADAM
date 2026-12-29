@@ -1,0 +1,16 @@
+UNMAP_ALIGN begin — calibrate sel 11 modes and locate the commit point
+conn qid=1 ridA=1 ridB=2 rec=967
+sel8 kr=0 gva=0x10000000000 cpu=0x100f98000 rid=1
+CPU alias wrote marker c1c1c1c1 c2c2c2c2
+sel11 {rid,1} kr=0xe00002c2 lat=1.0us cpuMarker=c1c1c1c1
+sel11 {rid,2} kr=0xe00002c2 lat=18.0us cpuMarker=c1c1c1c1
+sel11 {rid,3} kr=0xe00002c2 lat=11.0us cpuMarker=c1c1c1c1
+sel11 {rid,4} kr=0xe00002c2 lat=17.0us cpuMarker=c1c1c1c1
+sel11 {rid,5} kr=0xe00002c2 lat=12.0us cpuMarker=c1c1c1c1
+round0 sel9 kr=0 lat=65.0us | sel11{5} kr=0xe00002c2 lat=4.0us
+round1 sel9 kr=0xe00002c2 lat=109.0us | sel11{5} kr=0xe00002c2 lat=190.0us
+round2 sel9 kr=0xe00002c2 lat=11.0us | sel11{5} kr=0xe00002c2 lat=6.0us
+sel9  latency: min=4.0 max=109.0 avg=20.9us
+sel11{5} latency: min=2.0 max=190.0 avg=19.0us
+FINAL recovery=967 delta=0
+UNMAP_ALIGN done

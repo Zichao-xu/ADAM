@@ -1,0 +1,9 @@
+RESIDENT_RACE begin — Metal-tracked residency + clean queue pressure
+recovery baseline=967
+WARMUP metalCopy=0 baselineValid=1 dst[0]=aaaa0000 dst[last]=aaaa03ff
+external pressure conns=32 (each with own canary buffer)
+RESULT validRounds=40/40 cleanSubmits=1280 badSubmits=0
+RESULT crossOwnerHits=0 zeroReads=0 otherReads=0 pressureRecDelta=0
+RESULT externalCanariesIntact=32/32
+FINAL recovery=967 totalDelta=0
+RESIDENT_RACE done

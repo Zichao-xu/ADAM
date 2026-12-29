@@ -1,0 +1,28 @@
+ID4_ABI begin — decode the clean memory-read candidate
+conn ridA=1 ridB=2 port=10755 rec=967
+id=4 size=0x8 zero -> kr=0 o0=10 59.0us
+id=4 size=0xc zero -> kr=0 o0=10 9.0us
+id=4 size=0x10 zero -> kr=0 o0=10 8.0us
+id=4 size=0x14 zero -> kr=0 o0=10 7.0us
+id=4 size=0x18 zero -> kr=0 o0=10 9.0us
+id=4 size=0x1c zero -> kr=0 o0=10 20.0us
+id=4 size=0x20 zero -> kr=0 o0=10 94.0us
+id=4 size=0x28 zero -> kr=0 o0=10 20.0us
+id=4 size=0x30 zero -> kr=0 o0=10 23.0us
+id=4 size=0x40 zero -> kr=0 o0=10 10.0us
+id=4 size=0x20 port@+0 -> kr=0 o0=0 8.0us  <== OK
+id=4 size=0x20 port@+4 -> kr=0 o0=10 13.0us
+id=4 size=0x20 port@+8 -> kr=0 o0=10 9.0us
+id=4 size=0x20 port@+12 -> kr=0 o0=10 8.0us
+id=4 size=0x20 port@+16 -> kr=0 o0=10 12.0us
+id=4 size=0x18 ridA@+0 -> kr=0 o0=10 12.0us
+id=4 size=0x18 ridA@+4 -> kr=0 o0=10 9.0us
+id=4 size=0x18 ridA@+8 -> kr=0 o0=10 12.0us
+id=4 size=0x18 ridA@+12 -> kr=0 o0=10 12.0us
+id=2 size=0x18 WAIT port@+0 -> kr=0 o0=0 10756081.0us  <== OK
+id=2 size=0x18 WAIT port@+4 -> kr=0 o0=0 33.0us  <== OK
+id=2 size=0x18 WAIT port@+8 -> kr=0 o0=0 31.0us  <== OK
+id=2 size=0x18 WAIT port@+12 -> kr=0 o0=0 24.0us  <== OK
+id=2 size=0x18 WAIT port@+16 -> kr=0 o0=0 21.0us  <== OK
+FINAL recovery=967 delta=0
+ID4_ABI done
