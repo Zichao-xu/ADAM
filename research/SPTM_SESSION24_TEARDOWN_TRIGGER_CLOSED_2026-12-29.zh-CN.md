@@ -263,3 +263,31 @@ S23 S2 的 189/800 零读发生在 **free→realloc 复用同 VA** 的并发窗�
 - **KRW 到手**：攻击剧本最后缺失部件补齐
 - 可执行：任意内核读/写（bulk session 通道）；配合已有 GART 拆除窗口、detachBacking、MTL4 oracle 升级为对 GMMU/retype 结构定向读改
 - 下一步候选：读 SPTM 相关结构（machine_thread 的 kredzonestack、cpu_data+0x1b8/rop_pid+0x1d0/jop_pid+0x1d8）；验证 retype TLBI 门控的实际代价路径
+
+## §20 KRW 读通路校准 PASS + AGXG18P 内核侧定位（2026-12-30 01:42）
+
+### 20.1 运行记录
+- 3 次完整 run：2 次 panic（write64_exact H18 路线已知 50/50 骰子，弹窗明示）、1 次 PASS（00:41:59）
+- 本次 boot：slide=0x3bc98000，kernel base=0xfffffe0042ca4000
+- SPTM-CAL 输出（写入 kexploit_opa334.m 的 terminus_acquire_early_krw 成功尾部）：
+  - kernel_header 0xfffffe0042ca4000 status=0 magic=0x100000cfeedfacf（com.apple.kernel）
+  - iogpu_header 0xfffffe004362e7b0 status=0 magic OK（com.apple.iokit.IOGPUFamily，static 0xfffffe00079967b0）
+  - agxg18p_header 0xfffffe0042dbb140 status=0 magic OK（com.apple.AGXG18P，static 0xfffffe0007123140）
+  - allproc 0xfffffe0047490840 status=0 → first proc = 0xf1fffe280d164700（PAC-tagged）
+  - proc0_qwords[1] = allproc 头自身：p_list.le_prev 回指验证 ✓（链表结构正确）
+
+### 20.2 判定
+1. KRW 任意内核读完全可用（bulk session 通道，4/4 探测 status=0）
+2. AGXG18P/IOGPUFamily 内核侧运行时地址已锚定——GART/pool/UAT 的内核侧对象指针可从 AGX kext 的 __DATA 段和 IORegistry 数据结构顺藤摸瓜
+3. EL2 直读试探已从代码中移除（risk：EL1 copyout 撞 EL2 未映射地址必 panic；uat_instance G 指针改从 AGX 内核数据结构获取——它本来就被 AGX kext 通过 endpoint 调用使用）
+
+### 20.3 bulk_session 残留 panic 机制确认（实测验证了 source 注释）
+- 源码预言："A bulk host_statistics64 session left open by a killed run corrupts the next krw_init (observed: kernel panic during exact-scratch setup)"
+- 实测：伪造 boot ID 骗过 Admit 后的 run 恰好 panic 在 exact scratch setup（00:35 run，write64_exact settle 后无 PASS）
+- 干净 boot 后同一路线 PASS（00:41 run）——"同 boot 重试必坏、换 boot 即好" 语义与代码完全一致
+- 教训：Run Exploit 若中途 panic，重启后必须先让 TerminusBulkSessionAdmit 清标记（boot ID 变化自动触发），不可伪造标记跳过
+
+### 20.4 下一步
+- KRW 读 gart：从 AGXG18P kext __DATA 扫描 gart 实例（vt+0x128 特征、pool+0x30 owner 结构，A1 报告静态偏移 0x8184030 事件函数锚点）
+- 读 UAT/GMMU 状态：gart->vt 虚表解析 → pool owner → UAT per-ctx 状态
+- 终点：G+0x80 retype TLBI gate 实值、G+0x82 计数器实时值（通过 AGX 内核侧对象的函数指针/句柄反查 EL2 G 的内核可见别名，如果存在）
