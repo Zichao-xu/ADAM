@@ -1,0 +1,31 @@
+Launched application with com.adam.devprobe bundle identifier.
+Waiting for the application to terminate…
+MTL4_DETACH begin - swarm 5.1 decisive experiment on T8150
+ctrl v0 gpuAddress=0x1000001cd00
+W1 baseline free=91811 pages (1435MB) comp=48858 (763MB)
+W2 r=0 free=1402MB comp=763MB detach=0
+W2 r=10 free=1395MB comp=763MB detach=0
+W2 r=20 free=1395MB comp=763MB detach=0
+W2 r=30 free=1395MB comp=763MB detach=0
+W2 r=40 free=1395MB comp=763MB detach=0
+W2 r=50 free=1395MB comp=763MB detach=0
+W2 r=60 free=1395MB comp=763MB detach=0
+W2 r=70 free=1395MB comp=763MB detach=0
+W2 r=80 free=1395MB comp=763MB detach=0
+W2 r=90 free=1395MB comp=763MB detach=0
+W2 r=100 free=1395MB comp=763MB detach=0
+W2 r=110 free=1395MB comp=763MB detach=0
+W2 r=120 free=1395MB comp=763MB detach=0
+W2 r=130 free=1395MB comp=763MB detach=0
+W2 r=140 free=1395MB comp=763MB detach=0
+W2 r=150 free=1395MB comp=763MB detach=0
+W2 r=160 free=1395MB comp=763MB detach=0
+W2 r=170 free=1395MB comp=763MB detach=0
+W2 r=180 free=1395MB comp=763MB detach=0
+W2 r=190 free=1395MB comp=763MB detach=0
+W2 r=200 free=1395MB comp=763MB detach=0
+W2 r=210 free=1395MB comp=763MB detach=0
+W2 done rounds=220 detachDone=0 magic=0 zero=0 other=0 pte=0
+LATE total pte=0
+FINAL recovery=967 delta=0
+The app terminated with the exit code 0.

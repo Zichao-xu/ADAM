@@ -1,0 +1,12 @@
+Launched application with com.adam.devprobe bundle identifier.
+Waiting for the application to terminate…
+MTL4_DETACH begin - swarm 5.1 decisive experiment on T8150
+ctrl v0 gpuAddress=0x1000001cd00
+W1 baseline free=61848 pages (966MB) comp=48785 (762MB)
+W2 r=0 free=872MB comp=762MB detach=0
+W2 r=10 free=545MB comp=762MB detach=0
+W2 r=20 free=545MB comp=762MB detach=0
+W2 r=30 free=545MB comp=762MB detach=0
+W2 r=40 free=545MB comp=762MB detach=0
+W2 r=50 free=545MB comp=762MB detach=0
+App terminated due to signal 9.
