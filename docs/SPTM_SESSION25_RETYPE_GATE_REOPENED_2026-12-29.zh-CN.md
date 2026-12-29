@@ -173,3 +173,32 @@ gmmu-tlbi-verification-bit   : 0
 - **MTL4 oracle 是新基线原语**（替代 argbuf：无 resource 校验、Metal4 官方 API、T8150 已验证）。
 - victim VA 释放后 1s 内翻译存活 + 首次分配即复用 = 完整的可观测生命周期；"stale translation 指向已 free 物理页"未观测——与 swarm 56 诚实墙一致（需 PA-capture witness 或显式 detach）。
 - sel 0x25 显式 detach 的 flags 谓词是下一步唯一缺口（输入结构的 sysmemory/flags 位段待解）。
+
+---
+
+## §13 detachBacking 首控 + 异步拆除窗口 100–250ms（00:05，S29）
+
+### 13.1 前置：CVE-2026-43724 分析（baraakh30/apple-lol，泛化检索第二轮命中）
+- 26.3 时代 detach 只查 flags bit7（0x80 bytesNoCopy / 0x82 child texture 均过）；26.5.2 加 owns_replaceable_backing 收紧（OSDynamicCast SysMemory + `flags&0x002003FF==0x80` + child==NULL）。
+- **Metal 层配方**：`newBufferWithBytesNoCopy` = type 0x80 + IOGPUSysMemory 实体（天然满足谓词）；`-[IOGPUMetalBuffer detachBacking]` 无用户态前置检查。
+- 测试矩阵（16e 时代）：detach kr=0、replace 后 GPU 读到新 backing、CPU 指针 stale、23 次无 panic。
+
+### 13.2 nocopy_detach 真机判决（recDelta=0 全程、零 fault）
+- N1：bytesNoCopy victim（gpuAddress=0x10000080100），**MTL4 raw read gate 64/64**（noCopy shared buffer 直接 GPU-touch 首读零、MTL4 raw 读命中——经典 encoder 与裸地址路径映射行为不同，已记录）。
+- **N2：`detachBacking` responds=1 且执行成功**——私有 API 在 27.0/T8150 可用，sel8 flags 谓词问题被 Metal 层直接绕开。
+- **N3 拆除时序（★ 本轮主成果）**：detach 后 +0/+2/+10/+50/+100ms 全 64/64 **magic**；**+250ms 起全 ZERO 直至 +4000ms**。显式 detach 的映射拆除在 **100–250ms 之间异步完成**——与 swarm 51 的 FW ring 异步 unmap（AGXSecureGart::unmap 等待 FW 处理）一致。
+- N4：ZERO 后 64×256B spray 未复用该 VA（全零持续）；N5 释放对象后 deallocator 触发、VA 仍零。
+- 对照 v6（普通 release）：magic 存活 ≥1s。**显式 detach = 可控触发 + 窗口压缩 4 倍**。
+
+### 13.3 对 SPTM 竞态的意义（不夸大）
+- 100–250ms 的"翻译存活但 detach 已发"窗口 = **stale 翻译窗口的可控发电机**：这段窗口内旧 GMMU 条目仍指向原物理页。
+- 若窗口内原物理页被 retype 成页表页（S25 已证 27.0 retype TLBI trust-based、无完成校验），MTL4 raw read 就是 PT_LANDED 检测器——16e 场景在 T8150 上的完整复刻路径已齐：
+  1. bytesNoCopy victim + MTL4 raw read（gate 已过）
+  2. detachBacking 触发（时序起点）
+  3. +0~+100ms 内 churn 物理页（逼 retype）
+  4. raw read 分类 magic / zero / PTE-like
+- 每一步都已在真机单独验证。
+
+### 13.4 归档
+- 证据 evidence/nocopy_detach_000555（console.log 完整）。
+- 待办：窗口内 churn 版（N3+churn 并发）是下一个实验；replace_backing（0x26）三段式（detach→replace→读）是另一分支。

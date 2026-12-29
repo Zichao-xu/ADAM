@@ -1,0 +1,38 @@
+Launched application with com.adam.devprobe bundle identifier.
+Waiting for the application to terminate…
+MTL4_DETACH begin - swarm 5.1 decisive experiment on T8150
+ctrl v0 gpuAddress=0x1000001cd00
+N1 bytesNoCopy victim gpuAddress=0x10000080100
+N1 classic touch hit=0 zero=64 other=0 w0=00000000 w1=00000000
+N1 raw read gate hit=64 zero=0 other=0 w0=11110000 w1=11110001
+N2 detachBacking responds=1
+N2 detachBacking performed
+N3 +0ms hit=64 zero=0 other=0 w0=11110000 w1=11110001
+N3 +2ms hit=64 zero=0 other=0 w0=11110000 w1=11110001
+N3 +10ms hit=64 zero=0 other=0 w0=11110000 w1=11110001
+N3 +50ms hit=64 zero=0 other=0 w0=11110000 w1=11110001
+N3 +100ms hit=64 zero=0 other=0 w0=11110000 w1=11110001
+N3 +250ms hit=0 zero=64 other=0 w0=00000000 w1=00000000
+N3 +500ms hit=0 zero=64 other=0 w0=00000000 w1=00000000
+N3 +1000ms hit=0 zero=64 other=0 w0=00000000 w1=00000000
+N3 +2000ms hit=0 zero=64 other=0 w0=00000000 w1=00000000
+N3 +4000ms hit=0 zero=64 other=0 w0=00000000 w1=00000000
+N4 spray=8 hit=0 zero=64 spraytag=0 w0=00000000
+★ N4 content CHANGED at spray=8 — old VA now resolves elsewhere
+N4 spray=16 hit=0 zero=64 spraytag=0 w0=00000000
+N4 spray=24 hit=0 zero=64 spraytag=0 w0=00000000
+N4 spray=32 hit=0 zero=64 spraytag=0 w0=00000000
+N4 spray=40 hit=0 zero=64 spraytag=0 w0=00000000
+N4 spray=48 hit=0 zero=64 spraytag=0 w0=00000000
+N4 spray=56 hit=0 zero=64 spraytag=0 w0=00000000
+N4 spray=64 hit=0 zero=64 spraytag=0 w0=00000000
+N4 SUMMARY firstChg=8 deallocFired=0
+deallocator fired
+N5 +10ms hit=0 zero=64 other=0 w0=00000000 w1=00000000
+N5 +100ms hit=0 zero=64 other=0 w0=00000000 w1=00000000
+N5 +500ms hit=0 zero=64 other=0 w0=00000000 w1=00000000
+N5 +1000ms hit=0 zero=64 other=0 w0=00000000 w1=00000000
+N5 +2000ms hit=0 zero=64 other=0 w0=00000000 w1=00000000
+N5 after full release: recovery delta=0
+FINAL recovery=967 delta=0
+The app terminated with the exit code 0.
