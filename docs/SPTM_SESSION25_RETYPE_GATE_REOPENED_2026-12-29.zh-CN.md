@@ -1,0 +1,127 @@
+# Session 25：sptm-lab 交叉验证 —— `issue-gmmu-tlbis-at-retype = 1`，推翻"retype 不发 TLBI"假定
+
+> 日期：2026-12-29 23:0x
+> 设备：iPhone Air（iPhone18,4 / T8150 / **D23AP**），iOS 27.0 `24A437`
+> 触发：用户给出 `reyyanbereka2010-dotcom/sptm-lab`，要求细读
+> 方式：GitHub API 读 README / `16e_sptm_bringup.md`；**Range 从 Apple CDN 只取 DeviceTree.im4p（未下载整包 12.5GB）**，用 `ipsw img4 im4p extract` 解压，直接读 FDT 属性值
+
+---
+
+## 1. sptm-lab 提供的是一条我们从未追过的路径
+
+### 1.1 它自己的状态（必须如实标注）
+README 原文明确：
+> **not operational without kernel read/write** … On-device campaigns found no hit, and **no end-to-end kernel read/write primitive or root escalation is demonstrated.**
+
+即：**它不是可用的 SPTM bypass**。但它的 `16e_sptm_bringup.md` 里有两条硬结论值得交叉验证。
+
+### 1.2 它走的路：`sptm_retype` 的 GMMU drain gate（绕开池偷槽）
+
+对我们最有价值的是它对 `sptm_retype` 的**逐行语义**（t8140 / 24A446）：
+
+```
+GMMU drain gate: only if UAT != 0 && (UAT+0x80 & 1) && type_table[old].byte1 == 3（old 是 CPU 页）
+  → 读 FTE+6 u16；按 ASID 或 all-ASID 发 TLBI
+  → **No completion verification and no wait**：27.0.1 是 trust-based（27.2 才加 verify）
+```
+
+**关键差异**：这条路径**不依赖池偷槽、不依赖 ep10/ep11、不依赖 performance-spi**。只要能让一个**已被 GPU 映射的 CPU 页**被 retype 成 `XNU_PAGE_TABLE`，就进入了 GMMU TLBI 的异步窗口。
+
+它的 Run 193 真机观测（t8140）已证明这个前提可达成：
+```
+BYPASS UPT PT_LANDED tag=CHURN src=L1SCAN buf=3 page=26 pa=0x100f5078000 qs=1 wire=1 va=0x7042000000
+```
+—— 一个原本 GPU-mapped 的页被 SPTM retype 成页表页、并被 XNU 拿去当 churn 映射的叶子页表。**这是"页类型落地"的真机证据。**
+
+但它也记录了失败原因：GPU 侧读回仍是旧 canary（`0xcafef00d…`）而非页表内容 —— 因为 **SPTM GMMU TLBI 完成后 IOGPU/VM 把 MTLBuffer 的 backing refault 到了新页**，事后 GPU 访问已不再命中被跟踪的 PA。它的结论：**必须抢在 retype/populate 发生的同时让 GPU 写在进行中**。
+
+## 2. 本轮交叉验证：我们的 24A437 是否执行 retype 时的 TLBI？
+
+这决定我们是否与 16e 同构。
+
+### 2.1 冲突的三份记录
+- `A1_t8150_sptm_endpoints_report.md`：`0x80` 字段注「DT `issue-gmmu-tlbis-at-retype`（**D23AP DT=1**）」
+- `SPTM_OFFLINE_SESSION14`：DT 缺省 → `state+0x80 = 0`（retype TLBI 分支关闭）
+- `INTEL_GH_X_FINEGRAINED`：该属性在 27.0/b3/27.4h 三份 DT 中**均未出现** → retype 内那段 TLBI 默认不执行
+
+三者互斥。S14/S15 当时的结论建立在"用户态 `dt_keys` 探针读不到这些键"之上，并正确标注了"读不到 ≠ EL2 没读到"，但**缺省规则的推论从未被真机数据验证**。
+
+### 2.2 直接从 Apple CDN 取本机 DeviceTree（本轮完成）
+```bash
+ipsw download ipsw --device iPhone18,4 --build 24A437 --urls
+# → https://updates.cdn-apple.com/2026FallFCS/.../iPhone18,4_27.0_24A437_Restore.ipsw  (12,508,323,534 B)
+
+# ZIP64 中央目录 Range 解析 → 唯一 DeviceTree 条目：
+#   Firmware/all_flash/DeviceTree.d23ap.im4p  csize=66492  usize=66544  localoff=12342958923
+# Range 取该条目 → zlib 解 → IM4P
+ipsw img4 im4p extract --output /tmp/dt.out /tmp/DeviceTree.d23ap.im4p   # 352,928 B
+```
+**设备标识确认：`d23ap`**（此前记录里 A1 的「D23AP」是对的，但被误当成对某外部报告的引用；d94ap 是 iPhone17,2，与本机无关）。
+
+### 2.3 FDT 属性逐字节读出（判决性）
+```
+offset 0x3cfbc: 00 00 00 00                      <- 前一属性值尾
+offset 0x3cfc0: "issue-gmmu-tlbis-at-retype\0\0"
+offset 0x3cfdc: 00 00 00 00                      <- 对齐
+offset 0x3cfe0: 04 00 00 00                      <- 长度 = 4
+offset 0x3cfe4: 01 00 00 00                      <- 值   = 1   ★
+
+offset 0x3d1e8: "agx-address-space-mgmt-mode\0"
+offset 0x3d208: 04 00 00 00                      <- 长度 = 4
+offset 0x3d20c: 01 00 00 00                      <- 值   = 1   (Private Mode)
+```
+对照同节点其它键的编码完全一致（`gpu-num-perf-states` = `04000000 f2000000` 即 242；`gpu-idleoff-standby-timer` = `04000000 e8030000` 即 1000），**编码框架已验证，不是误读**。
+
+**缺失键**（在同一份 352KB FDT 内 count=0）：
+```
+verify-gmmu-tlbis-at-sync    : 0
+gmmu-tlbi-verification-reg   : 0
+gmmu-tlbi-verification-bit   : 0
+```
+
+### 2.4 静态确认门控用法（本机 SPTM 二进制）
+`binaries/sptm.t8150.24A437.bin`，文件偏移 `0xf5a8c`：
+```
+0xfffffff0270f5a84: ldr  x8,[x12,#0x1f8]     ; uat_instance
+0xfffffff0270f5a88: cbz  x8, 0xfffffff0270f5ad8
+0xfffffff0270f5a8c: ldrb w9,[x8,#0x80]        ; ★ DT issue-gmmu-tlbis-at-retype
+0xfffffff0270f5a90: tbz  w9,#0, 0xfffffff0270f5ad8   ; 为 0 则整段跳过
+0xfffffff0270f5a94..: old type class == 3 检查（Only CPU pages may need a GMMU TLBI on retype）
+0xfffffff0270f5ad0: ands w11,w10,#0xc000      ; FTE+6 的 ASID 编码
+0xfffffff0270f5e54: dsb  oshnxs
+0xfffffff0270f5e64: .byte 0x28,0x13,0x20,0x00  ; tlbi aside1, <asid>
+0xfffffff0270f5e70: dsb  oshnxs               ; ★ 无完成校验、无等待
+```
+与 16e 文档描述**逐条一致**（gate 条件、class 3 前置、ASID 编码、无 verify）。
+
+## 3. 净结果
+
+### 3.1 已确立（可复现）
+1. **本机 `issue-gmmu-tlbis-at-retype = 1`**（D23AP / 24A437 DeviceTree 原始字节）。
+2. **`verify-gmmu-tlbis-at-sync` 及两个 verification reg/bit 键在本机 FDT 中完全不存在** → 完成校验关闭。
+3. 本机 SPTM 门控代码与 16e 文档逐条一致；**retype 时确实发 TLBI，且发完只有 `dsb`，无完成确认**。
+4. 因此**本机与 16e、d94ap 同构**：retype 路径的 TLBI 是 trust-based。
+
+### 3.2 必须撤回的历史结论
+- **S14/S15/INTEL 的「`issue-gmmu-tlbis-at-retype` 缺省 → state+0x80=0 → retype TLBI 分支关闭 → retype 路线已死」全部作废。** 依据是本轮 DeviceTree 原始字节，不是推断。
+- 这条误判的代价很大：**它让我们在 S15 之后完全排除了 retype 路线，转去追池偷槽/EP7/EP10——而那条路的用户态入口恰好是被 performance-spi 和 sel55 睡死堵死的。**
+- 方法论：**"用户态读不到 DT 键"必须去解 IPSW 原始 DeviceTree 补齐，不能靠缺省规则推断。** 本轮做法（ZIP64 Range + im4p extract）成本只有 12MB 流量，之前却拖了 5 个 session。
+
+### 3.3 与 16e 的差距（诚实标注）
+- 16e 已做到：页类型落地真机证据（`PT_LANDED`）。
+- 我们缺的：① 一个能制造"GPU 映射的 CPU 页被 retype 成页表页"的用户态手段；② 抢窗口的手段（GPU 写在 retype 发生时进行中）。
+- 16e 也未打通：它事后 GPU 读回旧 canary，说明窗口没抢到；它需要 KRW 才能继续（README 自述）。**我们没有 KRW。**
+
+### 3.4 对我们的真实价值（不夸大）
+1. **把 retype 路线从"已排除"恢复为"开放"**，且这是唯一一条不依赖 performance-spi、不依赖池槽、不依赖 sel55 的路线。
+2. 若有 KRW 的朋友（如 lara-f2/Cyanide 已能给 KRW），该路线的真机验证可与 Gatekeeper 解耦——但**我们没有**。
+3. 无 KRW 时，剩下可做的是**用纯用户态制造 retype 条件**：内存压力下让 GPU 映射页被 XNU 回收为页表页（16e 的 pressure + sparse churn 手法，纯用户态，它跑通了 PT_LANDED）。**这是我们剩余时间的唯一有据可依的方向。**
+
+## 4. 下一步（剩余时间）
+1. 纯用户态复刻 16e 的 `pressure + sparse churn + GPU 映射页` 组合，目标：**在 T8150 上观察到 GPU 映射页被回收成页表页**（对应它的 `PT_LANDED`）。
+2. 若能观察：立刻在同一时刻并发 GPU 写（argbuf GVA 原语），尝试抢窗口。
+3. 若不能观察：说明 T8150 的回收策略不同，`vm_page` 的 qs 转换路径需静态对照（`vmp_iopl_wired` 在本机是否存在）。
+
+## 5. 证据归档
+- `research/external_refs_2026-12-29/DeviceTree.d23ap.24A437.decompressed`（352,928 B，md5 `12aeb201666fdb2ed6647a3716fba0c1`）
+- 本轮未改动设备；无真机数据。
