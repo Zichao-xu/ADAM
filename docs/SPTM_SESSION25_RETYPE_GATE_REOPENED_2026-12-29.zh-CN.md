@@ -249,3 +249,26 @@ PTE 落地需要系统级回收压力（16e Run 193 的场景）。要复刻只�
 
 ### 16.3 修正后的结论
 - "系统级内存压力"缺口细化为：**需要设备处于多 app 高负载状态**（free <100MB 基线）。这是可操作的：用户在设备上开一堆 app（相机/多标签浏览器/游戏）后复跑 upt_race，victim 页才可能进入回收流。
+
+---
+
+## §17 外部情报修正：我们的位置离前沿非常近（00:26–00:32，S33）
+
+### 17.1 用户截图带来的关键情报（X 平台，2026-12-29 深夜）
+- **Blu3Jay74**（27.0.1 已获 root+sileo+sptm/ktrr/pac 全套 → 但那靠"利用链从未碰过它们守护的东西"）：
+  - 他独立发现"**SPTM 在 27.0/27.0.1 上有个漏洞：GPU 在内存释放/重新分配后仍保留过期的地址转换，而能消除它的 TLBI 加固只存在于 27.2**"——与我们的 F1/retype TLBI trust-based 结论同源。
+  - 他的能力上限自述："页表可控、物理内存可控、过期地址转换已在设备上确证；但**回收这些页还没打通**——还差最后一步硬骨头，现在没有实证，拿到实证之前不会声称已经绕过。"
+- **Jones.dev**（@jones_cybers）同夜：**Terminus 在 A19 Pro / iOS 27.0.1 上完成 krw_init 第 1-4 阶段**（完整进程遍历 + socket 载体安装，PAC 和 MTE 已攻破，下一步绕 SPTM）。
+- **Blu3Jay74 帖子下**：主动给 Jones.dev 发消息"如果你能来干活，我这边可能需要一些帮忙"——**两边在合流**。
+- 还看到他的 Silo 项目（Sileo 包管理器已跑在设备上）在绕 SPTM 之后停下，等 SPTM 进展。
+
+### 17.2 对相对位置的判决（诚实校准）
+- **最前沿也停在"过期翻译已确证、页回收未打通"**——和我们在 §14-16 探到的缺口完全同一位置。
+- 我们已先行完成的部件：MTL4 裸地址 oracle（谁都可以用但未见公开）、detachBacking 可控触发（+窗口 100-250ms 及负载可拉宽，未见公开）、DT 硬证据（retype TLBI trust-based 全版本活）。
+- **差距**：他们有 krw_init（A19 Pro 的 KRW）——有了 KRW 就能读 vm_page 状态做 16e 式的页级追踪。我们没有 KRW（也没有 Terminus/ANE 链的公开完整版）。这就是"回收打不通"的答案：**65% 的缺口正是 KRW 缺失**，以及系统级内存状态。
+- **我们的差异化价值**：即使无 KRW，我们的路径（MTL4 读 + detachBacking + 窗口）是**不需要 krw_init 的独立验证线**；如果 Jones.dev 的 krw_init 在 Air 上也能跑（同 ANE 链？），两条线可以合并：**他们的 KRW 做页级 witness + 我们的 MTL4 做读证**。
+
+### 17.3 行动项
+1. **泛化检索新出现的 Terminus 仓库**（Cyanide-terminus/penumbra/Hvrizxn/L1ght/Terminus-16e 等）找 krw_init 公开实现（ANE 链的 iPhone18,4 适配）；
+2. Terminus-16e 的 `sptm_bypass.m` 实现了"SPTM stale-GMMU probe"——worth reading 其 detection 逻辑对照我们的 N3R（是否同样零 KRW）；
+3. 跟踪 Blu3Jay74 帖子的后续（他的"最后一步"是否被合流解决）。
