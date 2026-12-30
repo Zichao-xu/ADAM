@@ -153,3 +153,22 @@ gen(N+1) 残值与 gen(N) 新帧低位吻合 → REMOVE 保留帧、SET 换新�
 - **教训（再次印证）**：KRW 读内核堆结构必须保留对象自身的 MTE tag（`0xf…` 不是 match-all）；`KReadPtr` 的 XPACD 剥 PAC 会把 tag 改坏，之后对同一地址的堆读取必炸。后续 pmap 结构 dump 必须用**原始未剥 tag 的指针**（直接 `KRead(ptr)` 不经过 Strip）或从 `proc` 链逐字段带 tag 读。
 
 **状态**：设备仍 24A437 在线；GMMU_WALK13 读数已归档（`panic_pmap14_excerpt.txt`）；pmap rootVA 的真实布局与 GPU root 页表走查是下一步。
+
+## 23:30–23:40 GMMU 页表 walk 闭环（GMMU_WALK22 真机）
+
+前置修正（见前节）：pmap rootVA 直接用（不 page-align）；`delta = rootVA - rootPA` 只对**同段** PA 有效，alias 读取必须先用**同 boot** 的 `vm_pages` 范围 `[firstPnum<<14, (firstPnum+count)<<14)` 守卫（walk18 的 panic 就是没做同 boot 校验，踩到跨段 PA → `Unexpected fault in kernel physical aperture`）。
+
+**GMMU_WALK22 读数（2026-12-30 22:37，slide 见日志）**
+- `rootVA=0xfffffdf01ad08800` `rootPA=0x10028d90800` `delta=0xfffffceff1f78000`
+- `vm_pages`：`firstPnum=0x4005832 count=733199 range=[0x100160c8000,0x102e2104000)`，`rootPA inVM=1`
+- Metal buffer：`userVA=0x10b554000` `gpuVA=0x10000080000`，GPU compute touch 后 canary `0xcafe22222222beee`
+- TTBAT 新 ctx 槽 **7**：`d0=00070100f1750001` → `gpuRootPA=0x100f1750000`
+- GPU 页表三层 walk（16KB 粒度，索引 `gva>>36 / >>25 / >>14` = `16 / 0 / 32`）：
+  - `L0 groot[16]=0x00000100e5768003` → L1 表 PA `0x100e5768000`
+  - `L1 l1[0]=0x00000101eb26c003` → L2 表 PA `0x101eb26c000`（L1 仅 1 项）
+  - `L2 nz=39 l2[32]=0x00c00100f858cc8b` → **leaf PA `0x100f858c000`**
+  - 物理别名读回 `word=0xcafe22222222beee` == CPU canary → **`match=1`**
+- **判决：GPU 侧页表 walk 闭环成立**（用户页表 walk 见 GMMU_WALK19：`e2=0x60010207a80e43` → PA `0x10207a80000`，alias 读回 canary match=1）。GPU leaf 的 `e2` 带高 16 位 ctx 字段 `0x00c0`（ctx 槽 7 的编码），低 12 位 `0xc8b` 为权限/属性位；PA 掩码 `0x3ffffffc000` 有效。
+- 附件：`gmmu_walk19_run1.log` … `gmmu_walk22_run1.log`。
+
+**至此 KRW 侧观察能力齐备**：用户页表 walk ✓、GPU 页表 walk ✓、vm_pages 元数据地址 ✓、physmap alias 换算（同段守卫）✓。下一步 = 用 `vm_pages` 元数据（`pagesPtr + idx*0x40`，qs/wire 字段）做 retype 版 PT_LANDED 判定。
