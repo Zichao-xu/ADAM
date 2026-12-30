@@ -1,0 +1,12 @@
+CTX_RACE12 begin pid=1104
+KRW ready slide=0x42260000 sess=1 TTBAT=0xfffffe4d3042c000
+prev state gen=1798638631 va=0x1000001cd00 canary=0xc12c006b350c27a5 slot=16 present=1
+GEN metal gva=0x1000001cd00 canary=0xc12c006b350c3fa5
+slot after create: -1
+gen GPU read status=4
+gen GPU read verify 64/64 first=350c3fa5
+slot after submit: 16 d0=00100101aa15c001
+XGEN prevVA=0x1000001cd00 curVA=0x1000001cd00 vaMatch=1 prevSlot=16 curSlot=16 slotMatch=1
+XGEN VERDICT oldHit=0 newHit=64 other=0 first=caf3c05a oldExpect=350c27a5 newExpect=caf3c05a
+XGEN no stale hit (clean new translation)
+CTX_RACE12 done
