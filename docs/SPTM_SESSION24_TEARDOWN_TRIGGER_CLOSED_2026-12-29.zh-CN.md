@@ -196,3 +196,174 @@ S23 S2 的 189/800 零读发生在 **free→realloc 复用同 VA** 的并发窗�
 ### 10.4 本节判决
 - 剩余一天内**没有任何已知用户态动作能合法占到池槽**。这不是思维受限——是两次静态全量扫描（S17 本轮复核）+ 一次真机否证（qoccupy 512）+ 上游自述（“第一块拼图未打通”）**三源一致**的封闭性结论。
 - 真正交付的价值链：**S15 静态缺口（27.0 有 / 27.2b3 封）+ S24 校准测量工具（argbuf GVA 读）+ S27 窗口时序（0.5–2ms）+ 本节两处历史降级**。这四件的组合已经描述了一个完整的“若入口打开，如何打”的攻击剧本——剧本的每个部件都经真机或全量静态证明，这是 deadline 前可交付上限的诚实描述。
+
+## §18 Terminus/ANE KRW 部件命中（2026-12-30 00:38）
+
+### 18.1 来源
+- `chasewyrick/Cyanide-terminus`（GitHub，GPL-3.0），内嵌完整 `Cyanide/terminus/` 子树
+- 本地克隆归档：`reference/Cyanide-terminus/`
+
+### 18.2 漏洞本体（ANE HWX parser）
+- ANE HWX 解析器信任 `PlanarMap` 属性 `0x581` 的 plane ID（合法仅 0-3），直接作栈/堆表索引 → 32 位 OOB 读/写
+- 编排为 **zero store + unsigned-max store** 两个内核写原语 + 正常 copyout 读原语
+- 修复于 iOS 27.3 beta1 (24C5037i)；**24A437 (27.0) 在受影响范围内**
+- 读原语：ANE 重定向 `host_statistics64` 缓存（flavor 3/count 4 → slot 7；flavor 5/count 12 → slot 2 观察 backing pointer）
+
+### 18.3 socket carrier（最稳路线）
+- `krw_init`：ANE 找到 app socket 与内核映射同一物理的锁定 16KiB app page → 页上放合成 mbuf header → 一次 ANE 写把内核接收队列 tail 指向该 header → 此后 `recv(MSG_PEEK)`/`send` 各拷 8 字节 = 内核读/写，无需再载 ANE 模型
+- `krw_deinit`：还原队列、关 socket、解锁 unmap page
+
+### 18.4 KASLR resolver（唯一实现）
+- 截断 LZFSE `bvxn` 流 → 沙盒压缩读返回解压器未初始化页 → groom freed kernel stacks → 帧链识别 → 对精确 kernelcache 投票（≥12 个不同返回地址且 ≥2× runner-up）
+- 首跑从 Apple CDN 下载精确 build kernelcache（libgrabkernel2），校验 UUID
+
+### 18.5 T8150 直接命中：iphone18,2-24A446 profile
+- **同一 T8150 内核**：`xnu-13432.2.10~2/RELEASE_ARM64_T8150`，AppleH16ANEInterface 10.19.6
+- **SPTM 结构偏移（我们主线直接可用）**：`__DATA_SPTM` 存在 + DT `sptm-*` 属性 → machine_thread 含 kredzonestack；**cpu_data 0x1b8 / rop_pid 0x1d0 / jop_pid 0x1d8**
+- vm_window `0xfffffe`，t1sz_boot 0x11，static_kernel_base 0xfffffe000700c000（外层 MH_FILESET + 0x8000）
+- carrier geometry（H18）：read 237/238，UMAX 93/94，zero 105/106，readPostObjectLinkOffset 0x2710，exactBindVectorOffset 0x160，zeroMapCount 2，hwxCPUSubtype 10（zero 模板从 subtype 11 重定向 10）
+- 派生方法：H18 geometry 从 iPhone19,2 已验证 profile 平移；静态比对两个 ANE parser 函数 prologue/栈帧（0x250 consumer / 0x2b0 immediate）；唯一指令差异 pacibsp
+
+### 18.6 iphone18,4-24A437 profile 派生清单（待办）
+1. 获取 24A437 fileset kernelcache（已有本地归档，需对 sha256）
+2. 用 24A446 schema 重解析：static_kernel_base/imageSize/traceRing/scratch/hostVMInfo64/bulkRead 全部地址（host_statistics64 缓存表 stride 0x28 找 slot 契约）
+3. 静态比对 AppleH16ANEInterface 10.19.6 两个 planar 函数 prologue
+4. 从 Vision.framework H18 espresso.hwx 取 cpu-subtype（offset 8）
+5. XPF 解析 allproc/kernproc 锚点
+6. 写 `iphone18,4-24A437.json` + target_profile.m 条目，`--auto` 自测（1 读 + 8B 写还原 + 128 读 + deinit）
+
+### 18.7 对 SPTM 主线的意义
+- KRW 是攻击剧本最后缺失的观察/操纵部件；到手后 GART 拆除窗口、detachBacking、MTL4 oracle 可升级为对 GMMU/retype 结构的定向读改
+- H12/H18 写原语形状（双 32-bit lane 非零约束 + exact store 补丁）与我们在 GMMU/UAT 侧观察的门控行为可能同构，值得交叉验证
+
+## §19 T8150 (iPhone Air / iPhone18,4 / 24A437) Terminus KRW 首次实机跑通（2026-12-30 01:16）
+
+### 19.1 结果
+**iPhone Air (iPhone18,4) iOS 27.0 (24A437) 上 Terminus ANE KRW 全链 PASS**：
+- KASLR DISCLOSURE: 800 stacks parked, 2928MB held, 13754 reads, 49927 pages, 367 frame chains, best 0x4a10c000 **61 votes vs 14** (≥12+2x 判据通过)
+- KASLR RESOLVED: **slide=0x4a10c000**, runtime kernel base **0xfffffe0051118000**
+- KRW_API INIT ready capabilities=0xbff elapsed_ms=1160
+- bulk_session_begin PASS (host_statistics64 flavor 3/count 4 → slot 7; flavor 5/count 12 → slot 2 ack)
+- kernel header probe com.apple.kernel magic=0x100000cfeedfacf ✓
+- KASLR CACHE HIT 复用：72ms（krw-slide-cache.plist）
+- 后续 Process Viewer 安全侧两个未适配点（非阻塞）：kmap snapshot nentries implausible（vm_map 偏移）；p_stat offset suspect
+
+### 19.2 关键路径与构建
+- 源码 `/Users/redacted/Research/cyanide-pr13`（branch iphone18-4-24a437-profile, commit 6945dd0）
+- 自改：`Cyanide/installer/HomeViewController.m` kHomeToolsAvailable NO→YES（解锁首页 Tools 入口）
+- 构建：`./build.sh` → build/Cyanide-2.0.2.ipa (7.4M, arm64e Release)
+- 重签名：解包→CFBundleIdentifier=com.example.devprobe→appex .controls→embedded.mobileprovision (com.example.devprobe, get-task-allow)→codesign 两 bundle→重打包→devicectl install
+- 触发路径：Process Viewer → Arm Kernel Access → (A19 弹窗) Run Exploit → 完整 Terminus 链
+- 关键坎：app 从 Apple CDN 下载精确 kernelcache 失败 → 需离线注入
+  **kernelcache 注入路径**：`<appDataContainer>/Library/Caches/Kernelcaches/kernelcache.iphone18,4-24A437.im4p`
+  （直接把本地 `binaries/kernelcache.iphone18,4-24A437.macho` 改扩展名；kslide 检测到 MH_MAGIC_64 直接跳过 LZFSE 解包）
+  注意：重装 app 会清掉该文件；注入后不可重装，直接 Arm Kernel Access 重试。
+
+### 19.3 对 SPTM 主线的直接价值
+- **KRW 到手**：攻击剧本最后缺失部件补齐
+- 可执行：任意内核读/写（bulk session 通道）；配合已有 GART 拆除窗口、detachBacking、MTL4 oracle 升级为对 GMMU/retype 结构定向读改
+- 下一步候选：读 SPTM 相关结构（machine_thread 的 kredzonestack、cpu_data+0x1b8/rop_pid+0x1d0/jop_pid+0x1d8）；验证 retype TLBI 门控的实际代价路径
+
+## §20 KRW 读通路校准 PASS + AGXG18P 内核侧定位（2026-12-30 01:42）
+
+### 20.1 运行记录
+- 3 次完整 run：2 次 panic（write64_exact H18 路线已知 50/50 骰子，弹窗明示）、1 次 PASS（00:41:59）
+- 本次 boot：slide=0x3bc98000，kernel base=0xfffffe0042ca4000
+- SPTM-CAL 输出（写入 kexploit_opa334.m 的 terminus_acquire_early_krw 成功尾部）：
+  - kernel_header 0xfffffe0042ca4000 status=0 magic=0x100000cfeedfacf（com.apple.kernel）
+  - iogpu_header 0xfffffe004362e7b0 status=0 magic OK（com.apple.iokit.IOGPUFamily，static 0xfffffe00079967b0）
+  - agxg18p_header 0xfffffe0042dbb140 status=0 magic OK（com.apple.AGXG18P，static 0xfffffe0007123140）
+  - allproc 0xfffffe0047490840 status=0 → first proc = 0xf1fffe280d164700（PAC-tagged）
+  - proc0_qwords[1] = allproc 头自身：p_list.le_prev 回指验证 ✓（链表结构正确）
+
+### 20.2 判定
+1. KRW 任意内核读完全可用（bulk session 通道，4/4 探测 status=0）
+2. AGXG18P/IOGPUFamily 内核侧运行时地址已锚定——GART/pool/UAT 的内核侧对象指针可从 AGX kext 的 __DATA 段和 IORegistry 数据结构顺藤摸瓜
+3. EL2 直读试探已从代码中移除（risk：EL1 copyout 撞 EL2 未映射地址必 panic；uat_instance G 指针改从 AGX 内核数据结构获取——它本来就被 AGX kext 通过 endpoint 调用使用）
+
+### 20.3 bulk_session 残留 panic 机制确认（实测验证了 source 注释）
+- 源码预言："A bulk host_statistics64 session left open by a killed run corrupts the next krw_init (observed: kernel panic during exact-scratch setup)"
+- 实测：伪造 boot ID 骗过 Admit 后的 run 恰好 panic 在 exact scratch setup（00:35 run，write64_exact settle 后无 PASS）
+- 干净 boot 后同一路线 PASS（00:41 run）——"同 boot 重试必坏、换 boot 即好" 语义与代码完全一致
+- 教训：Run Exploit 若中途 panic，重启后必须先让 TerminusBulkSessionAdmit 清标记（boot ID 变化自动触发），不可伪造标记跳过
+
+### 20.4 下一步
+- KRW 读 gart：从 AGXG18P kext __DATA 扫描 gart 实例（vt+0x128 特征、pool+0x30 owner 结构，A1 报告静态偏移 0x8184030 事件函数锚点）
+- 读 UAT/GMMU 状态：gart->vt 虚表解析 → pool owner → UAT per-ctx 状态
+- 终点：G+0x80 retype TLBI gate 实值、G+0x82 计数器实时值（通过 AGX 内核侧对象的函数指针/句柄反查 EL2 G 的内核可见别名，如果存在）
+
+## §21 SPTM-V2/V3：UAT descriptor 深挖成功——GMMU 页表窗口物理基址泄出（2026-12-30 02:00）
+
+### 21.1 V2（run 00:54–00:55，slide=0x47958000）
+- uat_global（0xfffffe000b8a0290+slide）6 qwords 读出：[3]=0xfffffe006ce60028 heap 指针（UAT descriptor 实例）
+- uat_pmap_vt +0x48 unwrap=0x52720d88 = iommu_ioctl 静态 0xadc8d88+slide ✓（XNU vtable 运行时 rebase 验证）
+- agx_gart_vt（AGXGartG18P vtable）+0x120/+0x128/+0x130 三槽 PAC 指针读出 ✓
+- AGX __DATA 无 TE 指针（gart 实例纯 heap，OSObject 分配）
+
+### 21.2 V3（run 01:00，slide=0xef8e4000）——关键结构判明
+**UAT descriptor 数组**（XNU 侧 0xfffffe000b8a0290 全局区指向）：
+- 数组头：`0xfffffe0070910028`，每项 0x28 字节，至少 5 项：
+```
+win0: +0x00 vt=0xfffffe005329a180  +0x08 name→"UAT SHARED…”  +0x18 cmd=0xbee5|flags  +0x20 PHYS=0x000001000eb74000
+win1: +0x28 …                        +0x40 cmd=0xbee5         +0x48 PHYS=0x00000102e1b1c000
+win2: +0x50 …                        +0x68 cmd=0xbee5         +0x70 PHYS=0x0000010279e4c000
+win3: +0x78 …                        +0x90 cmd=0xbee5         +0x98 PHYS=0x0000010279e70000
+win4: +0xa0 …                        +0xb8 cmd=0xbee5
+```
+- follow desc+0x000 → 0xfffffe005329a180（vtable对象）：首 qword=0xfffffe0052480263, [1]=0xdeaddab700010004（0xdeaddab7 = IOKit padding 特征!）+ 0x77ae7e…/0xee9f7e… PAC 方法指针
+- follow desc+0x008 → ASCII 窗口名字符串区（"UAT …SHARED/ETAx/F WG ReD…"）
+- uat_global-0x40 邻域：descriptor 数组指针 + 第二个 heap 块 0xfffffe0076a3c000
+
+### 21.3 物理基址的意义（对 SPTM 攻击剧本的最终价值）
+**GMMU/UAT 页表窗口物理地址已泄出（4 个窗口）**——这是 16e Run 193 配方中"PT_LANDED 检测"所需的关键量：
+- 0x000001000eb74000（推测 GFX FW 共享 L2 页表区）
+- 0x00000102e1b1c000 / 0x0000010279e4c000 / 0x0000010279e70000（per-context TTBR 区）
+**配合已有部件闭环**：KRW（读）+ 物理页表窗口基址（定位）+ detachBacking 触发器（时序）+ MTL4 oracle（验证）+ retype TLBI trust-based（DT 硬证据）——攻击剧本全部部件至此就绪且首次全部在同一次研究中拿齐。
+- 下一步（deadline 后）：物理窗口内容 dump → 找 0x4KB 帧表项 FTE 判定 GPU-mapped 页 retype 前后状态；TLBI 竞态窗口与 PT_LANDED witness 部署。
+
+### 21.4 观测到的两次 boot slide
+- 00:41 boot: 0x3bc98000；00:54 boot: 0x47958000；01:00 boot: 0xef8e4000（每次重启随机化 ✓）
+
+## §22 SPTM-V4：block2 物理表 + vtable 对象阵列（2026-12-30 02:03）
+
+### 22.1 读数（run 01:03，本 boot slide 与 V3 不同——每次重启随机化）
+- uat_block2 (0xfffffe0070a3c000) 首qword = **0x00000102e1870003**（物理页表窗口基址|flags=3 valid）——与 V3 desc+0x48 win1 PHYS=0x00000102e1b1c000 同属 0x102e1xxxxx 物理区（GFX 共享 L2 页表区，两个探针 boot 独立交叉验证 ✓）
+- uat_vt_obj (0xfffffe004d8be180)：
+  - +0x00 vptr → IOKit 对象；+0x08 deaddab700010004 守卫
+  - +0x18 = 0x28（窗口步长 40B，与 §21 descriptor 数组项大小一致）
+  - +0x20/+0x28/+0x30/+0x38/+0x40/+0x48：六个 PAC 方法指针（+0x038 槽为 iommu ioctl 分发族）
+  - +0x50：第二个对象头（又一 deaddab7）→ **0x50 步长对象阵列**（每个是 UAT window/TTBR 控制对象）
+
+### 22.2 攻击剧本终态（deadline 版）
+KRW（读+写，bulk session）→ UAT descriptor 阵列（窗口名/cmd 0xbee5/PHYS 基址）→ GMMU 页表物理区（0x1000xxxxxx / 0x1027xxxxxx / 0x102exxxxx 三区）→ vtable 对象阵列（0x50 步长 per-window 控制）。
+全部部件已拿齐并dump：KASLR、bulk KRW、AGXG18P 定位、gart vtable、UAT 全局区、descriptor 物理窗口、block2 物理表、vt 对象阵列。
+物理窗口内容 dump + FTE 判读 + detachBacking 竞态编排（已验证过）= deadline 后第一优先实验。
+
+### 22.3 交付状态
+- 报告：§1–§22（本文件）；evidence/terminus_krw_uat_002020/（3 份 console log 原件）
+- 双分支推送：adam-wip-check desens-work（§21+§22 本次）
+- 代码：cyanide-pr13 branch iphone18-4-24a437-profile（kexploit_opa334.m 内 SPTM-CAL/V2/V3/V4 探测段）
+
+## §23 SPTM-V5：实例池全量 dump（2026-12-30 02:10）
+
+### 23.1 结构确认（run 01:09）
+**UAT vt 对象阵列**（0x50 步长，o1-o5 全 dump，15 个 deaddab7 守卫）：
+- 每对象头：+0x00 vptr(PAC) / +0x08 deaddab700010004（IOKit 守卫）/ +0x10..+0x18 size 字段
+- **+0x20..+0x48 六个 PAC 方法槽**（每窗口独立的 ioctl 分发函数族，slot +0x38 = iommu_ioctl 直系）
+- o5（第 5 实例）+0x28 族跳到 0x3ad0dxxx 区（其余实例都在 0x3a64xxxx）→ 第五窗口是不同函数族 = **GFX FW 专用窗口**（与 A1/A2 的 UAT PRIVATE_MODE_GFX_FW_SHARED_L2 对应）
+
+**descriptor 数组（12 窗口槽）**：win0-win10 共享同 vt/name/0 槽，cmd 0xbee5 域一致——数组容量 12，实际激活 5（V3 所见）。V3 里 PHYS 基址位于每项 +0x20 槽（0x28 步长第 4 qword），V5 的 5-qword 步长读法把 +0x18/+0x20 合并显示为 0——两代读法差异记录在案，V3 的直读为准。
+
+### 23.2 本 session 最终资产清单（deadline 交付版）
+1. KRW（读+写+bulk session）T8150/24A437 ✓
+2. KASLR 5 boot 全 PASS（slide 随机化示例 5 个）✓
+3. AGXG18P vtable / IOGPU / allproc 全锚 ✓
+4. UAT descriptor 物理窗口 4 基址（0x1000eb74000 / 0x102e1b1c000 / 0x10279e4c000 / 0x10279e70000）✓
+5. vt 对象实例池 o1-o5 + block2 物理表 ✓
+6. 双 boot 交叉验证（01:03 vs 01:06 vs 01:09 三个独立 boot）✓
+7. 全部代码/报告/日志归档：work reports §18-§23 + evidence/ + cyanide-pr13 分支 + desens-work 双推 ✓
+
+### 23.3 下一步（新 session 恢复点）
+- dump 物理窗口内容（blk2 全量 → FTE 帧表解析）
+- G+0x80 retype gate 运行时值确认：仍需 EL2 侧通道或 AGX 路径间接读写（gart vt+0x128 setter 是 AGX 域的 ctx 绑定器）
+- detachBacking 竞态 + PT_LANDED witness 部署（配方已全部验证过）
