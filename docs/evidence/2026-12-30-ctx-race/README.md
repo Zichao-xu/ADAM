@@ -94,3 +94,26 @@ gen(N+1) 残值与 gen(N) 新帧低位吻合 → REMOVE 保留帧、SET 换新�
   dunkeyyfong/ios27-sptm-agx-uat-race `19dd3f5a`（2026-12-29T17:08:56Z），T8140/A17 Pro/24A446。
   其 `IOGPUDevice + ct=0` 入口在 T8150 **实测不适用**（IOGPUDevice 服务不存在，仅 ct=1 可开）。
   其 `__rtk_mmu_uat_flush_request` 摘录显示 GPU 侧 flush = `__rtk_cache_clean_invalidate` + `dmb sy`，按 ctx 索引（`w21*0x18`）。
+## 离线反汇编定性（2026-12-30，24A437 SPTM-820.0.22）
+
+对本地 `sptm.t8150.24A437.bin`（SPTM-820.0.22|2026-08-08）做指令级反汇编，闭合上面第 1 条不确定性：
+
+- **ep10 `sptm_uat_set_ctx_id`** 入口 `0xfffffff0270b80e4`：
+  - `0xfffffff0270b81bc  and x12, x14, #0x3ffffffc000` → phys 掩码 **bit14–41（28 位）**，不是 bit14–37
+  - `0xfffffff0270b81c4  bfi x12, x9, #0x30, #0xf` → ctx 写入 **bit48–62**
+  - `0xfffffff0270b81c8  orr x12, x12, #1` → valid = bit0
+  - `0xfffffff0270b81dc/e4  str x12,[x11] / str x13,[x9,#8]` → 两个槽同一公式
+  - 写入后仅 `dmb osh`（`0xfffffff0270b81e8`），无 TLBI、无 Dekker、无 +0x81 门控读
+- **描述符公式**：`(phys & 0x3FFFFFFC000) | ((ctx & 0x7FFF) << 48) | 1`。
+  实测 14 个描述符（race9 ctx8 2 个 + 6 代 ctx10 12 个）按此公式**逐位精确重建**，
+  bits 42–47 全 0。`000a010252b8c001` 的 `0102` 段是 phys 的 bit32–41（物理帧号 0x10252b8c000），
+  不是额外字段。→ **6 代「无帧重用」判决成立**：6 代 STAGE2 phys 帧号
+  `0x10294804000 / 0x101b4efc000 / 0x101bea98000 / 0x101a1804000 / 0x1016ab74000 / 0x102b11d0000` 互不相同。
+- **ep11 `sptm_uat_remove_ctx_id`** 入口 `0xfffffff0270b7ab0`：
+  - `0xfffffff0270b7b74–7b7c  mov w10,#-2; dup v1.2d,x10; and v0.16b,v0.16b,v1.16b` → **只清 d0/d1 的 bit0（valid）**，phys 与 ctx 位保留
+  - `0xfffffff0270b7b9c–7bac` refcount 表 `state+0x138`（每项 24B，`+0x20` 数组）按 ctx 递增；`0xfffffff0270b7c50–54` 把 `state->context_id` 置 0xffff
+  - TLBI：`0xfffffff0270b7c08  sys #0,c9,c1,#2, x8`（by-ASID，仅当 `state` 标志位不跳过时），后接 `dsb oshnxs`
+  - 与 slop27 `01d2f755` 的 27.0.1 反汇编一致
+- **仍未解释**：下一代 STAGE0 残值只保留低 32 位（如 `0x94804000` = gen1 phys 的 `& 0xFFFFFFFF`），
+  ctx 位与 bit32–41 消失，ep11 本身不产生这个形态（它只清 bit0）。残值形态留待其他路径解释，
+  不影响 SET/REMOVE 签名判决。
