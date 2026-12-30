@@ -117,3 +117,19 @@ gen(N+1) 残值与 gen(N) 新帧低位吻合 → REMOVE 保留帧、SET 换新�
 - **仍未解释**：下一代 STAGE0 残值只保留低 32 位（如 `0x94804000` = gen1 phys 的 `& 0xFFFFFFFF`），
   ctx 位与 bit32–41 消失，ep11 本身不产生这个形态（它只清 bit0）。残值形态留待其他路径解释，
   不影响 SET/REMOVE 签名判决。
+
+## CTX_RACE12 跨代 GMMU TLB 判决（2026-12-30 22:50，3 代真机）
+
+探针：`demo/app/jb_probe.m` 末尾 `CtxRace12Entry`（constructor 114，env `CTX_RACE12=1`，pinned 签名 `app.coconut3627.rainbow5883`）。
+设计：同一进程 = 一代。Gen N：Metal 提交 GPU 读自己的 buffer（GPU VA `0x1000001cd00`）→ 填 GMMU TLB（ASID=ctx 槽）；进程退出 → ep11 REMOVE（**零 GMMU TLBI**）。Gen N+1：新进程分配 Metal buffer，`gpuAddress` 与上一代完全相同，CPU 填新 canary 后 GPU 读，看是否读到上一代旧物理页（stale GMMU 翻译）。
+
+| gen | slot | TTBAT d0（解码：ctx/phys/valid） | 上一代 VA 是否复用 | GPU 读结果 |
+|---|---|---|---|---|
+| 1 | 16 | `001001021608c001` → ctx 16, phys `0x1021608c000`, valid=1 | — | 64/64 新 canary（基线） |
+| 2 | 16 | `0010010264f60001` → ctx 16, phys `0x10264f60000`, valid=1 | **VA 完全相同** (`0x1000001cd00`) | **oldHit=0 newHit=64 other=0** |
+| 3 | 16 | `00100101aa15c001` → ctx 16, phys `0x101aa15c000`, valid=1 | **VA 完全相同** | **oldHit=0 newHit=64 other=0** |
+
+**判决：跨代 ctx 槽复用（slot 16）且 GPU VA 相同、每代 TTBAT root PA 不同（`0x1021608c000 / 0x10264f60000 / 0x101aa15c000`）的情况下，GPU 读到的 100% 是新进程的新 canary，旧代 canary 命中 0。**
+→ ep11 REMOVE 的 by-ASID CPU TLBI（`sys #0,c9,c1,#2`）已足以让 GPU 的翻译缓存失效（或 GPU 侧在 ctx 重绑时按 ASID 失效），**「同一 ctx 槽换 root PA 后 GPU 仍用上一代翻译」的 stale GMMU TLB 场景不成立**。ctx-pool 路线到此完整封口（SET/REMOVE 签名 + 无同帧重用 + 跨代 TLB 失效三重判决）。
+
+**边界**：该实验测的是"完整 unmap/exit 后跨代复用"；不覆盖 REMOVE 与 SET 之间的毫秒级并发窗口（需要两个存活进程同时竞争，而 iOS 沙盒禁止 fork/spawn 本 app 二进制，race10/11 已封）。
