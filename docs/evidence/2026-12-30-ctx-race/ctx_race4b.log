@@ -1,0 +1,136 @@
+CTX_RACE4 begin pid=571
+kernelcache cache present: /var/mobile/Containers/Data/Application/61098A7B-4299-4F03-83E6-3F35F59455AE/Library/Caches/Kernelcaches/kernelcache.iphone18,4-24A437.im4p (78528512 bytes)
+krw: SESSION_START id=F162F82B-ED41-4C55-837E-5C31B8C2E614
+krw: TARGET iphone18,4-24A437
+krw: HWX_LAYOUT generic_read promoted=0x4798,0x48cc common=0x5608,0x573c symbol=80 common_index=17 capacity=32 source_run=7
+krw: HWX_LAYOUT zero maps=0x4338/0x446c,0x545c/0x5590
+krw: templates verified (read/write_max/write_exact/zero64) hwx_subtype=10
+krw: KASLR CACHE MISS
+krw: KASLR KERNELCACHE cache HIT path=/var/mobile/Containers/Data/Application/61098A7B-4299-4F03-83E6-3F35F59455AE/Library/Caches/Kernelcaches/kernelcache.iphone18,4-24A437.im4p
+krw: KASLR DISCLOSURE starting (profile=iphone18,4-24A437, timeout=60s)
+krw: KASLR DISCLOSURE [*] iOS 27.0 (24A437), uid 501
+krw: KASLR DISCLOSURE [*] kernelcache /var/mobile/Containers/Data/Application/61098A7B-4299-4F03-83E6-3F35F59455AE/Library/Caches/Kernelcaches/kernelcache.iphone18,4-24A437.im4p
+krw: KASLR DISCLOSURE com.apple.kernel A5A62616-FA9C-337E-9C97-41BB2D427C63 (kern.uuid), 875601 candidate return addresses
+krw: KASLR DISCLOSURE [1] LZFSE stream: one "bvxn" block for 698 bytes, last 22 bytes dropped -> 42 bytes
+krw: KASLR DISCLOSURE [2] /var/mobile/Containers/Data/Application/61098A7B-4299-4F03-83E6-3F35F59455AE/Documents/lzfse_short_block.571: uncompressed_size=65536, type 11, UF_COMPRESSED, mapped shared
+krw: KASLR DISCLOSURE [*] tick source: getloadavg
+krw: KASLR DISCLOSURE [*] memory: 11734 MB RAM, 6112 MB available to this app before jetsam
+krw: KASLR DISCLOSURE [*] groom: 1.13s: 800 stacks parked for 7 ms, 5712 MB held
+krw: KASLR DISCLOSURE 1.2s  9294 reads  34939 pages  46 with a frame chain  best 0x42260000, 27 votes to 10  (0 ticks, 1 parks)
+krw: KASLR DISCLOSURE [+] KASLR slide          0x42260000
+krw: KASLR DISCLOSURE kernel load address  0xfffffe004926c000 (com.apple.kernel)
+krw: KASLR DISCLOSURE result=0 total_ms=1527 reason=slide recovered
+krw: KASLR CACHE STORE PASS path=/var/mobile/Containers/Data/Application/61098A7B-4299-4F03-83E6-3F35F59455AE/Documents/krw-slide-cache.plist
+krw: KASLR RESOLVED slide=0x0000000042260000 base=0xfffffe004926c000; continuing into KRW setup
+krw: KRW POINTERS static=0xfffffe000700c000 slide=0x0000000042260000 base=0xfffffe004926c000 top=0xfffffe004dc84000 trace_ring=0xfffffe004dc3d6f0 scratch=0xfffffe004dc81000
+krw: EXACT_SCRATCH SKIP route=h18_zero_max transient_target_zero=1
+krw: KASLR PASS slide=0x0000000042260000 base=0xfffffe004926c000 scratch=0xfffffe004dc81000 qos=21 exact_store=ready fixed_copyout_relay=ready
+krw: KRW_API INIT ready slide=0x0000000042260000 base=0xfffffe004926c000 capabilities=0xbff elapsed_ms=1685
+krw: write64_max begin target=0xfffffe004d9d0150 value=0xffffffffffffffff
+krw: write64_max issued target=0xfffffe004d9d0150 value=0xffffffffffffffff transport=loaded elapsed_ms=72
+krw: write64_max begin target=0xfffffe004d9d0158 value=0x0000000000000100
+krw: write64_max issued target=0xfffffe004d9d0158 value=0x0000000000000100 transport=loaded elapsed_ms=34
+krw: write64_max begin target=0xfffffe004dc835d0 value=0xfffffe004dc83620
+krw: write64_max issued target=0xfffffe004dc835d0 value=0xfffffe004dc83620 transport=loaded elapsed_ms=38
+krw: write64_max begin target=0xfffffe004dc835d8 value=0xfffffe004dc83620
+krw: write64_max issued target=0xfffffe004dc835d8 value=0xfffffe004dc83620 transport=loaded elapsed_ms=41
+krw: write64_max begin target=0xfffffe004dc835e0 value=0xfffffe004dc83620
+krw: write64_max issued target=0xfffffe004dc835e0 value=0xfffffe004dc83620 transport=loaded elapsed_ms=1473
+krw: write64_max begin target=0xfffffe004dc83600 value=0xfffffe004dc83620
+krw: write64_max issued target=0xfffffe004dc83600 value=0xfffffe004dc83620 transport=loaded elapsed_ms=48
+krw: write64_max begin target=0xfffffe004dc83608 value=0xfffffe004dc83628
+krw: write64_max issued target=0xfffffe004dc83608 value=0xfffffe004dc83628 transport=loaded elapsed_ms=46
+krw: write64_max begin target=0xfffffe004dc83610 value=0xfffffe004dc83628
+krw: write64_max issued target=0xfffffe004dc83610 value=0xfffffe004dc83628 transport=loaded elapsed_ms=43
+krw: write64_max begin target=0xfffffe004dc83620 value=0xfffffe004dc83640
+krw: write64_max issued target=0xfffffe004dc83620 value=0xfffffe004dc83640 transport=loaded elapsed_ms=1469
+krw: write64_max begin target=0xfffffe004dc83670 value=0x00000000000a0000
+krw: write64_max issued target=0xfffffe004dc83670 value=0x00000000000a0000 transport=loaded elapsed_ms=52
+krw: H18_ZERO_REDIRECT READY procedure=0xfffffe004dc83500 vector=0xfffffe004dc83620 descriptor=0xfffffe004dc83640
+krw: zero64 begin target=0xfffffe004d9d0168
+krw: zero64 issued target=0xfffffe004d9d0168 transport=post-store-reject elapsed_ms=44
+krw: write64_max begin target=0xfffffe004d9d0168 value=0xfffffe004d9d0230
+krw: write64_max issued target=0xfffffe004d9d0168 value=0xfffffe004d9d0230 transport=loaded elapsed_ms=43
+krw: bootstrap_write64 composed disposable=0xfffffe004d9d0168 value=0xfffffe004d9d0230
+krw: write64_exact settle_ms=1200 route=h18_zero_max
+krw: write64_exact PASS target=0xfffffe004d9d0168 value=0xfffffe004d9d0230 route=h18_zero_max transient_target_zero=1 total_ms=4607
+krw: KBULK ACK_READY control=0xfffffe004d9d0150 data=0xfffffe004dad11d0 observes=0xfffffe004d9d0230 flavor=5 count=12
+krw: write64_max begin target=0xfffffe004d9d0218 value=0xffffffffffffffff
+krw: write64_max issued target=0xfffffe004d9d0218 value=0xffffffffffffffff transport=loaded elapsed_ms=44
+krw: write64_max begin target=0xfffffe004d9d0220 value=0x0000000000000100
+krw: write64_max issued target=0xfffffe004d9d0220 value=0x0000000000000100 transport=loaded elapsed_ms=129
+krw: KBULK BEGIN control=0xfffffe004d9d0218 data=0xfffffe004dad12cc flavor=3 count=4 window=0x10 ack=1
+krw: KRW_API bulk_session_begin PASS elapsed_ms=4947
+KRW ready slide=0x42260000 H=0xfffffe4d30430000 sess=1
+H base: 4b1d000000000002 0000000000000000 0000000000000000 000000000000ffff
+svc IOGPUDevice            -> none
+svc AGXAccelerator         -> FOUND
+svc AGXAcceleratorG18P     -> FOUND
+svc IOGPU                  -> FOUND
+svc AGXDeviceUserClient    -> none
+svc IOGPUFamily            -> none
+open AGXAccelerator ct=0 kr=0xe00002c7 conn=0
+open AGXAccelerator ct=1 kr=0x0 conn=237091
+open AGXAccelerator ct=2 kr=0xe00002c7 conn=0
+open AGXAccelerator ct=3 kr=0xe00002c7 conn=0
+open AGXAccelerator ct=4 kr=0xe00002c7 conn=0
+using AGXAccelerator ct=1 conn=237091
+sel   0 badArg (EXISTS, needs struct)
+sel   1 badArg (EXISTS, needs struct)
+sel   2 badArg (EXISTS, needs struct)
+sel   3 badArg (EXISTS, needs struct)
+sel   4 badArg (EXISTS, needs struct)
+sel   5 badArg (EXISTS, needs struct)
+sel   6 badArg (EXISTS, needs struct)
+sel   7 badArg (EXISTS, needs struct)
+sel   8 badArg (EXISTS, needs struct)
+sel   9 badArg (EXISTS, needs struct)
+sel  10 badArg (EXISTS, needs struct)
+sel  11 badArg (EXISTS, needs struct)
+sel  12 badArg (EXISTS, needs struct)
+sel  13 badArg (EXISTS, needs struct)
+sel  14 badArg (EXISTS, needs struct)
+sel  15 badArg (EXISTS, needs struct)
+sel  16 badArg (EXISTS, needs struct)
+sel  17 badArg (EXISTS, needs struct)
+sel  18 badArg (EXISTS, needs struct)
+sel  19 badArg (EXISTS, needs struct)
+sel  20 badArg (EXISTS, needs struct)
+sel  21 badArg (EXISTS, needs struct)
+sel  22 badArg (EXISTS, needs struct)
+sel  23 badArg (EXISTS, needs struct)
+sel  24 badArg (EXISTS, needs struct)
+sel  25 badArg (EXISTS, needs struct)
+sel  26 badArg (EXISTS, needs struct)
+sel  27 badArg (EXISTS, needs struct)
+sel  28 badArg (EXISTS, needs struct)
+sel  29 badArg (EXISTS, needs struct)
+sel  30 badArg (EXISTS, needs struct)
+sel  31 badArg (EXISTS, needs struct)
+sel  32 badArg (EXISTS, needs struct)
+sel  33 badArg (EXISTS, needs struct)
+sel  34 badArg (EXISTS, needs struct)
+sel  35 badArg (EXISTS, needs struct)
+sel  36 badArg (EXISTS, needs struct)
+sel  37 badArg (EXISTS, needs struct)
+sel  38 badArg (EXISTS, needs struct)
+sel  39 badArg (EXISTS, needs struct)
+sel  40 badArg (EXISTS, needs struct)
+sel  41 badArg (EXISTS, needs struct)
+sel  42 badArg (EXISTS, needs struct)
+sel  43 badArg (EXISTS, needs struct)
+sel  44 badArg (EXISTS, needs struct)
+sel  45 badArg (EXISTS, needs struct)
+sel  46 badArg (EXISTS, needs struct)
+sel  47 badArg (EXISTS, needs struct)
+sel  48 badArg (EXISTS, needs struct)
+sel  49 badArg (EXISTS, needs struct)
+sel  50 badArg (EXISTS, needs struct)
+sel  51 badArg (EXISTS, needs struct)
+sel  52 badArg (EXISTS, needs struct)
+sel  53 badArg (EXISTS, needs struct)
+sel  54 badArg (EXISTS, needs struct)
+sel  55 badArg (EXISTS, needs struct)
+selector census: ok=0 badArg=56 unsupported=40 other=0
+non-unsupported selectors: 0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44 45 46 47 48 49 50 51 52 53 54 55 
+CTX_RACE4 done

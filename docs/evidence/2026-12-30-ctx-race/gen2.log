@@ -1,0 +1,267 @@
+CTX_RACE9 begin pid=876
+kernelcache cache present: /var/mobile/Containers/Data/Application/0865CAF9-8163-48FB-B115-8A1829746969/Library/Caches/Kernelcaches/kernelcache.iphone18,4-24A437.im4p (78528512 bytes)
+krw: SESSION_START id=23CBAB35-D784-46E6-85E8-D336173E6EA9
+krw: TARGET iphone18,4-24A437
+krw: HWX_LAYOUT generic_read promoted=0x4798,0x48cc common=0x5608,0x573c symbol=80 common_index=17 capacity=32 source_run=7
+krw: HWX_LAYOUT zero maps=0x4338/0x446c,0x545c/0x5590
+krw: templates verified (read/write_max/write_exact/zero64) hwx_subtype=10
+krw: KASLR CACHE HIT slide=0x0000000042260000 base=0xfffffe004926c000
+krw: KRW POINTERS static=0xfffffe000700c000 slide=0x0000000042260000 base=0xfffffe004926c000 top=0xfffffe004dc84000 trace_ring=0xfffffe004dc3d6f0 scratch=0xfffffe004dc81000
+krw: EXACT_SCRATCH SKIP route=h18_zero_max transient_target_zero=1
+krw: KASLR PASS slide=0x0000000042260000 base=0xfffffe004926c000 scratch=0xfffffe004dc81000 qos=21 exact_store=ready fixed_copyout_relay=ready
+krw: KRW_API INIT ready slide=0x0000000042260000 base=0xfffffe004926c000 capabilities=0xbff elapsed_ms=142
+krw: write64_max begin target=0xfffffe004d9d0150 value=0xffffffffffffffff
+krw: write64_max issued target=0xfffffe004d9d0150 value=0xffffffffffffffff transport=loaded elapsed_ms=31
+krw: write64_max begin target=0xfffffe004d9d0158 value=0x0000000000000100
+krw: write64_max issued target=0xfffffe004d9d0158 value=0x0000000000000100 transport=loaded elapsed_ms=23
+krw: write64_max begin target=0xfffffe004dc835d0 value=0xfffffe004dc83620
+krw: write64_max issued target=0xfffffe004dc835d0 value=0xfffffe004dc83620 transport=loaded elapsed_ms=29
+krw: write64_max begin target=0xfffffe004dc835d8 value=0xfffffe004dc83620
+krw: write64_max issued target=0xfffffe004dc835d8 value=0xfffffe004dc83620 transport=loaded elapsed_ms=30
+krw: write64_max begin target=0xfffffe004dc835e0 value=0xfffffe004dc83620
+krw: write64_max issued target=0xfffffe004dc835e0 value=0xfffffe004dc83620 transport=loaded elapsed_ms=1515
+krw: write64_max begin target=0xfffffe004dc83600 value=0xfffffe004dc83620
+krw: write64_max issued target=0xfffffe004dc83600 value=0xfffffe004dc83620 transport=loaded elapsed_ms=36
+krw: write64_max begin target=0xfffffe004dc83608 value=0xfffffe004dc83628
+krw: write64_max issued target=0xfffffe004dc83608 value=0xfffffe004dc83628 transport=loaded elapsed_ms=25
+krw: write64_max begin target=0xfffffe004dc83610 value=0xfffffe004dc83628
+krw: write64_max issued target=0xfffffe004dc83610 value=0xfffffe004dc83628 transport=loaded elapsed_ms=24
+krw: write64_max begin target=0xfffffe004dc83620 value=0xfffffe004dc83640
+krw: write64_max issued target=0xfffffe004dc83620 value=0xfffffe004dc83640 transport=loaded elapsed_ms=1529
+krw: write64_max begin target=0xfffffe004dc83670 value=0x00000000000a0000
+krw: write64_max issued target=0xfffffe004dc83670 value=0x00000000000a0000 transport=loaded elapsed_ms=35
+krw: H18_ZERO_REDIRECT READY procedure=0xfffffe004dc83500 vector=0xfffffe004dc83620 descriptor=0xfffffe004dc83640
+krw: zero64 begin target=0xfffffe004d9d0168
+krw: zero64 issued target=0xfffffe004d9d0168 transport=post-store-reject elapsed_ms=27
+krw: write64_max begin target=0xfffffe004d9d0168 value=0xfffffe004d9d0230
+krw: write64_max issued target=0xfffffe004d9d0168 value=0xfffffe004d9d0230 transport=loaded elapsed_ms=24
+krw: bootstrap_write64 composed disposable=0xfffffe004d9d0168 value=0xfffffe004d9d0230
+krw: write64_exact settle_ms=1200 route=h18_zero_max
+krw: write64_exact PASS target=0xfffffe004d9d0168 value=0xfffffe004d9d0230 route=h18_zero_max transient_target_zero=1 total_ms=4552
+krw: KBULK ADOPT primary=0xfffffe4d3042c3f0 expected=0xfffffe004dad12cc
+krw: KBULK ACK_READY control=0xfffffe004d9d0150 data=0xfffffe004dad11d0 observes=0xfffffe004d9d0230 flavor=5 count=12
+krw: write64_max begin target=0xfffffe004d9d0218 value=0xffffffffffffffff
+krw: write64_max issued target=0xfffffe004d9d0218 value=0xffffffffffffffff transport=loaded elapsed_ms=24
+krw: write64_max begin target=0xfffffe004d9d0220 value=0x0000000000000100
+krw: write64_max issued target=0xfffffe004d9d0220 value=0x0000000000000100 transport=loaded elapsed_ms=197
+krw: KBULK BEGIN control=0xfffffe004d9d0218 data=0xfffffe4d3042c3f0 flavor=3 count=4 window=0x10 ack=1
+krw: KRW_API bulk_session_begin PASS elapsed_ms=4863
+KRW ready slide=0x42260000 sess=1 TTBAT=0xfffffe4d3042c000 handoff=0xfffffe4d30430000
+TTBAT STAGE0 idle: nonzero=22/128 changed=22
+  ctx[ 0] d0=00000102e1dd8001 d1=00000102e1ddc001 valid0=1 valid1=1
+  ctx[ 1] d0=0001010275990001 d1=0001010275994001 valid0=1 valid1=1
+  ctx[ 2] d0=0002010229980001 d1=0002010229984001 valid0=1 valid1=1
+  ctx[ 3] d0=00030101ed80c001 d1=00030101ed810001 valid0=1 valid1=1
+  ctx[ 4] d0=00040101af450001 d1=00040101af454001 valid0=1 valid1=1
+  ctx[ 5] d0=00050101d0b6c001 d1=00050101d1874001 valid0=1 valid1=1
+  ctx[ 6] d0=00060101de078001 d1=0006010263b90001 valid0=1 valid1=1
+  ctx[ 7] d0=000701015493c001 d1=0007010154940001 valid0=1 valid1=1
+  ctx[ 8] d0=0008010028be0001 d1=0008010028be4001 valid0=1 valid1=1
+  ctx[ 9] d0=00090102a800c001 d1=0009010215210001 valid0=1 valid1=1
+  ctx[10] d0=0000000094804000 d1=000000005db08000 valid0=0 valid1=0
+TTBAT STAGE1 objects created: nonzero=22/128 changed=0
+  ctx[ 0] d0=00000102e1dd8001 d1=00000102e1ddc001 valid0=1 valid1=1
+  ctx[ 1] d0=0001010275990001 d1=0001010275994001 valid0=1 valid1=1
+  ctx[ 2] d0=0002010229980001 d1=0002010229984001 valid0=1 valid1=1
+  ctx[ 3] d0=00030101ed80c001 d1=00030101ed810001 valid0=1 valid1=1
+  ctx[ 4] d0=00040101af450001 d1=00040101af454001 valid0=1 valid1=1
+  ctx[ 5] d0=00050101d0b6c001 d1=00050101d1874001 valid0=1 valid1=1
+  ctx[ 6] d0=00060101de078001 d1=0006010263b90001 valid0=1 valid1=1
+  ctx[ 7] d0=000701015493c001 d1=0007010154940001 valid0=1 valid1=1
+  ctx[ 8] d0=0008010028be0001 d1=0008010028be4001 valid0=1 valid1=1
+  ctx[ 9] d0=00090102a800c001 d1=0009010215210001 valid0=1 valid1=1
+  ctx[10] d0=0000000094804000 d1=000000005db08000 valid0=0 valid1=0
+committed IN FLIGHT
+TTBAT STAGE2 in-flight: nonzero=22/128 changed=2
+  ctx[ 0] d0=00000102e1dd8001 d1=00000102e1ddc001 valid0=1 valid1=1
+  ctx[ 1] d0=0001010275990001 d1=0001010275994001 valid0=1 valid1=1
+  ctx[ 2] d0=0002010229980001 d1=0002010229984001 valid0=1 valid1=1
+  ctx[ 3] d0=00030101ed80c001 d1=00030101ed810001 valid0=1 valid1=1
+  ctx[ 4] d0=00040101af450001 d1=00040101af454001 valid0=1 valid1=1
+  ctx[ 5] d0=00050101d0b6c001 d1=00050101d1874001 valid0=1 valid1=1
+  ctx[ 6] d0=00060101de078001 d1=0006010263b90001 valid0=1 valid1=1
+  ctx[ 7] d0=000701015493c001 d1=0007010154940001 valid0=1 valid1=1
+  ctx[ 8] d0=0008010028be0001 d1=0008010028be4001 valid0=1 valid1=1
+  ctx[ 9] d0=00090102a800c001 d1=0009010215210001 valid0=1 valid1=1
+  ctx[10] d0=000a0101b4efc001 d1=000a0101e5f00001 valid0=1 valid1=1
+TTBAT STAGE2b in-flight+20ms: nonzero=22/128 changed=0
+  ctx[ 0] d0=00000102e1dd8001 d1=00000102e1ddc001 valid0=1 valid1=1
+  ctx[ 1] d0=0001010275990001 d1=0001010275994001 valid0=1 valid1=1
+  ctx[ 2] d0=0002010229980001 d1=0002010229984001 valid0=1 valid1=1
+  ctx[ 3] d0=00030101ed80c001 d1=00030101ed810001 valid0=1 valid1=1
+  ctx[ 4] d0=00040101af450001 d1=00040101af454001 valid0=1 valid1=1
+  ctx[ 5] d0=00050101d0b6c001 d1=00050101d1874001 valid0=1 valid1=1
+  ctx[ 6] d0=00060101de078001 d1=0006010263b90001 valid0=1 valid1=1
+  ctx[ 7] d0=000701015493c001 d1=0007010154940001 valid0=1 valid1=1
+  ctx[ 8] d0=0008010028be0001 d1=0008010028be4001 valid0=1 valid1=1
+  ctx[ 9] d0=00090102a800c001 d1=0009010215210001 valid0=1 valid1=1
+  ctx[10] d0=000a0101b4efc001 d1=000a0101e5f00001 valid0=1 valid1=1
+TTBAT STAGE2b in-flight+20ms: nonzero=22/128 changed=0
+  ctx[ 0] d0=00000102e1dd8001 d1=00000102e1ddc001 valid0=1 valid1=1
+  ctx[ 1] d0=0001010275990001 d1=0001010275994001 valid0=1 valid1=1
+  ctx[ 2] d0=0002010229980001 d1=0002010229984001 valid0=1 valid1=1
+  ctx[ 3] d0=00030101ed80c001 d1=00030101ed810001 valid0=1 valid1=1
+  ctx[ 4] d0=00040101af450001 d1=00040101af454001 valid0=1 valid1=1
+  ctx[ 5] d0=00050101d0b6c001 d1=00050101d1874001 valid0=1 valid1=1
+  ctx[ 6] d0=00060101de078001 d1=0006010263b90001 valid0=1 valid1=1
+  ctx[ 7] d0=000701015493c001 d1=0007010154940001 valid0=1 valid1=1
+  ctx[ 8] d0=0008010028be0001 d1=0008010028be4001 valid0=1 valid1=1
+  ctx[ 9] d0=00090102a800c001 d1=0009010215210001 valid0=1 valid1=1
+  ctx[10] d0=000a0101b4efc001 d1=000a0101e5f00001 valid0=1 valid1=1
+TTBAT STAGE2b in-flight+20ms: nonzero=22/128 changed=0
+  ctx[ 0] d0=00000102e1dd8001 d1=00000102e1ddc001 valid0=1 valid1=1
+  ctx[ 1] d0=0001010275990001 d1=0001010275994001 valid0=1 valid1=1
+  ctx[ 2] d0=0002010229980001 d1=0002010229984001 valid0=1 valid1=1
+  ctx[ 3] d0=00030101ed80c001 d1=00030101ed810001 valid0=1 valid1=1
+  ctx[ 4] d0=00040101af450001 d1=00040101af454001 valid0=1 valid1=1
+  ctx[ 5] d0=00050101d0b6c001 d1=00050101d1874001 valid0=1 valid1=1
+  ctx[ 6] d0=00060101de078001 d1=0006010263b90001 valid0=1 valid1=1
+  ctx[ 7] d0=000701015493c001 d1=0007010154940001 valid0=1 valid1=1
+  ctx[ 8] d0=0008010028be0001 d1=0008010028be4001 valid0=1 valid1=1
+  ctx[ 9] d0=00090102a800c001 d1=0009010215210001 valid0=1 valid1=1
+  ctx[10] d0=000a0101b4efc001 d1=000a0101e5f00001 valid0=1 valid1=1
+TTBAT STAGE2b in-flight+20ms: nonzero=22/128 changed=0
+  ctx[ 0] d0=00000102e1dd8001 d1=00000102e1ddc001 valid0=1 valid1=1
+  ctx[ 1] d0=0001010275990001 d1=0001010275994001 valid0=1 valid1=1
+  ctx[ 2] d0=0002010229980001 d1=0002010229984001 valid0=1 valid1=1
+  ctx[ 3] d0=00030101ed80c001 d1=00030101ed810001 valid0=1 valid1=1
+  ctx[ 4] d0=00040101af450001 d1=00040101af454001 valid0=1 valid1=1
+  ctx[ 5] d0=00050101d0b6c001 d1=00050101d1874001 valid0=1 valid1=1
+  ctx[ 6] d0=00060101de078001 d1=0006010263b90001 valid0=1 valid1=1
+  ctx[ 7] d0=000701015493c001 d1=0007010154940001 valid0=1 valid1=1
+  ctx[ 8] d0=0008010028be0001 d1=0008010028be4001 valid0=1 valid1=1
+  ctx[ 9] d0=00090102a800c001 d1=0009010215210001 valid0=1 valid1=1
+  ctx[10] d0=000a0101b4efc001 d1=000a0101e5f00001 valid0=1 valid1=1
+TTBAT STAGE2b in-flight+20ms: nonzero=22/128 changed=0
+  ctx[ 0] d0=00000102e1dd8001 d1=00000102e1ddc001 valid0=1 valid1=1
+  ctx[ 1] d0=0001010275990001 d1=0001010275994001 valid0=1 valid1=1
+  ctx[ 2] d0=0002010229980001 d1=0002010229984001 valid0=1 valid1=1
+  ctx[ 3] d0=00030101ed80c001 d1=00030101ed810001 valid0=1 valid1=1
+  ctx[ 4] d0=00040101af450001 d1=00040101af454001 valid0=1 valid1=1
+  ctx[ 5] d0=00050101d0b6c001 d1=00050101d1874001 valid0=1 valid1=1
+  ctx[ 6] d0=00060101de078001 d1=0006010263b90001 valid0=1 valid1=1
+  ctx[ 7] d0=000701015493c001 d1=0007010154940001 valid0=1 valid1=1
+  ctx[ 8] d0=0008010028be0001 d1=0008010028be4001 valid0=1 valid1=1
+  ctx[ 9] d0=00090102a800c001 d1=0009010215210001 valid0=1 valid1=1
+  ctx[10] d0=000a0101b4efc001 d1=000a0101e5f00001 valid0=1 valid1=1
+TTBAT STAGE2b in-flight+20ms: nonzero=22/128 changed=0
+  ctx[ 0] d0=00000102e1dd8001 d1=00000102e1ddc001 valid0=1 valid1=1
+  ctx[ 1] d0=0001010275990001 d1=0001010275994001 valid0=1 valid1=1
+  ctx[ 2] d0=0002010229980001 d1=0002010229984001 valid0=1 valid1=1
+  ctx[ 3] d0=00030101ed80c001 d1=00030101ed810001 valid0=1 valid1=1
+  ctx[ 4] d0=00040101af450001 d1=00040101af454001 valid0=1 valid1=1
+  ctx[ 5] d0=00050101d0b6c001 d1=00050101d1874001 valid0=1 valid1=1
+  ctx[ 6] d0=00060101de078001 d1=0006010263b90001 valid0=1 valid1=1
+  ctx[ 7] d0=000701015493c001 d1=0007010154940001 valid0=1 valid1=1
+  ctx[ 8] d0=0008010028be0001 d1=0008010028be4001 valid0=1 valid1=1
+  ctx[ 9] d0=00090102a800c001 d1=0009010215210001 valid0=1 valid1=1
+  ctx[10] d0=000a0101b4efc001 d1=000a0101e5f00001 valid0=1 valid1=1
+completed status=4
+TTBAT STAGE3 completed: nonzero=22/128 changed=0
+  ctx[ 0] d0=00000102e1dd8001 d1=00000102e1ddc001 valid0=1 valid1=1
+  ctx[ 1] d0=0001010275990001 d1=0001010275994001 valid0=1 valid1=1
+  ctx[ 2] d0=0002010229980001 d1=0002010229984001 valid0=1 valid1=1
+  ctx[ 3] d0=00030101ed80c001 d1=00030101ed810001 valid0=1 valid1=1
+  ctx[ 4] d0=00040101af450001 d1=00040101af454001 valid0=1 valid1=1
+  ctx[ 5] d0=00050101d0b6c001 d1=00050101d1874001 valid0=1 valid1=1
+  ctx[ 6] d0=00060101de078001 d1=0006010263b90001 valid0=1 valid1=1
+  ctx[ 7] d0=000701015493c001 d1=0007010154940001 valid0=1 valid1=1
+  ctx[ 8] d0=0008010028be0001 d1=0008010028be4001 valid0=1 valid1=1
+  ctx[ 9] d0=00090102a800c001 d1=0009010215210001 valid0=1 valid1=1
+  ctx[10] d0=000a0101b4efc001 d1=000a0101e5f00001 valid0=1 valid1=1
+TTBAT STAGE4 second submission: nonzero=22/128 changed=0
+  ctx[ 0] d0=00000102e1dd8001 d1=00000102e1ddc001 valid0=1 valid1=1
+  ctx[ 1] d0=0001010275990001 d1=0001010275994001 valid0=1 valid1=1
+  ctx[ 2] d0=0002010229980001 d1=0002010229984001 valid0=1 valid1=1
+  ctx[ 3] d0=00030101ed80c001 d1=00030101ed810001 valid0=1 valid1=1
+  ctx[ 4] d0=00040101af450001 d1=00040101af454001 valid0=1 valid1=1
+  ctx[ 5] d0=00050101d0b6c001 d1=00050101d1874001 valid0=1 valid1=1
+  ctx[ 6] d0=00060101de078001 d1=0006010263b90001 valid0=1 valid1=1
+  ctx[ 7] d0=000701015493c001 d1=0007010154940001 valid0=1 valid1=1
+  ctx[ 8] d0=0008010028be0001 d1=0008010028be4001 valid0=1 valid1=1
+  ctx[ 9] d0=00090102a800c001 d1=0009010215210001 valid0=1 valid1=1
+  ctx[10] d0=000a0101b4efc001 d1=000a0101e5f00001 valid0=1 valid1=1
+TTBAT STAGE5 buffers released: nonzero=22/128 changed=0
+  ctx[ 0] d0=00000102e1dd8001 d1=00000102e1ddc001 valid0=1 valid1=1
+  ctx[ 1] d0=0001010275990001 d1=0001010275994001 valid0=1 valid1=1
+  ctx[ 2] d0=0002010229980001 d1=0002010229984001 valid0=1 valid1=1
+  ctx[ 3] d0=00030101ed80c001 d1=00030101ed810001 valid0=1 valid1=1
+  ctx[ 4] d0=00040101af450001 d1=00040101af454001 valid0=1 valid1=1
+  ctx[ 5] d0=00050101d0b6c001 d1=00050101d1874001 valid0=1 valid1=1
+  ctx[ 6] d0=00060101de078001 d1=0006010263b90001 valid0=1 valid1=1
+  ctx[ 7] d0=000701015493c001 d1=0007010154940001 valid0=1 valid1=1
+  ctx[ 8] d0=0008010028be0001 d1=0008010028be4001 valid0=1 valid1=1
+  ctx[ 9] d0=00090102a800c001 d1=0009010215210001 valid0=1 valid1=1
+  ctx[10] d0=000a0101b4efc001 d1=000a0101e5f00001 valid0=1 valid1=1
+TTBAT STAGE6 queue released: nonzero=22/128 changed=0
+  ctx[ 0] d0=00000102e1dd8001 d1=00000102e1ddc001 valid0=1 valid1=1
+  ctx[ 1] d0=0001010275990001 d1=0001010275994001 valid0=1 valid1=1
+  ctx[ 2] d0=0002010229980001 d1=0002010229984001 valid0=1 valid1=1
+  ctx[ 3] d0=00030101ed80c001 d1=00030101ed810001 valid0=1 valid1=1
+  ctx[ 4] d0=00040101af450001 d1=00040101af454001 valid0=1 valid1=1
+  ctx[ 5] d0=00050101d0b6c001 d1=00050101d1874001 valid0=1 valid1=1
+  ctx[ 6] d0=00060101de078001 d1=0006010263b90001 valid0=1 valid1=1
+  ctx[ 7] d0=000701015493c001 d1=0007010154940001 valid0=1 valid1=1
+  ctx[ 8] d0=0008010028be0001 d1=0008010028be4001 valid0=1 valid1=1
+  ctx[ 9] d0=00090102a800c001 d1=0009010215210001 valid0=1 valid1=1
+  ctx[10] d0=000a0101b4efc001 d1=000a0101e5f00001 valid0=1 valid1=1
+TTBAT STAGE7 device released+40ms: nonzero=22/128 changed=0
+  ctx[ 0] d0=00000102e1dd8001 d1=00000102e1ddc001 valid0=1 valid1=1
+  ctx[ 1] d0=0001010275990001 d1=0001010275994001 valid0=1 valid1=1
+  ctx[ 2] d0=0002010229980001 d1=0002010229984001 valid0=1 valid1=1
+  ctx[ 3] d0=00030101ed80c001 d1=00030101ed810001 valid0=1 valid1=1
+  ctx[ 4] d0=00040101af450001 d1=00040101af454001 valid0=1 valid1=1
+  ctx[ 5] d0=00050101d0b6c001 d1=00050101d1874001 valid0=1 valid1=1
+  ctx[ 6] d0=00060101de078001 d1=0006010263b90001 valid0=1 valid1=1
+  ctx[ 7] d0=000701015493c001 d1=0007010154940001 valid0=1 valid1=1
+  ctx[ 8] d0=0008010028be0001 d1=0008010028be4001 valid0=1 valid1=1
+  ctx[ 9] d0=00090102a800c001 d1=0009010215210001 valid0=1 valid1=1
+  ctx[10] d0=000a0101b4efc001 d1=000a0101e5f00001 valid0=1 valid1=1
+TTBAT STAGE7 device released+40ms: nonzero=22/128 changed=0
+  ctx[ 0] d0=00000102e1dd8001 d1=00000102e1ddc001 valid0=1 valid1=1
+  ctx[ 1] d0=0001010275990001 d1=0001010275994001 valid0=1 valid1=1
+  ctx[ 2] d0=0002010229980001 d1=0002010229984001 valid0=1 valid1=1
+  ctx[ 3] d0=00030101ed80c001 d1=00030101ed810001 valid0=1 valid1=1
+  ctx[ 4] d0=00040101af450001 d1=00040101af454001 valid0=1 valid1=1
+  ctx[ 5] d0=00050101d0b6c001 d1=00050101d1874001 valid0=1 valid1=1
+  ctx[ 6] d0=00060101de078001 d1=0006010263b90001 valid0=1 valid1=1
+  ctx[ 7] d0=000701015493c001 d1=0007010154940001 valid0=1 valid1=1
+  ctx[ 8] d0=0008010028be0001 d1=0008010028be4001 valid0=1 valid1=1
+  ctx[ 9] d0=00090102a800c001 d1=0009010215210001 valid0=1 valid1=1
+  ctx[10] d0=000a0101b4efc001 d1=000a0101e5f00001 valid0=1 valid1=1
+TTBAT STAGE7 device released+40ms: nonzero=22/128 changed=0
+  ctx[ 0] d0=00000102e1dd8001 d1=00000102e1ddc001 valid0=1 valid1=1
+  ctx[ 1] d0=0001010275990001 d1=0001010275994001 valid0=1 valid1=1
+  ctx[ 2] d0=0002010229980001 d1=0002010229984001 valid0=1 valid1=1
+  ctx[ 3] d0=00030101ed80c001 d1=00030101ed810001 valid0=1 valid1=1
+  ctx[ 4] d0=00040101af450001 d1=00040101af454001 valid0=1 valid1=1
+  ctx[ 5] d0=00050101d0b6c001 d1=00050101d1874001 valid0=1 valid1=1
+  ctx[ 6] d0=00060101de078001 d1=0006010263b90001 valid0=1 valid1=1
+  ctx[ 7] d0=000701015493c001 d1=0007010154940001 valid0=1 valid1=1
+  ctx[ 8] d0=0008010028be0001 d1=0008010028be4001 valid0=1 valid1=1
+  ctx[ 9] d0=00090102a800c001 d1=0009010215210001 valid0=1 valid1=1
+  ctx[10] d0=000a0101b4efc001 d1=000a0101e5f00001 valid0=1 valid1=1
+TTBAT STAGE7 device released+40ms: nonzero=22/128 changed=0
+  ctx[ 0] d0=00000102e1dd8001 d1=00000102e1ddc001 valid0=1 valid1=1
+  ctx[ 1] d0=0001010275990001 d1=0001010275994001 valid0=1 valid1=1
+  ctx[ 2] d0=0002010229980001 d1=0002010229984001 valid0=1 valid1=1
+  ctx[ 3] d0=00030101ed80c001 d1=00030101ed810001 valid0=1 valid1=1
+  ctx[ 4] d0=00040101af450001 d1=00040101af454001 valid0=1 valid1=1
+  ctx[ 5] d0=00050101d0b6c001 d1=00050101d1874001 valid0=1 valid1=1
+  ctx[ 6] d0=00060101de078001 d1=0006010263b90001 valid0=1 valid1=1
+  ctx[ 7] d0=000701015493c001 d1=0007010154940001 valid0=1 valid1=1
+  ctx[ 8] d0=0008010028be0001 d1=0008010028be4001 valid0=1 valid1=1
+  ctx[ 9] d0=00090102a800c001 d1=0009010215210001 valid0=1 valid1=1
+  ctx[10] d0=000a0101b4efc001 d1=000a0101e5f00001 valid0=1 valid1=1
+TTBAT STAGE7 device released+40ms: nonzero=22/128 changed=0
+  ctx[ 0] d0=00000102e1dd8001 d1=00000102e1ddc001 valid0=1 valid1=1
+  ctx[ 1] d0=0001010275990001 d1=0001010275994001 valid0=1 valid1=1
+  ctx[ 2] d0=0002010229980001 d1=0002010229984001 valid0=1 valid1=1
+  ctx[ 3] d0=00030101ed80c001 d1=00030101ed810001 valid0=1 valid1=1
+  ctx[ 4] d0=00040101af450001 d1=00040101af454001 valid0=1 valid1=1
+  ctx[ 5] d0=00050101d0b6c001 d1=00050101d1874001 valid0=1 valid1=1
+  ctx[ 6] d0=00060101de078001 d1=0006010263b90001 valid0=1 valid1=1
+  ctx[ 7] d0=000701015493c001 d1=0007010154940001 valid0=1 valid1=1
+  ctx[ 8] d0=0008010028be0001 d1=0008010028be4001 valid0=1 valid1=1
+  ctx[ 9] d0=00090102a800c001 d1=0009010215210001 valid0=1 valid1=1
+  ctx[10] d0=000a0101b4efc001 d1=000a0101e5f00001 valid0=1 valid1=1
