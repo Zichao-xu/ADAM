@@ -1,0 +1,7 @@
+PMAP_DUMP14 panic (2026-12-30 22:01:52 +0800 / 23:01 JST)
+device: iPhone18,4, 27.0 24A437 (auto-rebooted back to 24A437)
+panic(cpu 4 caller 0xfffffe004d6f51f8): Kernel tag check fault (expected tagged address: 0xf8fffe1f4e03e270) at pc 0xfffffe004d6ff178, lr 0x75a8fe004ce81fc4 (saved state: 0xfffffebe654ab740)
+	  x0:  0xfefffe30b3baca10 x1:  0xfafffe1f4e03e270  x2:  0x0000000000000008  x3:  0xfefffe30b3baca10
+	  x4:  0xfffffebe654abb0c x5:  0xfffffebe654abb08  x6:  0xfffffebe654abbb0  x7:  0xfffffebe654abbb8
+root cause: KRead of self pmap struct via KReadPtr-stripped pointer (tag nibble 0xa) -> MTE tag check fault (expected 0xf8...);
+lesson: KRW reads of kernel heap structs must use the object's own MTE tag, not a stripped pointer; same rule as earlier MTE incidents.
