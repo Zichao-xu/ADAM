@@ -172,3 +172,14 @@ gen(N+1) 残值与 gen(N) 新帧低位吻合 → REMOVE 保留帧、SET 换新�
 - 附件：`gmmu_walk19_run1.log` … `gmmu_walk22_run1.log`。
 
 **至此 KRW 侧观察能力齐备**：用户页表 walk ✓、GPU 页表 walk ✓、vm_pages 元数据地址 ✓、physmap alias 换算（同段守卫）✓。下一步 = 用 `vm_pages` 元数据（`pagesPtr + idx*0x40`，qs/wire 字段）做 retype 版 PT_LANDED 判定。
+
+## 23:42–23:45 vm_page 元数据读通（VMPAGE_TRACK23）
+
+- `userPA == gpuPA`：用户页表 walk 与 GPU 页表 walk 落到**同一物理页** `0x100bdabc000`（`same=1`）→ 两条 walk 互为交叉验证，确认 GPU leaf 的 PA 字段与用户 PTE 的 PA 一致。
+- `vm_page` 元数据（`pagesPtr + (pnum-firstPnum)*0x40`）读通：
+  - `pnum=0x402f6af`，`idx=171645`，`meta=0xfffffe0067f04140`，`ok=1`
+  - `qs=14`（sp=0, lop=0, canon=1）、`wire=1`、`fl=0x8`、`busy=0x1000d100`、`objp=0x406ba93c`
+  - raw: `0000000000000000 0000000000000000 406ba93c01a68994 406ba93c01a46100 0000000000000000 1000d100088e0001 db3ffdf22ee82a8f 01a32809333330c0`
+- 判读：`qs=14` = **vmp_iopl_wired**（IOPL/GPU 侧 wire 状态），`wire=1` → 与 16e 的 "retained GPU MTLBuffer pages qs=14 vmp_iopl_wired" 一致；`canon=1` 位在 qs 的 bit7（0x80）→ `0x8e` 高位即 canon/launder 标志。
+- 字段偏移：`+0x28` u16 wire、`+0x2a` u8 qs、`+0x2b` u8 flags、`+0x2c` u32 busy、`+0x1c` u32 objp（raw[3] 高 32 位 `406ba93c`）、`+0x20` u64 offset（raw[4]=0）。
+- **下一步**：在这套元数据读法上做 retype 版 PT_LANDED 判定（压力下观察 `qs 14→1/2/3/4`、被 GPU 映射页被回收成页表页时的 qs 变化与 leaf 内容变化）。
