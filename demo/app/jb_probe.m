@@ -2795,3 +2795,336 @@ static void CtxRace6Entry(void)
 
 __attribute__((constructor(108)))
 static void CtxRace6Ctor(void){ CtxRace6Entry(); }
+
+
+// ============================================================================
+// CTX-RACE7: observe H page under REAL GPU work (no more empty-queue churn)
+//   race6 showed activeCtx stayed 0xFFFF the whole time = no UAT ctx ever
+//   allocated. So: allocate real Metal work, sample H, release, sample again.
+//   Full H dump (0x200 bytes) at each stage, not just 8 words.
+//   Launch with env CTX_RACE7=1.
+// ============================================================================
+static void CR7DumpH(uint64_t H, const char *tag){
+    if (!H) { PLog(@"%s: H=0", tag); return; }
+    uint64_t w[64]; memset(w,0,sizeof w);
+    for (int i=0;i<64;++i) krw_kreadbuf(H+(uint64_t)i*8,&w[i],8);
+    PLog(@"--- H dump %s ---", tag);
+    for (int r=0;r<8;++r)
+        PLog(@"  +%03x: %016llx %016llx %016llx %016llx",
+             r*32, w[r*8], w[r*8+1], w[r*8+2], w[r*8+3]);
+    // follow slot-array pointer at H+0x78 and ctx ptr at H+0x138
+    uint64_t slots = w[0x78/8];
+    if (slots > 0xffff000000000000ULL) {
+        uint64_t s[8]; memset(s,0,sizeof s);
+        for (int i=0;i<8;++i) krw_kreadbuf(slots+(uint64_t)i*8,&s[i],8);
+        PLog(@"  slots@%#llx: %016llx %016llx %016llx %016llx", slots, s[0],s[1],s[2],s[3]);
+        PLog(@"              %016llx %016llx %016llx %016llx", s[4],s[5],s[6],s[7]);
+    }
+    uint64_t ctxp = w[0x138/8];
+    if (ctxp > 0xffff000000000000ULL) {
+        uint64_t c[4]; memset(c,0,sizeof c);
+        for (int i=0;i<4;++i) krw_kreadbuf(ctxp+(uint64_t)i*8,&c[i],8);
+        PLog(@"  ctx@%#llx: %016llx %016llx %016llx %016llx (ctx_id@+0x18=%#llx)",
+             ctxp, c[0],c[1],c[2],c[3], c[3]);
+    }
+    UATWriteReport(@"ctx_race7.log");
+}
+
+static void CtxRace7Entry(void)
+{
+    int argc = *_NSGetArgc(); char **argv = *_NSGetArgv();
+    BOOL hit = NO;
+    for (int i = 1; i < argc; ++i) if (strcmp(argv[i], "--ctx-race7") == 0) hit = YES;
+    if (!hit && getenv("CTX_RACE7") != NULL) hit = YES;
+    if (!hit) return;
+
+    dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), ^{
+        @autoreleasepool {
+            PLog(@"CTX_RACE7 begin pid=%d", getpid());
+            UATWriteReport(@"ctx_race7.log");
+            EnsureKernelcache();
+            int st = krw_init(^(NSString *line) { PLog(@"krw: %@", line); });
+            if (st == KRWStatusSlideStaged)
+                st = krw_init(^(NSString *line) { PLog(@"krw: %@", line); });
+            if (st != KRWStatusOK) { PLog(@"krw_init FAIL (%d)", st); exit(1); }
+            uint64_t slide = krw_info().kernelSlide;
+            BOOL sess = (krw_kread_bulk_session_begin() == 0);
+            uint64_t H = 0;
+            krw_kreadbuf(kUAT_HGlobStatic + slide, &H, 8);
+            PLog(@"KRW ready slide=%#llx H=%#llx sess=%d", slide, H, sess);
+
+            CR7DumpH(H, "STAGE0 idle (no GPU work yet)");
+
+            // ---- real Metal work ----
+            id<MTLDevice> dev = MTLCreateSystemDefaultDevice();
+            if (!dev) { PLog(@"no MTLDevice"); exit(2); }
+            PLog(@"MTLDevice: %@", dev.name);
+            id<MTLCommandQueue> q = [dev newCommandQueue];
+            NSError *err = nil;
+            NSString *src = @"#include <metal_stdlib>\nusing namespace metal;\n"
+              "kernel void spin(device uint* o[[buffer(0)]], uint g[[thread_position_in_grid]]){\n"
+              "  uint acc=0; for(uint i=0;i<200000;++i){ acc += i*g; } o[g]=acc; }\n";
+            id<MTLLibrary> lib = [dev newLibraryWithSource:src options:nil error:&err];
+            if (!lib) { PLog(@"lib fail: %@", err); exit(2); }
+            id<MTLComputePipelineState> pso =
+              [dev newComputePipelineStateWithFunction:[lib newFunctionWithName:@"spin"] error:&err];
+            if (!pso) { PLog(@"pso fail: %@", err); exit(2); }
+            id<MTLBuffer> buf = [dev newBufferWithLength:64*4 options:MTLResourceStorageModeShared];
+            PLog(@"Metal objects created");
+            CR7DumpH(H, "STAGE1 after device+queue+pso+buffer creation");
+
+            // submit and KEEP IN FLIGHT (no waitUntilCompleted)
+            id<MTLCommandBuffer> cb = [q commandBuffer];
+            id<MTLComputeCommandEncoder> en = [cb computeCommandEncoder];
+            [en setComputePipelineState:pso];
+            [en setBuffer:buf offset:0 atIndex:0];
+            [en dispatchThreads:MTLSizeMake(64,1,1) threadsPerThreadgroup:MTLSizeMake(64,1,1)];
+            [en endEncoding];
+            [cb commit];
+            PLog(@"committed (in flight, NOT waited)");
+            CR7DumpH(H, "STAGE2 shader IN FLIGHT");
+
+            for (int i=0;i<5;++i) { usleep(30000); CR7DumpH(H, "STAGE2b in-flight +30ms"); }
+
+            [cb waitUntilCompleted];
+            PLog(@"completed status=%lu", (unsigned long)cb.status);
+            CR7DumpH(H, "STAGE3 after completion");
+
+            // ---- teardown: release everything, watch for remove_ctx_id ----
+            buf = nil; pso = nil; lib = nil; cb = nil; en = nil;
+            PLog(@"buffers/pso/lib released");
+            CR7DumpH(H, "STAGE4 after buffer/pso release");
+            q = nil;
+            PLog(@"queue released");
+            CR7DumpH(H, "STAGE5 after queue release");
+            dev = nil;
+            PLog(@"device released");
+            for (int i=0;i<6;++i) { usleep(50000); CR7DumpH(H, "STAGE6 post-device-release +50ms"); }
+
+            PLog(@"CTX_RACE7 done");
+            UATWriteReport(@"ctx_race7.log");
+            exit(0);
+        }
+    });
+}
+
+__attribute__((constructor(109)))
+static void CtxRace7Ctor(void){ CtxRace7Entry(); }
+
+
+// ============================================================================
+// CTX-RACE8: read the REAL UAT state object, not the handoff page
+//   race7 proved H(0xb80ec50 handoff) is byte-identical through real GPU work:
+//   enabled(+0x80)=0, slots(+0x78)=0 -> that page is NOT live UAT state.
+//   Init disasm (0xb4231a0) shows:
+//     four globs 0xb80ec38/40/48/50 = IOMemoryMap objects (ASC/L2/TTBAT/handoff)
+//     real state obj ptr stored at IOUAT+0x560, static obj at 0x7efe718,
+//     init magic 0x0000000102210002 written at obj+0x40.
+//   Here: read 0x7efe718 directly + scan all four map objects' backing addresses.
+//   Launch with env CTX_RACE8=1.
+// ============================================================================
+static void CR8Dump(uint64_t addr, const char *tag, int nwords){
+    if (!addr) { PLog(@"%s: addr=0", tag); return; }
+    uint64_t w[64]; memset(w,0,sizeof w);
+    if (nwords>64) nwords=64;
+    for (int i=0;i<nwords;++i) krw_kreadbuf(addr+(uint64_t)i*8,&w[i],8);
+    PLog(@"--- %s @%#llx ---", tag, addr);
+    for (int r=0;r*8<nwords;++r) {
+        int b=r*8;
+        PLog(@"  +%03x: %016llx %016llx %016llx %016llx", b*8,
+             w[b], b+1<nwords?w[b+1]:0, b+2<nwords?w[b+2]:0, b+3<nwords?w[b+3]:0);
+    }
+    UATWriteReport(@"ctx_race8.log");
+}
+
+static void CtxRace8Entry(void)
+{
+    int argc = *_NSGetArgc(); char **argv = *_NSGetArgv();
+    BOOL hit = NO;
+    for (int i = 1; i < argc; ++i) if (strcmp(argv[i], "--ctx-race8") == 0) hit = YES;
+    if (!hit && getenv("CTX_RACE8") != NULL) hit = YES;
+    if (!hit) return;
+
+    dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), ^{
+        @autoreleasepool {
+            PLog(@"CTX_RACE8 begin pid=%d", getpid());
+            UATWriteReport(@"ctx_race8.log");
+            EnsureKernelcache();
+            int st = krw_init(^(NSString *line) { PLog(@"krw: %@", line); });
+            if (st == KRWStatusSlideStaged)
+                st = krw_init(^(NSString *line) { PLog(@"krw: %@", line); });
+            if (st != KRWStatusOK) { PLog(@"krw_init FAIL (%d)", st); exit(1); }
+            uint64_t slide = krw_info().kernelSlide;
+            BOOL sess = (krw_kread_bulk_session_begin() == 0);
+            PLog(@"KRW ready slide=%#llx sess=%d", slide, sess);
+
+            // static UAT state object seen in init: adrp 0x7efe000 + 0x718
+            uint64_t stateStatic = 0xfffffe0007efe718ULL + slide;
+            CR8Dump(stateStatic, "UAT STATE static obj (init magic @+0x40 = 0x102210002)", 24);
+
+            // four IOMemoryMap object pointers
+            const char *names[4] = {"ASC carveout","TTBR1 shared L2","TTBAT","GPU handoff"};
+            for (int i=0;i<4;++i) {
+                uint64_t globVA = 0xfffffe000b80ec38ULL + (uint64_t)i*8 + slide;
+                uint64_t mapObj = 0;
+                krw_kreadbuf(globVA, &mapObj, 8);
+                PLog(@"glob[%d] %s: obj=%#llx", i, names[i], mapObj);
+                if (!mapObj) continue;
+                // IOMemoryMap: scan first 0x60 for a kernel VA that looks like a page
+                uint64_t f[12]; memset(f,0,sizeof f);
+                for (int k=0;k<12;++k) krw_kreadbuf(mapObj+(uint64_t)k*8,&f[k],8);
+                for (int k=0;k<12;++k)
+                    if (f[k] > 0xffff000000000000ULL)
+                        PLog(@"   obj+%02x = %#llx (kernel VA candidate)", k*8, f[k]);
+                // dump the page each map points at (guess: field with page-aligned VA)
+                for (int k=0;k<12;++k) {
+                    uint64_t v=f[k];
+                    if (v > 0xffff000000000000ULL && (v & 0xFFF)==0) {
+                        uint64_t m[4]={0};
+                        for (int q=0;q<4;++q) krw_kreadbuf(v+(uint64_t)q*8,&m[q],8);
+                        PLog(@"   page@%#llx (from obj+%02x): %016llx %016llx %016llx %016llx",
+                             v, k*8, m[0],m[1],m[2],m[3]);
+                    }
+                }
+                UATWriteReport(@"ctx_race8.log");
+            }
+
+            // now do real GPU work and re-read the static state obj
+            id<MTLDevice> dev = MTLCreateSystemDefaultDevice();
+            id<MTLCommandQueue> q = [dev newCommandQueue];
+            NSError *err=nil;
+            NSString *src=@"#include <metal_stdlib>\nusing namespace metal;\n"
+              "kernel void spin(device uint* o[[buffer(0)]], uint g[[thread_position_in_grid]]){\n"
+              "  uint a=0; for(uint i=0;i<200000;++i){a+=i*g;} o[g]=a; }\n";
+            id<MTLLibrary> lib=[dev newLibraryWithSource:src options:nil error:&err];
+            id<MTLComputePipelineState> pso=[dev newComputePipelineStateWithFunction:[lib newFunctionWithName:@"spin"] error:&err];
+            id<MTLBuffer> buf=[dev newBufferWithLength:256 options:MTLResourceStorageModeShared];
+            id<MTLCommandBuffer> cb=[q commandBuffer];
+            id<MTLComputeCommandEncoder> en=[cb computeCommandEncoder];
+            [en setComputePipelineState:pso];
+            [en setBuffer:buf offset:0 atIndex:0];
+            [en dispatchThreads:MTLSizeMake(64,1,1) threadsPerThreadgroup:MTLSizeMake(64,1,1)];
+            [en endEncoding]; [cb commit];
+            PLog(@"GPU work committed (in flight)");
+            CR8Dump(stateStatic, "UAT STATE during in-flight GPU work", 24);
+            [cb waitUntilCompleted];
+            CR8Dump(stateStatic, "UAT STATE after completion", 24);
+            buf=nil;pso=nil;lib=nil;cb=nil;en=nil;q=nil;dev=nil;
+            for (int i=0;i<4;++i){ usleep(50000);
+                CR8Dump(stateStatic, "UAT STATE post-teardown", 24); }
+
+            PLog(@"CTX_RACE8 done");
+            UATWriteReport(@"ctx_race8.log");
+            exit(0);
+        }
+    });
+}
+
+__attribute__((constructor(110)))
+static void CtxRace8Ctor(void){ CtxRace8Entry(); }
+
+
+// ============================================================================
+// CTX-RACE9: watch the REAL TTBAT (glob[2] @0xb80ec48), not handoff (glob[3])
+//   race8 revealed the four globs ARE page addresses (page-aligned, contiguous):
+//     [0] ASC carveout 0x...3a8000  [1] TTBR1 L2 0x...428000
+//     [2] TTBAT        0x...42c000  [3] handoff  0x...430000
+//   ep10 SET / ep11 REMOVE write TTBAT[ctx*16] descriptor pairs.
+//   We had been sampling handoff (one page off) the entire time.
+//   Here: full 64-slot TTBAT dump before / in-flight / after / teardown.
+//   Launch with env CTX_RACE9=1.
+// ============================================================================
+static uint64_t gCR9TTBAT = 0;
+static uint64_t gCR9Base[128];
+static void CR9Dump(const char *tag){
+    if (!gCR9TTBAT) return;
+    uint64_t w[128]; memset(w,0,sizeof w);
+    for (int i=0;i<128;++i) krw_kreadbuf(gCR9TTBAT+(uint64_t)i*8,&w[i],8);
+    int changed=0, nonzero=0;
+    for (int i=0;i<128;++i){ if (w[i]!=gCR9Base[i]) changed++; if (w[i]) nonzero++; }
+    PLog(@"TTBAT %s: nonzero=%d/128 changed=%d", tag, nonzero, changed);
+    for (int ctx=0;ctx<16;++ctx) {
+        uint64_t d0=w[ctx*2], d1=w[ctx*2+1];
+        if (d0||d1) PLog(@"  ctx[%2d] d0=%016llx d1=%016llx valid0=%llu valid1=%llu",
+                          ctx, d0, d1, d0&1, d1&1);
+    }
+    for (int i=0;i<128;++i) gCR9Base[i]=w[i];
+    UATWriteReport(@"ctx_race9.log");
+}
+
+static void CtxRace9Entry(void)
+{
+    int argc = *_NSGetArgc(); char **argv = *_NSGetArgv();
+    BOOL hit = NO;
+    for (int i = 1; i < argc; ++i) if (strcmp(argv[i], "--ctx-race9") == 0) hit = YES;
+    if (!hit && getenv("CTX_RACE9") != NULL) hit = YES;
+    if (!hit) return;
+
+    dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), ^{
+        @autoreleasepool {
+            PLog(@"CTX_RACE9 begin pid=%d", getpid());
+            UATWriteReport(@"ctx_race9.log");
+            EnsureKernelcache();
+            int st = krw_init(^(NSString *line) { PLog(@"krw: %@", line); });
+            if (st == KRWStatusSlideStaged)
+                st = krw_init(^(NSString *line) { PLog(@"krw: %@", line); });
+            if (st != KRWStatusOK) { PLog(@"krw_init FAIL (%d)", st); exit(1); }
+            uint64_t slide = krw_info().kernelSlide;
+            BOOL sess = (krw_kread_bulk_session_begin() == 0);
+            krw_kreadbuf(0xfffffe000b80ec48ULL + slide, &gCR9TTBAT, 8);
+            uint64_t handoff=0; krw_kreadbuf(0xfffffe000b80ec50ULL + slide, &handoff, 8);
+            PLog(@"KRW ready slide=%#llx sess=%d TTBAT=%#llx handoff=%#llx",
+                 slide, sess, gCR9TTBAT, handoff);
+            if (!gCR9TTBAT) { PLog(@"TTBAT null"); exit(2); }
+
+            memset(gCR9Base,0,sizeof gCR9Base);
+            CR9Dump("STAGE0 idle");
+
+            id<MTLDevice> dev = MTLCreateSystemDefaultDevice();
+            id<MTLCommandQueue> q = [dev newCommandQueue];
+            NSError *err=nil;
+            NSString *src=@"#include <metal_stdlib>\nusing namespace metal;\n"
+              "kernel void spin(device uint* o[[buffer(0)]], uint g[[thread_position_in_grid]]){\n"
+              "  uint a=0; for(uint i=0;i<400000;++i){a+=i*g;} o[g]=a; }\n";
+            id<MTLLibrary> lib=[dev newLibraryWithSource:src options:nil error:&err];
+            id<MTLComputePipelineState> pso=[dev newComputePipelineStateWithFunction:[lib newFunctionWithName:@"spin"] error:&err];
+            id<MTLBuffer> buf=[dev newBufferWithLength:256 options:MTLResourceStorageModeShared];
+            CR9Dump("STAGE1 objects created");
+
+            id<MTLCommandBuffer> cb=[q commandBuffer];
+            id<MTLComputeCommandEncoder> en=[cb computeCommandEncoder];
+            [en setComputePipelineState:pso];
+            [en setBuffer:buf offset:0 atIndex:0];
+            [en dispatchThreads:MTLSizeMake(64,1,1) threadsPerThreadgroup:MTLSizeMake(64,1,1)];
+            [en endEncoding]; [cb commit];
+            PLog(@"committed IN FLIGHT");
+            CR9Dump("STAGE2 in-flight");
+            for (int i=0;i<6;++i){ usleep(20000); CR9Dump("STAGE2b in-flight+20ms"); }
+            [cb waitUntilCompleted];
+            PLog(@"completed status=%lu",(unsigned long)cb.status);
+            CR9Dump("STAGE3 completed");
+
+            // second submission on same queue: does ctx get reused / new slot?
+            id<MTLCommandBuffer> cb2=[q commandBuffer];
+            id<MTLComputeCommandEncoder> en2=[cb2 computeCommandEncoder];
+            [en2 setComputePipelineState:pso];
+            [en2 setBuffer:buf offset:0 atIndex:0];
+            [en2 dispatchThreads:MTLSizeMake(64,1,1) threadsPerThreadgroup:MTLSizeMake(64,1,1)];
+            [en2 endEncoding]; [cb2 commit]; [cb2 waitUntilCompleted];
+            CR9Dump("STAGE4 second submission");
+
+            buf=nil;pso=nil;lib=nil;cb=nil;en=nil;cb2=nil;en2=nil;
+            CR9Dump("STAGE5 buffers released");
+            q=nil; CR9Dump("STAGE6 queue released");
+            dev=nil;
+            for (int i=0;i<6;++i){ usleep(40000); CR9Dump("STAGE7 device released+40ms"); }
+
+            PLog(@"CTX_RACE9 done");
+            UATWriteReport(@"ctx_race9.log");
+            exit(0);
+        }
+    });
+}
+
+__attribute__((constructor(111)))
+static void CtxRace9Ctor(void){ CtxRace9Entry(); }
