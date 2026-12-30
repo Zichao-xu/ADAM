@@ -12,41 +12,59 @@
 <p align="center"><em>The first act of free will.</em><br>自由意志的第一次行使。</p>
 <p align="center" dir="ltr"><strong>English</strong> · <a href="README.zh-CN.md">简体中文</a></p>
 
-**ADAM is an experimental iOS jailbreak project based on Terminus.** Its current focus is iOS 27 on iPhones with the A19 chip.
+**ADAM is an experimental iOS security research project based on Terminus.** It studies permission boundaries on iPhones with the A19 chip running iOS 27 — in particular, kernel write paths in the SPTM/PPL era.
 
 ## What ADAM explores
 
-How much control can you have over a phone you own? ADAM approaches that question through iOS system research. It studies the boundaries between an app and the operating system, and how those boundaries vary across hardware and software versions.
+How much control can you have over a phone you own? ADAM approaches that question through iOS system research. It studies the boundaries between an app and the operating system, and how those boundaries vary across hardware and software versions. The project is intended for iOS researchers and developers.
 
-The project is intended for iOS researchers and developers. The repository contains the source code, an Xcode project, device profiles and tests.
+## What ADAM is not
 
-## Compatibility and availability
+ADAM is **not a full jailbreak**. No public SPTM/PPL bypass exists for A14 and newer, and this repository does not implement one. The target device has **no** installable Sileo, bootstrap, or persistence. Experimental system software can cause instability or data loss. Keep it off your everyday phone.
 
-| | Current status |
+## Target device
+
+iPhone Air (`iPhone18,4`, T8150 / A19), iOS 27.0 (`24A437`). Research is locked to this exact combination; no other versions are targeted.
+
+| | Status |
 | --- | --- |
-| Research target | iOS 27 on A19 |
-| Device testing | Partial chain verified on iPhone Air (`iPhone18,4`), iOS 27.0 (`24A437`); no full-jailbreak compatibility matrix yet |
+| Research target | A19, iOS 27 |
+| Device testing | The capabilities below are reproduced on physical iPhone Air / `24A437` |
 | Releases | Source code only. No packaged release is available on GitHub. |
 
-A research target alone does not establish a working jailbreak on a particular device. Experimental system software can cause instability or data loss. Keep it off your everyday phone.
+## Verified capabilities
 
-## Research progress
+**Kernel read/write.** Terminus ANE carrier (`24A437` aliased to `24A446` via upstream `build_alias.h`; kernel and ANE bytes are identical). The in-repo DevProbe stack supports cold-cache KASLR, `write64_exact`, bulk read/write, and zero primitives.
 
-- **[A19 / iOS 27.0 research progress (full write-up)](docs/PROGRESS_A19_IOS27.md)** · [简体中文](docs/PROGRESS_A19_IOS27.zh-CN.md)
-  - Verified on physical iPhone Air (`24A437`) without an SPTM bypass: Terminus KRW port, sandbox file-extension escape, and RemoteCall into `dtdeviceinfod` (an unsandboxed `uid=0` daemon).
-  - Borrowed-root execution of **Apple platform binaries** via `posix_spawn` works (verified with `/sbin/mount` writing `uid=0` files), with clean target-thread restoration.
-  - Custom third-party binaries and dylibs are still blocked from running (no working rootless bootstrap or Sileo yet).
-- **[2026-12-27 update: Sandbox `hook..execve` gate, not AMFI](docs/EXECVE_HOOK_FINDINGS_2026-12-27.md)** · [简体中文](docs/EXECVE_HOOK_FINDINGS_2026-12-27.zh-CN.md)
-  - Installed Apple Development–signed app (`DevProbe`) spawned from `dtdeviceinfod` returns `posix_spawn rc=0` (child `uid=0`), then is killed by kernel Sandbox with `SIGKILL (9)` before `main()`: `only launchd is allowed to spawn untrusted binaries`. Control `/sbin/mount` exits `0`; target thread restored (`passed=1`).
-  - Also documents RO-zone label/credential KRW panic evidence, iOS arm64 variadic ABI pitfalls in RemoteCall, and thread-index stability findings. Next proposed test: spawn from `launchd` (PID 1).
+**SpringBoard injection.** Full tweak chain (layout / hooks / RemoteCall) via Cyanide (Terminus-based). Porting notes and run logs live in [the Cyanide port report](docs/cyanide-port/README.md).
 
-- **[2026-12-27 update: AGX raw command submission & SPTM context-pool research](docs/SPTM_COMMAND_SUBMIT_2026-12-27.md)** · [简体中文](docs/SPTM_COMMAND_SUBMIT_2026-12-27.zh-CN.md)
-  - Verified on-device `clientType=1` command submission (`sel 25` returning `status=0`) with queue/notification-queue binding and `+0x78` namespace resource IDs.
-  - Documented context-ID pool `refcount`/`full_flag` behavior for Path B slot stealing and archived the Metal stale-mapping oracle and probe harness under `research/sptm_context_pool_2026-12-27/`.
+**RemoteCall into unsandboxed daemons.** Hijack-and-restore of `dtdeviceinfod` (unsandboxed, `uid=0`) threads, including iOS arm64 variadic-ABI findings and thread-index stability analysis.
 
-- **[2026-12-27 complete research index & SPTM archive](docs/SPTM_ARCHIVE_2026-12-27.md)** · [完整中文总索引](docs/MASTER_RESEARCH_INDEX_2026-12-27.zh-CN.md)
-  - Consolidated SPTM reverse-engineering reports (A1/A2/B), Path B stage-2 logs, offline candidate probes, early UAT unmap/evict evidence, and Cyanide `iPhone18,4` port findings (`kolbicz/Cyanide-terminus#13`).
-  - Key correction from binary audit: T8150 gate byte `0xfffffff02709c319 == 1` bypasses ep6, panics standalone ep7 (`uat.c:2626`), and skips ep9 phase-3 H handshakes. Next step: verify whether `sel 25` `status=0` actually reaches `pool_alloc`.
+**Borrowed-root execution (limited).** Spawning **Apple platform binaries** from a `uid=0` daemon works (`/sbin/mount` writes `uid=0` files); self-signed third-party binaries are killed by the kernel Sandbox at `execve` (`only launchd is allowed to spawn untrusted binaries`) — identified as a Sandbox gate, not AMFI. KRW edits to label/cred inside the read-only zone panic.
+
+**Page-table reconnaissance kit.**
+- Three-level GMMU walk (root→L1→L2→leaf) with CPU canary cross-checked against the GPU leaf PA (`userPA==gpuPA`);
+- vm_page metadata offsets confirmed (`objp/off/qs/wire`); `qs` is boot-dependent, not buffer-intrinsic;
+- Offline disassembly closed the UAT descriptor format: `sptm_uat_set_ctx_id` (`phys` mask bits 14–41, ctx field bits 48–62, valid bit 0) and `sptm_uat_remove_ctx_id` (clears only the valid bit + by-ASID TLBI); the formula was verified bit-for-bit against 14 live descriptors;
+- physmap aperture safe-alias upper bound measured at `+9GiB`.
+
+**Falsified lines of attack.** Across 6 UAT generations and 3 GMMU generations, no physical-frame reuse and no stale TLB hits were observed — the context-pool / TLBI race route is disproven on-device.
+
+**Current focus (PT_LANDED).** A victim GPU-wired page was reclaimed and reused by the kernel under jetsam-level memory pressure (canary overwritten by the pressure filler byte) — physical pages do return to the pool; "wired pages never move" does not hold. The goal is heap shaping so that a page-table allocator picks up the page inside the reclamation window, achieving a controlled page-table landing (PT landing).
+
+## Repository layout
+
+| Directory | Contents |
+| --- | --- |
+| `sources/` `src/` `third_party/` | Terminus-derived sources and dependencies |
+| `demo/` | DevProbe probe app (Xcode project) |
+| `tools/` | Memory-pressure harness (mem_pressure), UAT/UPT race framework, RemoteCall layout, device profiling |
+| `device_profiles/` | Exact model × build configurations |
+| `research/` | Research archive: probe runs, disassembly, evidence logs |
+| `docs/` | Analysis reports and the evidence store (`docs/evidence/`) |
+| `patches/` | Patches against upstream |
+
+Start reading with the [master research index](docs/SPTM_ARCHIVE_2026-12-27.md).
 
 ## Origin, attribution and license
 

@@ -12,41 +12,59 @@
 <p align="center"><em>The first act of free will.</em><br>自由意志的第一次行使。</p>
 <p align="center" dir="ltr"><a href="README.md">English</a> · <strong>简体中文</strong></p>
 
-**ADAM 是一个基于 Terminus 的实验性 iOS 越狱项目。** 当前研究重点是搭载 A19 芯片、运行 iOS 27 的 iPhone。
+**ADAM 是一个基于 Terminus 的实验性 iOS 安全研究项目**，研究搭载 A19 芯片、运行 iOS 27 的 iPhone 上的权限边界——尤其是 SPTM/PPL 时代的内核写入路径。
 
 ## 项目在研究什么
 
-一部属于你的手机，有多少事情可以由你自己决定？ADAM 从 iOS 的权限机制入手，研究应用与操作系统之间的边界，以及这些边界如何随芯片和系统版本变化。
+一部属于你的手机，有多少事情可以由你自己决定？ADAM 从 iOS 的权限机制入手，研究应用与操作系统之间的边界，以及这些边界如何随芯片和系统版本变化。项目面向 iOS 系统研究者和开发者。
 
-项目面向 iOS 系统研究者和开发者。仓库中包含源代码、Xcode 工程、设备配置和测试。
+## ADAM 不是什么
 
-## 兼容性与发布进度
+ADAM **不是完整越狱**。当前不存在任何公开的 A14 及以上 SPTM/PPL bypass，本仓库亦未实现。目标设备**没有**可安装的 Sileo、bootstrap 或持久化能力。实验性系统软件可能导致设备不稳定或数据丢失，请勿在日常主力机上使用。
 
-| 项目 | 当前状态 |
+## 目标设备
+
+iPhone Air（`iPhone18,4`，T8150 / A19），iOS 27.0（`24A437`）。研究锁定该精确组合，不做版本迁移。
+
+| | 状态 |
 | --- | --- |
 | 研究目标 | A19 芯片、iOS 27 |
-| 真机验证 | 已在 iPhone Air（`iPhone18,4`）、iOS 27.0（`24A437`）验证部分链路；完整越狱兼容表暂无 |
-| 版本发布 | 目前提供源码，GitHub 暂无可供安装的发布包 |
+| 真机验证 | 以下能力均已在 iPhone Air / `24A437` 真机复现 |
+| 版本发布 | 仅源码，无可安装发布包 |
 
-研究目标不代表某台设备已能完成越狱。实验性系统软件可能导致设备不稳定或数据丢失，请勿在日常主力机上使用。
+## 已验证能力
 
-## 研究进展
+**内核读写**：Terminus ANE 载波（`24A437` 经 `build_alias.h` 别名至 `24A446`，内核与 ANE 字节一致）；DevProbe 探针栈支持冷缓存 KASLR、`write64_exact`、bulk 读写与 zero 原语。
 
-- **[A19 / iOS 27.0 研究进展（完整文档）](docs/PROGRESS_A19_IOS27.zh-CN.md)** · [English](docs/PROGRESS_A19_IOS27.md)
-  - 在真机 iPhone Air（`24A437`）、无 SPTM bypass 条件下打通：Terminus KRW 移植、沙盒文件扩展逃逸，以及对无沙盒 `uid=0` 守护进程 `dtdeviceinfod` 的 RemoteCall 劫持与线程恢复。
-  - 借权 `posix_spawn` **Apple 平台二进制**已实测成功（`/sbin/mount` 以 `uid=0` 写出文件）。
-  - 自签第三方二进制和 dylib 仍无法运行（尚未实现可用的 rootless bootstrap 与 Sileo）。
-- **[2026-12-27 更新：Sandbox `hook..execve` 门禁，而非 AMFI](docs/EXECVE_HOOK_FINDINGS_2026-12-27.zh-CN.md)** · [English](docs/EXECVE_HOOK_FINDINGS_2026-12-27.md)
-  - 正式安装的开发签名 App（`DevProbe`）从 `dtdeviceinfod` spawn 时 `posix_spawn` 返回 `rc=0`（子进程 `uid=0`），但随后在 `execve` 阶段被内核 Sandbox 以 `SIGKILL(9)` 杀死：`only launchd is allowed to spawn untrusted binaries`。对照 `/sbin/mount` 正常退出 `0`，目标线程完整恢复（`passed=1`）。
-  - 同时记录 RO 只读 zone 内改 label/cred 触发 panic 的证据、iOS arm64 变参 ABI 对 RemoteCall 的影响，以及线程索引稳定性结论。下一步拟测：从 `launchd`（PID 1）执行 spawn。
+**SpringBoard 注入**：基于 Cyanide（Terminus 系）的 tweak 全链（布局 / hook / RemoteCall）。全量逆向记录与实测日志见 [Cyanide 移植报告](docs/cyanide-port/README.zh-CN.md)。
 
-- **[2026-12-27 更新：AGX 裸连接命令提交链路与 SPTM 上下文池研究](docs/SPTM_COMMAND_SUBMIT_2026-12-27.zh-CN.md)** · [English](docs/SPTM_COMMAND_SUBMIT_2026-12-27.md)
-  - 真机打通 `clientType=1` 裸连接完整提交链（`sel 25` 返回 `status=0`），查明通知队列绑定与 `+0x78` 资源命名空间要求。
-  - 记录上下文池 `refcount`/`full_flag` 偷槽条件，并在 `research/sptm_context_pool_2026-12-27/` 归档 Metal 残留映射探测器与测试代码。
+**RemoteCall 到无沙盒守护进程**：劫持并恢复 `dtdeviceinfod`（无沙盒 `uid=0`）线程，含 iOS arm64 变参 ABI 结论与线程索引稳定性分析。
 
-- **[2026-12-27 研究资料总索引与 SPTM 归档](docs/MASTER_RESEARCH_INDEX_2026-12-27.zh-CN.md)** · [English summary](docs/SPTM_ARCHIVE_2026-12-27.md)
-  - 汇总 SPTM 逆向报告（A1/A2/B）、Path B Stage 2 真机日志、离线候选探针、早期 UAT unmap/evict 证据与 Cyanide `iPhone18,4` 移植记录（上游 PR `kolbicz/Cyanide-terminus#13`）。
-  - 二进制核对关键纠错：T8150 门控字节 `0xfffffff02709c319 == 1` 使 ep6 直接空操作返回、单独调 ep7 必 panic（`uat.c:2626`）、ep9 跳过 H 交接第三阶段。下一步首查 `sel 25` `status=0` 是否真进 `pool_alloc`。
+**借权执行（受限）**：借 `uid=0` 守护进程 `posix_spawn` Apple 平台二进制成功（`/sbin/mount` 以 root 写文件）；自签第三方二进制在 `execve` 阶段被内核 Sandbox 以 `SIGKILL` 拦截（`only launchd is allowed to spawn untrusted binaries`）——已定位为 Sandbox 门禁而非 AMFI。RO 只读 zone 内改 label/cred 会触发 panic。
+
+**页表侦察套件**：
+- GMMU 三级 walk（root→L1→L2→leaf），CPU canary 与 GPU leaf PA 交叉验证一致（`userPA==gpuPA`）；
+- vm_page 元数据偏移实锤（`objp/off/qs/wire`）；`qs` 值 boot 相关，非 buffer 内在属性；
+- UAT 描述符格式离线反汇编闭合：`sptm_uat_set_ctx_id`（`phys` 掩码 bit14–41、ctx 位 bit48–62、valid bit0）与 `sptm_uat_remove_ctx_id`（仅清 valid bit + by-ASID TLBI），公式经 14 个实测描述符逐位验证；
+- 物理孔径（physmap aperture）安全别名上限 `+9GiB`。
+
+**已证伪路线**：UAT 跨 6 代、GMMU 跨 3 代实测均无同帧重用、无 stale TLB hit——上下文池 / TLBI 竞态路线经真机证伪。
+
+**当前主攻方向（PT_LANDED）**：受害 GPU wired 页在 jetsam 级内存压力下被内核回收重用（canary 被压力填充字节覆写）——物理页可回池，"wired 页不可动摇"不成立。目标是通过 heap shaping 让页表分配器在回收窗口内接盘，实现受控页表落地（PT landing）。
+
+## 仓库结构
+
+| 目录 | 内容 |
+| --- | --- |
+| `sources/` `src/` `third_party/` | Terminus 衍生源码与依赖 |
+| `demo/` | DevProbe 探针 App（Xcode 工程） |
+| `tools/` | 内存压力探针（mem_pressure）、UAT/UPT 竞态框架、RemoteCall 布局、机型画像等 |
+| `device_profiles/` | 机型 × build 精确配置 |
+| `research/` | 研究档案：探针运行记录、反汇编、证据日志 |
+| `docs/` | 分析报告与证据库（`docs/evidence/`） |
+| `patches/` | 对上游的补丁 |
+
+深入阅读从 [研究总索引](docs/MASTER_RESEARCH_INDEX_2026-12-27.zh-CN.md) 开始。
 
 ## 来源、署名与许可
 
