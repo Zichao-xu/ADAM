@@ -133,3 +133,23 @@ gen(N+1) 残值与 gen(N) 新帧低位吻合 → REMOVE 保留帧、SET 换新�
 → ep11 REMOVE 的 by-ASID CPU TLBI（`sys #0,c9,c1,#2`）已足以让 GPU 的翻译缓存失效（或 GPU 侧在 ctx 重绑时按 ASID 失效），**「同一 ctx 槽换 root PA 后 GPU 仍用上一代翻译」的 stale GMMU TLB 场景不成立**。ctx-pool 路线到此完整封口（SET/REMOVE 签名 + 无同帧重用 + 跨代 TLB 失效三重判决）。
 
 **边界**：该实验测的是"完整 unmap/exit 后跨代复用"；不覆盖 REMOVE 与 SET 之间的毫秒级并发窗口（需要两个存活进程同时竞争，而 iOS 沙盒禁止 fork/spawn 本 app 二进制，race10/11 已封）。
+
+## 23:00 晚：KRW 版 GPU 页表侦察（GMMU_WALK13）+ PMAP_DUMP14 MTE panic
+
+**GMMU_WALK13（只读，成功拿到关键数字）**
+- 探针：`jb_probe.m` 末尾 `GmmuWalk13Entry`（constructor 115，env `GMMU_WALK13=1`），pinned 签名 `app.coconut3627.rainbow5883`。
+- 读数（slide `0x42260000`）：
+  - `proc` chain：`procRO=0xfffffe187fecd520`，`task=0xfefffe19857c8e68`，`map=0xf9fffe111c121e20`，`pmap=0xfbfffe1f4e03d980`
+  - `pmap` 偏移 0/8：`rootVA=0xfffffdf1916cc800`（raw 含 MTE tag 0xf；low42 `0x1f1916cc800`，bit41=0，**不是 0xfffffe… 窗口**），`rootPA=0x1019fe28800`（页对齐 0x800 一致）
+  - `vm_pages` 全局：`firstPnum=0x40059f1`，`pagesPtr=0xfffffe006f48ac80`，`pagesEnd=0xfffffe0072144080`，count=732752（`firstPnum` 在 `0xfffffe0007e80000+slide` 读出的 u32；`pagesPtr/pagesEnd` 在 `+0x10/+0x8`）
+  - Metal buffer：`userVA=0x10cff0000`，`gpuVA=0x10000080000`；用户页表 walk 失败（rootVA 规范化后不是 42 位 kernel VA，说明 T8150 的 pmap 首字段不是 VA/PA 对，或需按 MTE tag 保留方式解读）
+  - TTBAT=0xfffffe4d3042c000；提交一次 compute 后新 ctx 槽=**17**，`d0=001101026c748001`（解码 ctx=17, phys=`0x1026c748000`, valid=1），`d1=00110100b904c001`（phys=`0x100b904c000`）
+  - 用 `alias = gpuRootPA + (rootVA-rootPA)` 读 GPU 页表根失败（0xfffffdf25dfec000 不在有效窗口）。
+
+**PMAP_DUMP14（崩溃，教训）**
+- 探针尝试 `KRead(pmap, buf, 32*8)` 直接 dump pmap 结构，但 `pmap` 指针来自 `KReadPtr`（XPACD 剥掉 PAC 后 tag nibble 变为 0xa），读内核堆对象时 MTE 校验失败：
+  - `panic(cpu 4): Kernel tag check fault (expected tagged address: 0xf8fffe1f4e03e270) at pc 0xfffffe004d6ff178, esr=0x96000011, far=0xfafffe1f4e03e270`
+  - 设备自动重启回 **27.0 / 24A437**（重启后核验未升级），SpringBoard 与 Cyanide 正常。
+- **教训（再次印证）**：KRW 读内核堆结构必须保留对象自身的 MTE tag（`0xf…` 不是 match-all）；`KReadPtr` 的 XPACD 剥 PAC 会把 tag 改坏，之后对同一地址的堆读取必炸。后续 pmap 结构 dump 必须用**原始未剥 tag 的指针**（直接 `KRead(ptr)` 不经过 Strip）或从 `proc` 链逐字段带 tag 读。
+
+**状态**：设备仍 24A437 在线；GMMU_WALK13 读数已归档（`panic_pmap14_excerpt.txt`）；pmap rootVA 的真实布局与 GPU root 页表走查是下一步。
