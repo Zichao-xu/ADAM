@@ -1,0 +1,1334 @@
+[LAUNCH] 23:55:11 trace: main: entry pid=7006 gate(bg=0,term=0) (round54)
+[LAUNCH] 23:55:11 trace: didFinishLaunching: entry pid=7006 gate(bg=0,term=0) (round54)
+
+# --- Cyanide live log opened 2026-12-29 23:55:11 (built 2026-12-29 15:53:45 UTC, binary 42059F18-01BA-3906-A1D1-041E2B673ED8, round54) ---
+[23:55:11.281] [BUILD] Cyanide 2.0.2 (2000002) built 2026-12-29 15:53:45 UTC, binary 42059F18-01BA-3906-A1D1-041E2B673ED8 (round54)
+[23:55:11.299] [SETTINGS] SpringBoard Tools turned off (not adapted to iOS 27 yet)
+[LAUNCH] 23:55:11 trace: didFinishLaunching: exit pid=7006 gate(bg=0,term=0) (round54)
+[23:55:11.467] [URL] scene session C45ED1C5-9B87-4234-AE7B-7AF334E2BA9B — new: no earlier switcher card
+[LAUNCH] 23:55:11 trace: scene willConnect: entry pid=7006 gate(bg=0,term=0) (round54)
+[23:55:11.467] [URL] connect: urls=0 src=- activities=[] handoff=- shortcut=-
+[LAUNCH] 23:55:11 trace: scene willConnect: exit pid=7006 gate(bg=0,term=0) (round54)
+[LAUNCH] 23:55:11 trace: sceneWillEnterForeground pid=7006 gate(bg=0,term=0) (round54)
+[LAUNCH] 23:55:11 trace: sceneDidBecomeActive: entry pid=7006 gate(bg=0,term=0) (round54)
+[23:55:12.016] [RepoTweaks] Default source refresh failed: A newer refresh of this source replaced this one.
+[LAUNCH] 23:55:40 trace: main: entry pid=7008 gate(bg=0,term=0) (round54)
+[LAUNCH] 23:55:40 trace: didFinishLaunching: entry pid=7008 gate(bg=0,term=0) (round54)
+
+# --- Cyanide live log opened 2026-12-29 23:55:40 (built 2026-12-29 15:53:45 UTC, binary 42059F18-01BA-3906-A1D1-041E2B673ED8, round54) ---
+[23:55:40.647] [BUILD] Cyanide 2.0.2 (2000002) built 2026-12-29 15:53:45 UTC, binary 42059F18-01BA-3906-A1D1-041E2B673ED8 (round54)
+[LAUNCH] 23:55:40 trace: didFinishLaunching: exit pid=7008 gate(bg=0,term=0) (round54)
+[23:55:40.710] [URL] scene session C45ED1C5-9B87-4234-AE7B-7AF334E2BA9B — restored: the switcher card existed before this launch
+[LAUNCH] 23:55:40 trace: scene willConnect: entry pid=7008 gate(bg=0,term=0) (round54)
+[23:55:40.711] [URL] connect: urls=0 src=- activities=[] handoff=- shortcut=-
+[LAUNCH] 23:55:40 trace: scene willConnect: exit pid=7008 gate(bg=0,term=0) (round54)
+[LAUNCH] 23:55:40 trace: sceneWillEnterForeground pid=7008 gate(bg=0,term=0) (round54)
+[LAUNCH] 23:55:40 trace: sceneDidBecomeActive: entry pid=7008 gate(bg=0,term=0) (round54)
+[23:56:59.434] [URL] app touched: opened by the user
+[LAUNCH] 23:59:39 trace: sceneWillResignActive pid=7008 gate(bg=0,term=0) (round54)
+[23:59:39.437] [EXCPORT] gate: backgrounded=1 — own-process exception-port traps now REFUSED
+[LAUNCH] 23:59:39 trace: sceneDidEnterBackground: entry pid=7008 gate(bg=1,term=0) (round54)
+[23:59:39.917] [SETTINGS] safe-detach: window open id=2 (backgrounding)
+[23:59:39.917] [EXCPORT] gate: teardown bypass ACTIVE on thread 0x1e88f6880 (fastkill-teardown) — only this thread's exception-port ops are admitted
+[LAUNCH] 23:59:39 trace: sceneDidEnterBackground: exit pid=7008 gate(bg=1,term=0) (round54)
+[23:59:39.936] [URL] switcher card gone (scene session discarded): the next launch starts without one
+[LAUNCH] 23:59:39 trace: applicationWillTerminate: entry pid=7008 gate(bg=1,term=0) (round54)
+[23:59:39.938] [EXCPORT] gate: terminating — own-process exception-port traps now REFUSED
+[23:59:39.938] [CLEANUP] App exiting (applicationWillTerminate) — running last-chance teardown.
+[23:59:39.938] [SETTINGS] best-effort termination cleanup requested: applicationWillTerminate
+[23:59:39.938] [SETTINGS] termination cleanup skipped: no live tweaks and no KRW session
+[23:59:39.938] [CLEANUP] No live tweaks and no KRW session — nothing to tear down.
+[LAUNCH] 23:59:39 trace: applicationWillTerminate: exit pid=7008 gate(bg=1,term=1) (round54)
+[23:59:39.938] [SETTINGS] termination cleanup already attempted: UIApplicationWillTerminateNotification
+[LAUNCH] 00:00:01 trace: main: entry pid=7017 gate(bg=0,term=0) (round54)
+[LAUNCH] 00:00:01 trace: didFinishLaunching: entry pid=7017 gate(bg=0,term=0) (round54)
+
+# --- Cyanide live log opened 2026-12-30 00:00:01 (built 2026-12-29 15:53:45 UTC, binary 42059F18-01BA-3906-A1D1-041E2B673ED8, round54) ---
+[00:00:01.805] [BUILD] Cyanide 2.0.2 (2000002) built 2026-12-29 15:53:45 UTC, binary 42059F18-01BA-3906-A1D1-041E2B673ED8 (round54)
+[LAUNCH] 00:00:01 trace: didFinishLaunching: exit pid=7017 gate(bg=0,term=0) (round54)
+[00:00:01.869] [URL] scene session 5346A735-EC2A-4EC5-86EF-F4D522342586 — new: no earlier switcher card
+[LAUNCH] 00:00:01 trace: scene willConnect: entry pid=7017 gate(bg=0,term=0) (round54)
+[00:00:01.869] [URL] connect: urls=0 src=- activities=[] handoff=- shortcut=-
+[LAUNCH] 00:00:01 trace: scene willConnect: exit pid=7017 gate(bg=0,term=0) (round54)
+[LAUNCH] 00:00:01 trace: sceneWillEnterForeground pid=7017 gate(bg=0,term=0) (round54)
+[LAUNCH] 00:00:02 trace: sceneDidBecomeActive: entry pid=7017 gate(bg=0,term=0) (round54)
+[00:00:05.057] [URL] app touched: opened by the user
+[LAUNCH] 00:01:02 trace: sceneWillResignActive pid=7017 gate(bg=0,term=0) (round54)
+[00:01:02.914] [EXCPORT] gate: backgrounded=1 — own-process exception-port traps now REFUSED
+[LAUNCH] 00:01:04 trace: sceneDidEnterBackground: entry pid=7017 gate(bg=1,term=0) (round54)
+[00:01:04.339] [SETTINGS] safe-detach: window open id=3 (backgrounding)
+[00:01:04.339] [EXCPORT] gate: teardown bypass ACTIVE on thread 0x1e88f6880 (fastkill-teardown) — only this thread's exception-port ops are admitted
+[LAUNCH] 00:01:04 trace: sceneDidEnterBackground: exit pid=7017 gate(bg=1,term=0) (round54)
+[00:01:04.356] [URL] switcher card gone (scene session discarded): the next launch starts without one
+[LAUNCH] 00:01:04 trace: applicationWillTerminate: entry pid=7017 gate(bg=1,term=0) (round54)
+[00:01:04.358] [EXCPORT] gate: terminating — own-process exception-port traps now REFUSED
+[00:01:04.358] [CLEANUP] App exiting (applicationWillTerminate) — running last-chance teardown.
+[00:01:04.358] [SETTINGS] best-effort termination cleanup requested: applicationWillTerminate
+[00:01:04.358] [SETTINGS] termination cleanup skipped: no live tweaks and no KRW session
+[00:01:04.358] [CLEANUP] No live tweaks and no KRW session — nothing to tear down.
+[LAUNCH] 00:01:04 trace: applicationWillTerminate: exit pid=7017 gate(bg=1,term=1) (round54)
+[00:01:04.358] [SETTINGS] termination cleanup already attempted: UIApplicationWillTerminateNotification
+[LAUNCH] 00:01:10 trace: main: entry pid=7026 gate(bg=0,term=0) (round54)
+[LAUNCH] 00:01:10 trace: didFinishLaunching: entry pid=7026 gate(bg=0,term=0) (round54)
+
+# --- Cyanide live log opened 2026-12-30 00:01:10 (built 2026-12-29 15:53:45 UTC, binary 42059F18-01BA-3906-A1D1-041E2B673ED8, round54) ---
+[00:01:10.577] [BUILD] Cyanide 2.0.2 (2000002) built 2026-12-29 15:53:45 UTC, binary 42059F18-01BA-3906-A1D1-041E2B673ED8 (round54)
+[LAUNCH] 00:01:10 trace: didFinishLaunching: exit pid=7026 gate(bg=0,term=0) (round54)
+[00:01:10.630] [URL] scene session 1B475526-5DBF-4E66-B8E6-E54CA504976B — new: no earlier switcher card
+[LAUNCH] 00:01:10 trace: scene willConnect: entry pid=7026 gate(bg=0,term=0) (round54)
+[00:01:10.630] [URL] connect: urls=0 src=- activities=[] handoff=- shortcut=-
+[LAUNCH] 00:01:10 trace: scene willConnect: exit pid=7026 gate(bg=0,term=0) (round54)
+[LAUNCH] 00:01:10 trace: sceneWillEnterForeground pid=7026 gate(bg=0,term=0) (round54)
+[LAUNCH] 00:01:10 trace: sceneDidBecomeActive: entry pid=7026 gate(bg=0,term=0) (round54)
+[00:01:11.824] [URL] app touched: opened by the user
+[LAUNCH] 00:01:23 trace: sceneWillResignActive pid=7026 gate(bg=0,term=0) (round54)
+[00:01:23.283] [EXCPORT] gate: backgrounded=1 — own-process exception-port traps now REFUSED
+[LAUNCH] 00:01:23 trace: sceneDidEnterBackground: entry pid=7026 gate(bg=1,term=0) (round54)
+[00:01:23.847] [SETTINGS] safe-detach: window open id=3 (backgrounding)
+[00:01:23.847] [EXCPORT] gate: teardown bypass ACTIVE on thread 0x1e88f6880 (fastkill-teardown) — only this thread's exception-port ops are admitted
+[LAUNCH] 00:01:23 trace: sceneDidEnterBackground: exit pid=7026 gate(bg=1,term=0) (round54)
+[00:01:23.857] [URL] switcher card gone (scene session discarded): the next launch starts without one
+[LAUNCH] 00:01:23 trace: applicationWillTerminate: entry pid=7026 gate(bg=1,term=0) (round54)
+[00:01:23.860] [EXCPORT] gate: terminating — own-process exception-port traps now REFUSED
+[00:01:23.860] [CLEANUP] App exiting (applicationWillTerminate) — running last-chance teardown.
+[00:01:23.860] [SETTINGS] best-effort termination cleanup requested: applicationWillTerminate
+[00:01:23.860] [SETTINGS] termination cleanup skipped: no live tweaks and no KRW session
+[00:01:23.860] [CLEANUP] No live tweaks and no KRW session — nothing to tear down.
+[LAUNCH] 00:01:23 trace: applicationWillTerminate: exit pid=7026 gate(bg=1,term=1) (round54)
+[00:01:23.860] [SETTINGS] termination cleanup already attempted: UIApplicationWillTerminateNotification
+[LAUNCH] 00:02:29 trace: main: entry pid=7046 gate(bg=0,term=0) (round54)
+[LAUNCH] 00:02:29 trace: didFinishLaunching: entry pid=7046 gate(bg=0,term=0) (round54)
+
+# --- Cyanide live log opened 2026-12-30 00:02:29 (built 2026-12-29 15:53:45 UTC, binary 42059F18-01BA-3906-A1D1-041E2B673ED8, round54) ---
+[00:02:29.143] [BUILD] Cyanide 2.0.2 (2000002) built 2026-12-29 15:53:45 UTC, binary 42059F18-01BA-3906-A1D1-041E2B673ED8 (round54)
+[LAUNCH] 00:02:29 trace: didFinishLaunching: exit pid=7046 gate(bg=0,term=0) (round54)
+[00:02:29.206] [URL] scene session 15130CAA-2486-4380-9978-D51736B82832 — new: no earlier switcher card
+[LAUNCH] 00:02:29 trace: scene willConnect: entry pid=7046 gate(bg=0,term=0) (round54)
+[00:02:29.207] [URL] connect: urls=0 src=- activities=[] handoff=- shortcut=-
+[LAUNCH] 00:02:29 trace: scene willConnect: exit pid=7046 gate(bg=0,term=0) (round54)
+[LAUNCH] 00:02:29 trace: sceneWillEnterForeground pid=7046 gate(bg=0,term=0) (round54)
+[LAUNCH] 00:02:29 trace: sceneDidBecomeActive: entry pid=7046 gate(bg=0,term=0) (round54)
+[00:02:30.533] [URL] app touched: opened by the user
+[LAUNCH] 00:03:04 trace: main: entry pid=7047 gate(bg=0,term=0) (round54)
+[LAUNCH] 00:03:04 trace: didFinishLaunching: entry pid=7047 gate(bg=0,term=0) (round54)
+
+# --- Cyanide live log opened 2026-12-30 00:03:04 (built 2026-12-29 15:53:45 UTC, binary 42059F18-01BA-3906-A1D1-041E2B673ED8, round54) ---
+[00:03:04.983] [BUILD] Cyanide 2.0.2 (2000002) built 2026-12-29 15:53:45 UTC, binary 42059F18-01BA-3906-A1D1-041E2B673ED8 (round54)
+[LAUNCH] 00:03:05 trace: didFinishLaunching: exit pid=7047 gate(bg=0,term=0) (round54)
+[00:03:05.043] [URL] scene session 15130CAA-2486-4380-9978-D51736B82832 — restored: the switcher card existed before this launch
+[LAUNCH] 00:03:05 trace: scene willConnect: entry pid=7047 gate(bg=0,term=0) (round54)
+[00:03:05.043] [URL] connect: urls=0 src=- activities=[] handoff=- shortcut=-
+[LAUNCH] 00:03:05 trace: scene willConnect: exit pid=7047 gate(bg=0,term=0) (round54)
+[LAUNCH] 00:03:05 trace: sceneWillEnterForeground pid=7047 gate(bg=0,term=0) (round54)
+[LAUNCH] 00:03:05 trace: sceneDidBecomeActive: entry pid=7047 gate(bg=0,term=0) (round54)
+[00:03:48.709] [URL] app touched: opened by the user
+[00:04:34.436] [FILES] hotdog: connected to VoiceShortcuts
+[00:04:34.440] [FILES] hotdog: the Siri Shortcuts service identifies Cyanide as "com.adam.devprobe" (from application-identifier W56V9A8M5N.com.adam.devprobe), installed as "com.adam.devprobe"; LaunchServices record: yes
+[00:04:34.453] [FILES] hotdog: carrier from Documents
+[00:04:34.453] [FILES] hotdog: carrier is Cyanide's own Documents folder
+[00:04:34.454] [FILES] hotdog: sending bookmarks without their sandbox extension (1836 -> 1548 bytes), so siriactionsd has none to leak
+[00:04:34.508] [FILES] hotdog: grant failed for /private/var/mobile (photos=PhotosFileProvider refused, fid=LocalStorage fid=2 refused, plain=NSPOSIXErrorDomain 1)
+[00:04:34.508] [FILES] hotd0g /private/var/mobile: refused (-4)
+[00:04:34.511] [FILES] hotdog: granted /private/var/mobile/Containers/Data/Application
+[00:04:34.511] [FILES] hotd0g /private/var/mobile/Containers/Data/Application: open (2)
+[00:04:34.514] [FILES] hotd0g /private/var/mobile/Library: open (3)
+[00:04:34.514] [OK] File access is ready.
+[00:04:34.514] [FILES] hotd0g /private/var/mobile: refused (-4)
+[00:04:34.516] [FILES] hotd0g /private/var/mobile/Containers: open (4)
+[00:04:34.518] [FILES] hotd0g /private/var/mobile/Media: open (5)
+[00:04:45.735] [FILES] hotdog: grant failed for /private/var/mobile (photos=PhotosFileProvider refused, fid=LocalStorage fid=2 refused, plain=NSPOSIXErrorDomain 1)
+[00:04:45.739] [FILES] hotd0g /private/var/mobile: refused (-4)
+[00:04:53.201] [FILES] hotdog: grant failed for /private/var/mobile (photos=PhotosFileProvider refused, fid=LocalStorage fid=2 refused, plain=NSPOSIXErrorDomain 1)
+[00:04:53.205] [FILES] hotd0g /private/var/mobile: refused (-4)
+[LAUNCH] 00:04:53 trace: sceneWillResignActive pid=7047 gate(bg=0,term=0) (round54)
+[00:04:53.854] [EXCPORT] gate: backgrounded=1 — own-process exception-port traps now REFUSED
+[LAUNCH] 00:04:54 trace: sceneDidEnterBackground: entry pid=7047 gate(bg=1,term=0) (round54)
+[00:04:54.582] [SETTINGS] safe-detach: window open id=2 (backgrounding)
+[00:04:54.582] [EXCPORT] gate: teardown bypass ACTIVE on thread 0x1e88f6880 (fastkill-teardown) — only this thread's exception-port ops are admitted
+[LAUNCH] 00:04:54 trace: sceneDidEnterBackground: exit pid=7047 gate(bg=1,term=0) (round54)
+[LAUNCH] 00:05:06 trace: sceneWillEnterForeground pid=7047 gate(bg=1,term=0) (round54)
+[00:05:06.397] [EXCPORT] gate: backgrounded=0 — own-process exception-port traps allowed again
+[LAUNCH] 00:05:06 trace: sceneDidBecomeActive: entry pid=7047 gate(bg=0,term=0) (round54)
+[00:05:06.761] [UPDATE] auto-check skipped: throttled (121s since last, window=86400s)
+[LAUNCH] 00:05:07 trace: sceneWillResignActive pid=7047 gate(bg=0,term=0) (round54)
+[00:05:07.404] [EXCPORT] gate: backgrounded=1 — own-process exception-port traps now REFUSED
+[LAUNCH] 00:05:08 trace: sceneDidEnterBackground: entry pid=7047 gate(bg=1,term=0) (round54)
+[00:05:08.194] [SETTINGS] safe-detach: window open id=10 (backgrounding)
+[00:05:08.194] [EXCPORT] gate: teardown bypass ACTIVE on thread 0x1e88f6880 (fastkill-teardown) — only this thread's exception-port ops are admitted
+[LAUNCH] 00:05:08 trace: sceneDidEnterBackground: exit pid=7047 gate(bg=1,term=0) (round54)
+[LAUNCH] 00:05:08 trace: sceneWillEnterForeground pid=7047 gate(bg=1,term=0) (round54)
+[00:05:08.361] [EXCPORT] gate: backgrounded=0 — own-process exception-port traps allowed again
+[LAUNCH] 00:05:08 trace: sceneDidBecomeActive: entry pid=7047 gate(bg=0,term=0) (round54)
+[00:05:08.720] [UPDATE] auto-check skipped: throttled (123s since last, window=86400s)
+[LAUNCH] 00:06:25 trace: sceneWillResignActive pid=7047 gate(bg=0,term=0) (round54)
+[00:06:25.145] [EXCPORT] gate: backgrounded=1 — own-process exception-port traps now REFUSED
+[LAUNCH] 00:06:25 trace: sceneDidEnterBackground: entry pid=7047 gate(bg=1,term=0) (round54)
+[00:06:25.581] [SETTINGS] safe-detach: window open id=18 (backgrounding)
+[00:06:25.581] [EXCPORT] gate: teardown bypass ACTIVE on thread 0x1e88f6880 (fastkill-teardown) — only this thread's exception-port ops are admitted
+[LAUNCH] 00:06:25 trace: sceneDidEnterBackground: exit pid=7047 gate(bg=1,term=0) (round54)
+[00:06:25.594] [URL] switcher card gone (scene session discarded): the next launch starts without one
+[LAUNCH] 00:06:25 trace: applicationWillTerminate: entry pid=7047 gate(bg=1,term=0) (round54)
+[00:06:25.596] [EXCPORT] gate: terminating — own-process exception-port traps now REFUSED
+[00:06:25.596] [CLEANUP] App exiting (applicationWillTerminate) — running last-chance teardown.
+[00:06:25.596] [SETTINGS] best-effort termination cleanup requested: applicationWillTerminate
+[00:06:25.596] [SETTINGS] termination cleanup skipped: no live tweaks and no KRW session
+[00:06:25.596] [CLEANUP] No live tweaks and no KRW session — nothing to tear down.
+[LAUNCH] 00:06:25 trace: applicationWillTerminate: exit pid=7047 gate(bg=1,term=1) (round54)
+[00:06:25.597] [SETTINGS] termination cleanup already attempted: UIApplicationWillTerminateNotification
+[LAUNCH] 00:06:27 trace: main: entry pid=7060 gate(bg=0,term=0) (round54)
+[LAUNCH] 00:06:27 trace: didFinishLaunching: entry pid=7060 gate(bg=0,term=0) (round54)
+
+# --- Cyanide live log opened 2026-12-30 00:06:27 (built 2026-12-29 15:53:45 UTC, binary 42059F18-01BA-3906-A1D1-041E2B673ED8, round54) ---
+[00:06:27.294] [BUILD] Cyanide 2.0.2 (2000002) built 2026-12-29 15:53:45 UTC, binary 42059F18-01BA-3906-A1D1-041E2B673ED8 (round54)
+[LAUNCH] 00:06:27 trace: didFinishLaunching: exit pid=7060 gate(bg=0,term=0) (round54)
+[00:06:27.363] [URL] scene session 192670E6-0C44-4731-9104-74E69D2E11E6 — new: no earlier switcher card
+[LAUNCH] 00:06:27 trace: scene willConnect: entry pid=7060 gate(bg=0,term=0) (round54)
+[00:06:27.363] [URL] connect: urls=0 src=- activities=[] handoff=- shortcut=-
+[LAUNCH] 00:06:27 trace: scene willConnect: exit pid=7060 gate(bg=0,term=0) (round54)
+[LAUNCH] 00:06:27 trace: sceneWillEnterForeground pid=7060 gate(bg=0,term=0) (round54)
+[LAUNCH] 00:06:27 trace: sceneDidBecomeActive: entry pid=7060 gate(bg=0,term=0) (round54)
+[00:06:29.176] [URL] app touched: opened by the user
+[LAUNCH] 00:08:28 trace: main: entry pid=7065 gate(bg=0,term=0) (round54)
+[LAUNCH] 00:08:28 trace: didFinishLaunching: entry pid=7065 gate(bg=0,term=0) (round54)
+
+# --- Cyanide live log opened 2026-12-30 00:08:28 (built 2026-12-29 16:08:05 UTC, binary 0C95559A-4CC6-354F-BD6D-8BEE35BBA86F, round54) ---
+[00:08:28.304] [BUILD] Cyanide 2.0.2 (2000002) built 2026-12-29 16:08:05 UTC, binary 0C95559A-4CC6-354F-BD6D-8BEE35BBA86F (round54)
+[LAUNCH] 00:08:28 trace: didFinishLaunching: exit pid=7065 gate(bg=0,term=0) (round54)
+[00:08:28.418] [URL] scene session 192670E6-0C44-4731-9104-74E69D2E11E6 — restored: the switcher card existed before this launch
+[LAUNCH] 00:08:28 trace: scene willConnect: entry pid=7065 gate(bg=0,term=0) (round54)
+[00:08:28.419] [URL] connect: urls=0 src=- activities=[] handoff=- shortcut=-
+[LAUNCH] 00:08:28 trace: scene willConnect: exit pid=7065 gate(bg=0,term=0) (round54)
+[LAUNCH] 00:08:28 trace: sceneWillEnterForeground pid=7065 gate(bg=0,term=0) (round54)
+[LAUNCH] 00:08:28 trace: sceneDidBecomeActive: entry pid=7065 gate(bg=0,term=0) (round54)
+[00:08:30.566] [URL] app touched: opened by the user
+[LAUNCH] 00:08:30 trace: sceneWillResignActive pid=7065 gate(bg=0,term=0) (round54)
+[00:08:30.626] [EXCPORT] gate: backgrounded=1 — own-process exception-port traps now REFUSED
+[LAUNCH] 00:08:31 trace: sceneDidEnterBackground: entry pid=7065 gate(bg=1,term=0) (round54)
+[00:08:31.347] [SETTINGS] safe-detach: window open id=2 (backgrounding)
+[00:08:31.347] [EXCPORT] gate: teardown bypass ACTIVE on thread 0x1e88f6880 (fastkill-teardown) — only this thread's exception-port ops are admitted
+[LAUNCH] 00:08:31 trace: sceneDidEnterBackground: exit pid=7065 gate(bg=1,term=0) (round54)
+[LAUNCH] 00:08:32 trace: sceneWillEnterForeground pid=7065 gate(bg=1,term=0) (round54)
+[00:08:32.016] [EXCPORT] gate: backgrounded=0 — own-process exception-port traps allowed again
+[LAUNCH] 00:08:32 trace: sceneDidBecomeActive: entry pid=7065 gate(bg=0,term=0) (round54)
+[00:08:32.239] [UPDATE] auto-check skipped: throttled (3s since last, window=86400s)
+[LAUNCH] 00:08:35 trace: ensure_kexploit_for_read: entry pid=7065 gate(bg=0,term=0) (round54)
+[LAUNCH] 00:08:35 trace: recover_only: entry pid=7065 gate(bg=0,term=0) (round54)
+[LAUNCH] 00:08:35 trace: recover_only: exit none pid=7065 gate(bg=0,term=0) (round54)
+[00:08:35.329] [SETTINGS] read-only action: no parked session to recover; not re-exploiting
+[00:08:35.335] [KRW] not ready: missing sockets control=-1 rw=-1
+[00:08:35.335] [PROCMGR] arm: no parked state exists — offering full exploit without further retries
+[00:08:35.335] [KRW] No saved kernel access; running the exploit (no tweaks are applied)…
+[00:08:35.335] [KRW] Starting Terminus ANE chain (iOS 27).
+[00:08:35.335] [TERMINUS] starting profile=iphone18,4-24A437
+[00:08:35.366] [TERMINUS] SESSION_START id=0BA33513-40B5-420E-A1B0-3B2C701C51C8
+[00:08:35.371] [TERMINUS] TARGET iphone18,4-24A437
+[00:08:35.376] [TERMINUS] HWX_LAYOUT generic_read promoted=0x4798,0x48cc common=0x5608,0x573c symbol=80 common_index=17 capacity=32 source_run=7
+[00:08:35.380] [TERMINUS] HWX_LAYOUT zero maps=0x4338/0x446c,0x545c/0x5590
+[00:08:35.387] [TERMINUS] templates verified (read/write_max/write_exact/zero64) hwx_subtype=10
+[00:08:35.390] [TERMINUS] KASLR CACHE MISS
+[00:08:35.393] [TERMINUS] KASLR KERNELCACHE downloading exact iPhone18,4/24A437 image (board=D23AP)
+[00:08:41.753] [TERMINUS] KASLR KERNELCACHE download failed
+[00:08:41.761] [TERMINUS] FAIL id=0BA33513-40B5-420E-A1B0-3B2C701C51C8 could not download the exact-build kernelcache
+[00:08:41.766] [TERMINUS] KRW_API FAIL status=-4 could not download the exact-build kernelcache
+[00:08:41.771] [TERMINUS] krw_init failed: could not download the exact-build kernelcache
+[00:08:41.771] [WARN] Terminus initialization failed.
+[00:08:41.771] [SETTINGS] kexploit_opa334 failed: -1
+[00:08:41.772] [PROCMGR] arm: no kernel access (no parked kernel state) — waiting for a manual Run Exploit
+[LAUNCH] 00:09:03 trace: ensure_kexploit_for_read: entry pid=7065 gate(bg=0,term=0) (round54)
+[LAUNCH] 00:09:03 trace: recover_only: entry pid=7065 gate(bg=0,term=0) (round54)
+[LAUNCH] 00:09:03 trace: recover_only: exit none pid=7065 gate(bg=0,term=0) (round54)
+[00:09:03.196] [SETTINGS] read-only action: no parked session to recover; not re-exploiting
+[00:09:03.200] [KRW] not ready: missing sockets control=-1 rw=-1
+[00:09:03.201] [PROCMGR] arm: no parked state exists — offering full exploit without further retries
+[00:09:03.201] [KRW] No saved kernel access; running the exploit (no tweaks are applied)…
+[00:09:03.201] [KRW] Starting Terminus ANE chain (iOS 27).
+[00:09:03.202] [TERMINUS] starting profile=iphone18,4-24A437
+[00:09:03.202] [TERMINUS] TARGET iphone18,4-24A437
+[00:09:03.206] [TERMINUS] KASLR CACHE MISS
+[00:09:03.209] [TERMINUS] KASLR KERNELCACHE downloading exact iPhone18,4/24A437 image (board=D23AP)
+[00:09:07.633] [TERMINUS] KASLR KERNELCACHE download failed
+[00:09:07.642] [TERMINUS] FAIL id=0BA33513-40B5-420E-A1B0-3B2C701C51C8 could not download the exact-build kernelcache
+[00:09:07.646] [TERMINUS] KRW_API FAIL status=-4 could not download the exact-build kernelcache
+[00:09:07.654] [TERMINUS] krw_init failed: could not download the exact-build kernelcache
+[00:09:07.654] [WARN] Terminus initialization failed.
+[00:09:07.654] [SETTINGS] kexploit_opa334 failed: -1
+[00:09:07.656] [PROCMGR] arm: no kernel access (no parked kernel state) — waiting for a manual Run Exploit
+[LAUNCH] 00:09:47 trace: ensure_kexploit_for_read: entry pid=7065 gate(bg=0,term=0) (round54)
+[LAUNCH] 00:09:47 trace: recover_only: entry pid=7065 gate(bg=0,term=0) (round54)
+[LAUNCH] 00:09:47 trace: recover_only: exit none pid=7065 gate(bg=0,term=0) (round54)
+[00:09:47.006] [SETTINGS] read-only action: no parked session to recover; not re-exploiting
+[00:09:47.010] [KRW] not ready: missing sockets control=-1 rw=-1
+[00:09:47.010] [PROCMGR] arm: no parked state exists — offering full exploit without further retries
+[00:09:47.010] [KRW] No saved kernel access; running the exploit (no tweaks are applied)…
+[00:09:47.011] [KRW] Starting Terminus ANE chain (iOS 27).
+[00:09:47.011] [TERMINUS] starting profile=iphone18,4-24A437
+[00:09:47.012] [TERMINUS] TARGET iphone18,4-24A437
+[00:09:47.015] [TERMINUS] KASLR CACHE MISS
+[00:09:47.019] [TERMINUS] KASLR KERNELCACHE downloading exact iPhone18,4/24A437 image (board=D23AP)
+[LAUNCH] 00:10:25 trace: sceneWillResignActive pid=7065 gate(bg=0,term=0) (round54)
+[00:10:25.478] [EXCPORT] gate: backgrounded=1 — own-process exception-port traps now REFUSED
+[LAUNCH] 00:10:26 trace: sceneDidEnterBackground: entry pid=7065 gate(bg=1,term=0) (round54)
+[00:10:26.198] [SETTINGS] safe-detach: window open id=9 (backgrounding)
+[00:10:26.198] [EXCPORT] gate: teardown bypass ACTIVE on thread 0x1e88f6880 (fastkill-teardown) — only this thread's exception-port ops are admitted
+[LAUNCH] 00:10:26 trace: sceneDidEnterBackground: exit pid=7065 gate(bg=1,term=0) (round54)
+[00:11:54.424] [TERMINUS] KASLR KERNELCACHE download failed
+[00:11:54.434] [TERMINUS] FAIL id=0BA33513-40B5-420E-A1B0-3B2C701C51C8 could not download the exact-build kernelcache
+[00:11:54.438] [TERMINUS] KRW_API FAIL status=-4 could not download the exact-build kernelcache
+[00:11:54.442] [TERMINUS] krw_init failed: could not download the exact-build kernelcache
+[00:11:54.442] [WARN] Terminus initialization failed.
+[00:11:54.442] [SETTINGS] kexploit_opa334 failed: -1
+[00:11:54.443] [PROCMGR] arm: no kernel access (no parked kernel state) — waiting for a manual Run Exploit
+[00:12:21.029] [APP] Keep Alive released: nothing needs Cyanide in the background.
+[LAUNCH] 00:12:48 trace: sceneWillEnterForeground pid=7065 gate(bg=1,term=0) (round54)
+[00:12:48.800] [EXCPORT] gate: backgrounded=0 — own-process exception-port traps allowed again
+[LAUNCH] 00:12:49 trace: sceneDidBecomeActive: entry pid=7065 gate(bg=0,term=0) (round54)
+[00:12:49.112] [UPDATE] auto-check skipped: throttled (260s since last, window=86400s)
+[LAUNCH] 00:12:51 trace: ensure_kexploit_for_read: entry pid=7065 gate(bg=0,term=0) (round54)
+[LAUNCH] 00:12:51 trace: recover_only: entry pid=7065 gate(bg=0,term=0) (round54)
+[LAUNCH] 00:12:51 trace: recover_only: exit none pid=7065 gate(bg=0,term=0) (round54)
+[00:12:51.811] [SETTINGS] read-only action: no parked session to recover; not re-exploiting
+[00:12:51.818] [KRW] not ready: missing sockets control=-1 rw=-1
+[00:12:51.819] [PROCMGR] arm: no parked state exists — offering full exploit without further retries
+[00:12:51.819] [KRW] No saved kernel access; running the exploit (no tweaks are applied)…
+[00:12:51.819] [KRW] Starting Terminus ANE chain (iOS 27).
+[00:12:51.819] [TERMINUS] starting profile=iphone18,4-24A437
+[00:12:51.820] [TERMINUS] TARGET iphone18,4-24A437
+[00:12:51.825] [TERMINUS] KASLR CACHE MISS
+[00:12:51.829] [TERMINUS] KASLR KERNELCACHE downloading exact iPhone18,4/24A437 image (board=D23AP)
+[00:12:53.595] [TERMINUS] KASLR KERNELCACHE download failed
+[00:12:53.605] [TERMINUS] FAIL id=0BA33513-40B5-420E-A1B0-3B2C701C51C8 could not download the exact-build kernelcache
+[00:12:53.610] [TERMINUS] KRW_API FAIL status=-4 could not download the exact-build kernelcache
+[00:12:53.615] [TERMINUS] krw_init failed: could not download the exact-build kernelcache
+[00:12:53.615] [WARN] Terminus initialization failed.
+[00:12:53.615] [SETTINGS] kexploit_opa334 failed: -1
+[00:12:53.617] [PROCMGR] arm: no kernel access (no parked kernel state) — waiting for a manual Run Exploit
+[LAUNCH] 00:12:56 trace: sceneWillResignActive pid=7065 gate(bg=0,term=0) (round54)
+[00:12:56.520] [EXCPORT] gate: backgrounded=1 — own-process exception-port traps now REFUSED
+[LAUNCH] 00:12:57 trace: sceneDidEnterBackground: entry pid=7065 gate(bg=1,term=0) (round54)
+[00:12:57.258] [SETTINGS] safe-detach: window open id=17 (backgrounding)
+[00:12:57.258] [EXCPORT] gate: teardown bypass ACTIVE on thread 0x1e88f6880 (fastkill-teardown) — only this thread's exception-port ops are admitted
+[LAUNCH] 00:12:57 trace: sceneDidEnterBackground: exit pid=7065 gate(bg=1,term=0) (round54)
+[LAUNCH] 00:13:23 trace: sceneWillEnterForeground pid=7065 gate(bg=1,term=0) (round54)
+[00:13:23.202] [EXCPORT] gate: backgrounded=0 — own-process exception-port traps allowed again
+[LAUNCH] 00:13:23 trace: sceneDidBecomeActive: entry pid=7065 gate(bg=0,term=0) (round54)
+[00:13:23.410] [UPDATE] auto-check skipped: throttled (294s since last, window=86400s)
+[LAUNCH] 00:13:29 trace: sceneWillResignActive pid=7065 gate(bg=0,term=0) (round54)
+[00:13:29.880] [EXCPORT] gate: backgrounded=1 — own-process exception-port traps now REFUSED
+[LAUNCH] 00:13:30 trace: sceneDidEnterBackground: entry pid=7065 gate(bg=1,term=0) (round54)
+[00:13:30.644] [SETTINGS] safe-detach: window open id=25 (backgrounding)
+[00:13:30.644] [EXCPORT] gate: teardown bypass ACTIVE on thread 0x1e88f6880 (fastkill-teardown) — only this thread's exception-port ops are admitted
+[LAUNCH] 00:13:30 trace: sceneDidEnterBackground: exit pid=7065 gate(bg=1,term=0) (round54)
+[00:14:02.103] [APP] Keep Alive released: nothing needs Cyanide in the background.
+[LAUNCH] 00:14:07 trace: sceneWillEnterForeground pid=7065 gate(bg=1,term=0) (round54)
+[00:14:07.038] [EXCPORT] gate: backgrounded=0 — own-process exception-port traps allowed again
+[LAUNCH] 00:14:07 trace: sceneDidBecomeActive: entry pid=7065 gate(bg=0,term=0) (round54)
+[00:14:07.342] [UPDATE] auto-check skipped: throttled (338s since last, window=86400s)
+[LAUNCH] 00:14:18 trace: main: entry pid=7078 gate(bg=0,term=0) (round54)
+[LAUNCH] 00:14:18 trace: didFinishLaunching: entry pid=7078 gate(bg=0,term=0) (round54)
+
+# --- Cyanide live log opened 2026-12-30 00:14:18 (built 2026-12-29 16:08:05 UTC, binary 0C95559A-4CC6-354F-BD6D-8BEE35BBA86F, round54) ---
+[00:14:18.103] [BUILD] Cyanide 2.0.2 (2000002) built 2026-12-29 16:08:05 UTC, binary 0C95559A-4CC6-354F-BD6D-8BEE35BBA86F (round54)
+[LAUNCH] 00:14:18 trace: didFinishLaunching: exit pid=7078 gate(bg=0,term=0) (round54)
+[00:14:18.164] [URL] scene session 192670E6-0C44-4731-9104-74E69D2E11E6 — restored: the switcher card existed before this launch
+[LAUNCH] 00:14:18 trace: scene willConnect: entry pid=7078 gate(bg=0,term=0) (round54)
+[00:14:18.164] [URL] connect: urls=0 src=- activities=[] handoff=- shortcut=-
+[LAUNCH] 00:14:18 trace: scene willConnect: exit pid=7078 gate(bg=0,term=0) (round54)
+[LAUNCH] 00:14:18 trace: sceneWillEnterForeground pid=7078 gate(bg=0,term=0) (round54)
+[LAUNCH] 00:14:18 trace: sceneDidBecomeActive: entry pid=7078 gate(bg=0,term=0) (round54)
+[00:14:22.052] [URL] app touched: opened by the user
+[LAUNCH] 00:14:35 trace: ensure_kexploit_for_read: entry pid=7078 gate(bg=0,term=0) (round54)
+[LAUNCH] 00:14:35 trace: recover_only: entry pid=7078 gate(bg=0,term=0) (round54)
+[LAUNCH] 00:14:35 trace: recover_only: exit none pid=7078 gate(bg=0,term=0) (round54)
+[00:14:35.830] [SETTINGS] read-only action: no parked session to recover; not re-exploiting
+[00:14:35.836] [KRW] not ready: missing sockets control=-1 rw=-1
+[00:14:35.836] [PROCMGR] arm: no parked state exists — offering full exploit without further retries
+[00:14:35.836] [KRW] No saved kernel access; running the exploit (no tweaks are applied)…
+[00:14:35.836] [KRW] Starting Terminus ANE chain (iOS 27).
+[00:14:35.836] [TERMINUS] starting profile=iphone18,4-24A437
+[00:14:35.861] [TERMINUS] SESSION_START id=52DD7959-7743-4729-9D8D-FF51830603CE
+[00:14:35.865] [TERMINUS] TARGET iphone18,4-24A437
+[00:14:35.870] [TERMINUS] HWX_LAYOUT generic_read promoted=0x4798,0x48cc common=0x5608,0x573c symbol=80 common_index=17 capacity=32 source_run=7
+[00:14:35.874] [TERMINUS] HWX_LAYOUT zero maps=0x4338/0x446c,0x545c/0x5590
+[00:14:35.878] [TERMINUS] templates verified (read/write_max/write_exact/zero64) hwx_subtype=10
+[00:14:35.882] [TERMINUS] KASLR CACHE MISS
+[00:14:35.886] [TERMINUS] KASLR KERNELCACHE downloading exact iPhone18,4/24A437 image (board=D23AP)
+[00:14:39.967] [TERMINUS] KASLR KERNELCACHE download failed
+[00:14:39.976] [TERMINUS] FAIL id=52DD7959-7743-4729-9D8D-FF51830603CE could not download the exact-build kernelcache
+[00:14:39.980] [TERMINUS] KRW_API FAIL status=-4 could not download the exact-build kernelcache
+[00:14:39.983] [TERMINUS] krw_init failed: could not download the exact-build kernelcache
+[00:14:39.983] [WARN] Terminus initialization failed.
+[00:14:39.983] [SETTINGS] kexploit_opa334 failed: -1
+[00:14:39.984] [PROCMGR] arm: no kernel access (no parked kernel state) — waiting for a manual Run Exploit
+[LAUNCH] 00:14:48 trace: ensure_kexploit_for_read: entry pid=7078 gate(bg=0,term=0) (round54)
+[LAUNCH] 00:14:48 trace: recover_only: entry pid=7078 gate(bg=0,term=0) (round54)
+[LAUNCH] 00:14:48 trace: recover_only: exit none pid=7078 gate(bg=0,term=0) (round54)
+[00:14:48.323] [SETTINGS] read-only action: no parked session to recover; not re-exploiting
+[00:14:48.328] [KRW] not ready: missing sockets control=-1 rw=-1
+[00:14:48.328] [PROCMGR] arm: no parked state exists — offering full exploit without further retries
+[00:14:48.328] [KRW] No saved kernel access; running the exploit (no tweaks are applied)…
+[00:14:48.328] [KRW] Starting Terminus ANE chain (iOS 27).
+[00:14:48.329] [TERMINUS] starting profile=iphone18,4-24A437
+[00:14:48.329] [TERMINUS] TARGET iphone18,4-24A437
+[00:14:48.334] [TERMINUS] KASLR CACHE MISS
+[00:14:48.338] [TERMINUS] KASLR KERNELCACHE downloading exact iPhone18,4/24A437 image (board=D23AP)
+[LAUNCH] 00:15:32 trace: sceneWillResignActive pid=7078 gate(bg=0,term=0) (round54)
+[00:15:32.317] [EXCPORT] gate: backgrounded=1 — own-process exception-port traps now REFUSED
+[LAUNCH] 00:15:37 trace: sceneDidBecomeActive: entry pid=7078 gate(bg=1,term=0) (round54)
+[00:15:37.267] [EXCPORT] gate: backgrounded=0 — own-process exception-port traps allowed again
+[00:15:37.274] [UPDATE] auto-check skipped: throttled (78s since last, window=86400s)
+[LAUNCH] 00:15:56 trace: sceneWillResignActive pid=7078 gate(bg=0,term=0) (round54)
+[00:15:56.370] [EXCPORT] gate: backgrounded=1 — own-process exception-port traps now REFUSED
+[LAUNCH] 00:15:57 trace: sceneDidEnterBackground: entry pid=7078 gate(bg=1,term=0) (round54)
+[00:15:57.139] [SETTINGS] safe-detach: window open id=2 (backgrounding)
+[00:15:57.139] [EXCPORT] gate: teardown bypass ACTIVE on thread 0x1e88f6880 (fastkill-teardown) — only this thread's exception-port ops are admitted
+[LAUNCH] 00:15:57 trace: sceneDidEnterBackground: exit pid=7078 gate(bg=1,term=0) (round54)
+[LAUNCH] 00:16:27 trace: sceneWillEnterForeground pid=7078 gate(bg=1,term=0) (round54)
+[00:16:27.584] [EXCPORT] gate: backgrounded=0 — own-process exception-port traps allowed again
+[LAUNCH] 00:16:27 trace: sceneDidBecomeActive: entry pid=7078 gate(bg=0,term=0) (round54)
+[00:16:27.940] [UPDATE] auto-check skipped: throttled (129s since last, window=86400s)
+[LAUNCH] 00:16:32 trace: sceneWillResignActive pid=7078 gate(bg=0,term=0) (round54)
+[00:16:32.922] [EXCPORT] gate: backgrounded=1 — own-process exception-port traps now REFUSED
+[LAUNCH] 00:16:34 trace: sceneDidEnterBackground: entry pid=7078 gate(bg=1,term=0) (round54)
+[00:16:34.086] [SETTINGS] safe-detach: window open id=10 (backgrounding)
+[00:16:34.086] [EXCPORT] gate: teardown bypass ACTIVE on thread 0x1e88f6880 (fastkill-teardown) — only this thread's exception-port ops are admitted
+[LAUNCH] 00:16:34 trace: sceneDidEnterBackground: exit pid=7078 gate(bg=1,term=0) (round54)
+[00:16:34.102] [URL] switcher card gone (scene session discarded): the next launch starts without one
+[LAUNCH] 00:16:34 trace: applicationWillTerminate: entry pid=7078 gate(bg=1,term=0) (round54)
+[00:16:34.105] [EXCPORT] gate: terminating — own-process exception-port traps now REFUSED
+[00:16:34.106] [CLEANUP] App exiting (applicationWillTerminate) — running last-chance teardown.
+[00:16:34.106] [SETTINGS] best-effort termination cleanup requested: applicationWillTerminate
+[00:16:34.106] [SETTINGS] termination cleanup skipped: no live tweaks and no KRW session
+[00:16:34.106] [CLEANUP] No live tweaks and no KRW session — nothing to tear down.
+[LAUNCH] 00:16:34 trace: applicationWillTerminate: exit pid=7078 gate(bg=1,term=1) (round54)
+[00:16:34.106] [SETTINGS] termination cleanup already attempted: UIApplicationWillTerminateNotification
+[LAUNCH] 00:16:43 trace: main: entry pid=7083 gate(bg=0,term=0) (round54)
+[LAUNCH] 00:16:43 trace: didFinishLaunching: entry pid=7083 gate(bg=0,term=0) (round54)
+
+# --- Cyanide live log opened 2026-12-30 00:16:43 (built 2026-12-29 16:08:05 UTC, binary 0C95559A-4CC6-354F-BD6D-8BEE35BBA86F, round54) ---
+[00:16:43.873] [BUILD] Cyanide 2.0.2 (2000002) built 2026-12-29 16:08:05 UTC, binary 0C95559A-4CC6-354F-BD6D-8BEE35BBA86F (round54)
+[LAUNCH] 00:16:43 trace: didFinishLaunching: exit pid=7083 gate(bg=0,term=0) (round54)
+[00:16:43.989] [URL] scene session CD357EC2-0B01-4607-BDCA-8940B3ACC845 — new: no earlier switcher card
+[LAUNCH] 00:16:43 trace: scene willConnect: entry pid=7083 gate(bg=0,term=0) (round54)
+[00:16:43.990] [URL] connect: urls=0 src=- activities=[] handoff=- shortcut=-
+[LAUNCH] 00:16:43 trace: scene willConnect: exit pid=7083 gate(bg=0,term=0) (round54)
+[LAUNCH] 00:16:44 trace: sceneWillEnterForeground pid=7083 gate(bg=0,term=0) (round54)
+[LAUNCH] 00:16:44 trace: sceneDidBecomeActive: entry pid=7083 gate(bg=0,term=0) (round54)
+[00:16:45.222] [URL] app touched: opened by the user
+[LAUNCH] 00:16:45 trace: ensure_kexploit_for_read: entry pid=7083 gate(bg=0,term=0) (round54)
+[LAUNCH] 00:16:45 trace: recover_only: entry pid=7083 gate(bg=0,term=0) (round54)
+[LAUNCH] 00:16:45 trace: recover_only: exit none pid=7083 gate(bg=0,term=0) (round54)
+[00:16:45.317] [SETTINGS] read-only action: no parked session to recover; not re-exploiting
+[00:16:45.317] [KRW] not ready: missing sockets control=-1 rw=-1
+[00:16:45.317] [PROCMGR] arm: no parked state exists — offering full exploit without further retries
+[00:16:45.317] [KRW] No saved kernel access; running the exploit (no tweaks are applied)…
+[00:16:45.318] [KRW] Starting Terminus ANE chain (iOS 27).
+[00:16:45.318] [TERMINUS] starting profile=iphone18,4-24A437
+[00:16:45.344] [TERMINUS] SESSION_START id=4CCD3AA8-D8A0-49E3-A419-5CB5C167F18C
+[00:16:45.348] [TERMINUS] TARGET iphone18,4-24A437
+[00:16:45.352] [TERMINUS] HWX_LAYOUT generic_read promoted=0x4798,0x48cc common=0x5608,0x573c symbol=80 common_index=17 capacity=32 source_run=7
+[00:16:45.356] [TERMINUS] HWX_LAYOUT zero maps=0x4338/0x446c,0x545c/0x5590
+[00:16:45.360] [TERMINUS] templates verified (read/write_max/write_exact/zero64) hwx_subtype=10
+[00:16:45.364] [TERMINUS] KASLR CACHE MISS
+[00:16:45.368] [TERMINUS] KASLR KERNELCACHE cache HIT path=/var/mobile/Containers/Data/Application/56E906F3-8CA2-4896-A250-0CDADE6816CC/Library/Caches/Kernelcaches/kernelcache.iphone18,4-24A437.im4p
+[00:16:45.372] [TERMINUS] KASLR DISCLOSURE starting (profile=iphone18,4-24A437, timeout=60s)
+[00:16:45.374] [TERMINUS] KASLR DISCLOSURE [*] iOS 27.0 (24A437), uid 501
+[00:16:45.397] [TERMINUS] KASLR DISCLOSURE [*] kernelcache /var/mobile/Containers/Data/Application/56E906F3-8CA2-4896-A250-0CDADE6816CC/Library/Caches/Kernelcaches/kernelcache.iphone18,4-24A437.im4p
+[00:16:45.400] [TERMINUS] KASLR DISCLOSURE com.apple.kernel A5A62616-FA9C-337E-9C97-41BB2D427C63 (kern.uuid), 875601 candidate return addresses
+[00:16:45.403] [TERMINUS] KASLR DISCLOSURE [1] LZFSE stream: one "bvxn" block for 698 bytes, last 22 bytes dropped -> 42 bytes
+[00:16:45.406] [TERMINUS] KASLR DISCLOSURE [2] /var/mobile/Containers/Data/Application/56E906F3-8CA2-4896-A250-0CDADE6816CC/Documents/lzfse_short_block.7083: uncompressed_size=65536, type 11, UF_COMPRESSED, mapped shared
+[00:16:45.410] [TERMINUS] KASLR DISCLOSURE [*] tick source: getloadavg
+[00:16:45.448] [TERMINUS] KASLR DISCLOSURE [*] memory: 11734 MB RAM, 3328 MB available to this app before jetsam
+[00:16:46.012] [TERMINUS] KASLR DISCLOSURE [*] groom: 0.60s: 800 stacks parked for 8 ms, 2928 MB held
+[00:16:46.343] [TERMINUS] KASLR DISCLOSURE 0.9s  13754 reads  49927 pages  367 with a frame chain  best 0x4a10c000, 61 votes to 14  (0 ticks, 1 parks)
+[00:16:46.433] [TERMINUS] KASLR DISCLOSURE [+] KASLR slide          0x4a10c000
+[00:16:46.438] [TERMINUS] KASLR DISCLOSURE kernel load address  0xfffffe0051118000 (com.apple.kernel)
+[00:16:46.447] [TERMINUS] KASLR DISCLOSURE result=0 total_ms=1073 reason=slide recovered
+[00:16:46.454] [TERMINUS] KASLR CACHE STORE PASS path=/var/mobile/Containers/Data/Application/56E906F3-8CA2-4896-A250-0CDADE6816CC/Documents/krw-slide-cache.plist
+[00:16:46.458] [TERMINUS] KASLR RESOLVED slide=0x000000004a10c000 base=0xfffffe0051118000; continuing into KRW setup
+[00:16:46.469] [TERMINUS] KRW POINTERS static=0xfffffe000700c000 slide=0x000000004a10c000 base=0xfffffe0051118000 top=0xfffffe0055b30000 trace_ring=0xfffffe0055ae96f0 scratch=0xfffffe0055b2d000
+[00:16:46.472] [TERMINUS] EXACT_SCRATCH SKIP route=h18_zero_max transient_target_zero=1
+[00:16:46.476] [TERMINUS] KASLR PASS slide=0x000000004a10c000 base=0xfffffe0051118000 scratch=0xfffffe0055b2d000 qos=21 exact_store=ready fixed_copyout_relay=ready
+[00:16:46.479] [TERMINUS] KRW_API INIT ready slide=0x000000004a10c000 base=0xfffffe0051118000 capabilities=0xbff elapsed_ms=1160
+[00:16:46.483] [TERMINUS] write64_max begin target=0xfffffe005587c150 value=0xffffffffffffffff
+[00:16:46.540] [TERMINUS] write64_max issued target=0xfffffe005587c150 value=0xffffffffffffffff transport=loaded elapsed_ms=56
+[00:16:46.543] [TERMINUS] write64_max begin target=0xfffffe005587c158 value=0x0000000000000100
+[00:16:46.560] [TERMINUS] write64_max issued target=0xfffffe005587c158 value=0x0000000000000100 transport=loaded elapsed_ms=17
+[00:16:46.564] [TERMINUS] write64_max begin target=0xfffffe0055b2f5d0 value=0xfffffe0055b2f620
+[00:16:46.585] [TERMINUS] write64_max issued target=0xfffffe0055b2f5d0 value=0xfffffe0055b2f620 transport=loaded elapsed_ms=21
+[00:16:46.589] [TERMINUS] write64_max begin target=0xfffffe0055b2f5d8 value=0xfffffe0055b2f620
+[00:16:46.609] [TERMINUS] write64_max issued target=0xfffffe0055b2f5d8 value=0xfffffe0055b2f620 transport=loaded elapsed_ms=20
+[00:16:46.616] [TERMINUS] write64_max begin target=0xfffffe0055b2f5e0 value=0xfffffe0055b2f620
+[00:16:48.150] [TERMINUS] write64_max issued target=0xfffffe0055b2f5e0 value=0xfffffe0055b2f620 transport=loaded elapsed_ms=1534
+[00:16:48.160] [TERMINUS] write64_max begin target=0xfffffe0055b2f600 value=0xfffffe0055b2f620
+[00:16:48.197] [TERMINUS] write64_max issued target=0xfffffe0055b2f600 value=0xfffffe0055b2f620 transport=loaded elapsed_ms=37
+[00:16:48.203] [TERMINUS] write64_max begin target=0xfffffe0055b2f608 value=0xfffffe0055b2f628
+[00:16:48.228] [TERMINUS] write64_max issued target=0xfffffe0055b2f608 value=0xfffffe0055b2f628 transport=loaded elapsed_ms=25
+[00:16:48.231] [TERMINUS] write64_max begin target=0xfffffe0055b2f610 value=0xfffffe0055b2f628
+[00:16:48.254] [TERMINUS] write64_max issued target=0xfffffe0055b2f610 value=0xfffffe0055b2f628 transport=loaded elapsed_ms=22
+[00:16:48.258] [TERMINUS] write64_max begin target=0xfffffe0055b2f620 value=0xfffffe0055b2f640
+[00:16:49.730] [TERMINUS] write64_max issued target=0xfffffe0055b2f620 value=0xfffffe0055b2f640 transport=loaded elapsed_ms=1471
+[00:16:49.739] [TERMINUS] write64_max begin target=0xfffffe0055b2f670 value=0x00000000000a0000
+[00:16:49.777] [TERMINUS] write64_max issued target=0xfffffe0055b2f670 value=0x00000000000a0000 transport=loaded elapsed_ms=38
+[00:16:49.783] [TERMINUS] H18_ZERO_REDIRECT READY procedure=0xfffffe0055b2f500 vector=0xfffffe0055b2f620 descriptor=0xfffffe0055b2f640
+[00:16:49.789] [TERMINUS] zero64 begin target=0xfffffe005587c168
+[00:16:49.817] [TERMINUS] zero64 issued target=0xfffffe005587c168 transport=post-store-reject elapsed_ms=28
+[00:16:49.822] [TERMINUS] write64_max begin target=0xfffffe005587c168 value=0xfffffe005587c230
+[00:16:49.846] [TERMINUS] write64_max issued target=0xfffffe005587c168 value=0xfffffe005587c230 transport=loaded elapsed_ms=24
+[00:16:49.849] [TERMINUS] bootstrap_write64 composed disposable=0xfffffe005587c168 value=0xfffffe005587c230
+[00:16:51.056] [TERMINUS] write64_exact settle_ms=1200 route=h18_zero_max
+[00:16:51.067] [TERMINUS] write64_exact PASS target=0xfffffe005587c168 value=0xfffffe005587c230 route=h18_zero_max transient_target_zero=1 total_ms=4502
+[00:16:51.071] [TERMINUS] KBULK ACK_READY control=0xfffffe005587c150 data=0xfffffe005597d1d0 observes=0xfffffe005587c230 flavor=5 count=12
+[00:16:51.076] [TERMINUS] write64_max begin target=0xfffffe005587c218 value=0xffffffffffffffff
+[00:16:51.107] [TERMINUS] write64_max issued target=0xfffffe005587c218 value=0xffffffffffffffff transport=loaded elapsed_ms=30
+[00:16:51.111] [TERMINUS] write64_max begin target=0xfffffe005587c220 value=0x0000000000000100
+[00:16:51.345] [TERMINUS] write64_max issued target=0xfffffe005587c220 value=0x0000000000000100 transport=loaded elapsed_ms=233
+[00:16:51.352] [TERMINUS] KBULK FREEZE_POINTER observed=0xfffffe005597d2cc expected=0xfffffe005597d2cc
+[00:16:51.359] [TERMINUS] KBULK BEGIN control=0xfffffe005587c218 data=0xfffffe005597d2cc flavor=3 count=4 window=0x10 ack=1
+[00:16:51.362] [TERMINUS] KRW_API bulk_session_begin PASS elapsed_ms=4879
+[00:16:51.363] [TERMINUS] bulk read session opened
+[00:16:51.363] [TERMINUS] ready base=0xfffffe0051118000 slide=0x4a10c000 caps=0xbff
+[00:16:51.382] [TERMINUS] kernel header probe com.apple.kernel 0xfffffe0051118000 status=0 magic=0x100000cfeedfacf
+[00:16:51.382] [+] Terminus kernel_base:  0xfffffe0051118000
+[00:16:51.382] [+] Terminus kernel_slide: 0x4a10c000
+[00:16:51.382] [OK] Kernel mapped at 0xfffffe0051118000 (slide +0x4a10c000).
+[00:16:51.383] [PROCMGR] bringing up kernel_map snapshot (try 1/3)...
+[00:16:56.233] [kutils] vm_map task=0xfafffe241406dca8 raw=0xcebb7e1016003da0 decoded=0xfefffe1016003da0
+[00:16:56.262] [KSAFE] kmap snapshot: map=0xfefffe1016003da0 nentries=285212811 first=0xfffffed000000000
+[00:16:56.262] [KSAFE] kmap snapshot: implausible nentries=285212811
+[00:16:56.262] [KSAFE] snapshot FAILED, mapped-check unavailable
+[00:16:56.262] [PROCMGR] bring-up done; ksafe_available=0
+[00:16:56.262] [PROCMGR] calibrate: mapped-address gate unavailable — offset discovery skipped (CPU/suspend columns stay empty) until it comes up
+[00:16:56.265] [PROCMGR] list: bringing up kernel_map snapshot (try 1/3)...
+[00:17:01.233] [kutils] vm_map task=0xfafffe241406dca8 raw=0xcebb7e1016003da0 decoded=0xfefffe1016003da0
+[00:17:01.256] [KSAFE] kmap snapshot: map=0xfefffe1016003da0 nentries=285212811 first=0xfffffed000000000
+[00:17:01.256] [KSAFE] kmap snapshot: implausible nentries=285212811
+[00:17:01.256] [KSAFE] snapshot FAILED, mapped-check unavailable
+[00:17:01.256] [PROCMGR] refusing process list: mapped-address gate unavailable; no unguarded struct proc reads
+[00:17:01.267] [PROCMGR] suspend: self-check krw=1 libproc=2 (off_p_stat=0x458) — MISMATCH, p_stat offset suspect
+[00:17:01.267] [PROCMGR] refresh: process list incomplete — keeping previous snapshot
+[00:17:01.273] [PROCMGR] refresh: process list incomplete — keeping previous snapshot
+[LAUNCH] 00:17:15 trace: sceneWillResignActive pid=7083 gate(bg=0,term=0) (round54)
+[00:17:15.263] [EXCPORT] gate: backgrounded=1 — own-process exception-port traps now REFUSED
+[LAUNCH] 00:17:16 trace: sceneDidEnterBackground: entry pid=7083 gate(bg=1,term=0) (round54)
+[00:17:16.048] [SETTINGS] safe-detach: window open id=3 (backgrounding)
+[00:17:16.049] [EXCPORT] gate: teardown bypass ACTIVE on thread 0x1e88f6880 (fastkill-teardown) — only this thread's exception-port ops are admitted
+[00:17:16.049] [EXCPORT] gate: teardown bypass ACTIVE on thread 0x1e88f6880 (background-detach) — only this thread's exception-port ops are admitted
+[00:17:16.049] [SETTINGS] requested all live RemoteCall loops stop: background KRW detach
+[00:17:16.049] [RC] detach-gate: CLOSED (background KRW detach) — new acquisitions fail-fast
+[00:17:16.050] [SETTINGS] background: detach unavailable; filter park=1
+[LAUNCH] 00:17:16 trace: sceneDidEnterBackground: exit pid=7083 gate(bg=1,term=0) (round54)
+[LAUNCH] 00:17:23 trace: sceneWillEnterForeground pid=7083 gate(bg=1,term=0) (round54)
+[00:17:23.346] [EXCPORT] gate: backgrounded=0 — own-process exception-port traps allowed again
+[00:17:23.352] [PROCMGR] bringing up kernel_map snapshot (try 2/3)...
+[LAUNCH] 00:17:23 trace: sceneDidBecomeActive: entry pid=7083 gate(bg=0,term=0) (round54)
+[00:17:23.701] [UPDATE] auto-check skipped: throttled (39s since last, window=86400s)
+[LAUNCH] 00:17:23 trace: sceneWillResignActive pid=7083 gate(bg=0,term=0) (round54)
+[00:17:23.837] [EXCPORT] gate: backgrounded=1 — own-process exception-port traps now REFUSED
+[LAUNCH] 00:17:24 trace: sceneDidEnterBackground: entry pid=7083 gate(bg=1,term=0) (round54)
+[00:17:24.393] [SETTINGS] safe-detach: window open id=11 (backgrounding)
+[00:17:24.393] [EXCPORT] gate: teardown bypass ACTIVE on thread 0x1e88f6880 (fastkill-teardown) — only this thread's exception-port ops are admitted
+[00:17:24.393] [EXCPORT] gate: teardown bypass ACTIVE on thread 0x1e88f6880 (background-detach) — only this thread's exception-port ops are admitted
+[00:17:24.393] [SETTINGS] requested all live RemoteCall loops stop: background KRW detach
+[00:17:24.393] [RC] detach-gate: CLOSED (background KRW detach) — new acquisitions fail-fast
+[00:17:24.393] [SETTINGS] background: detach unavailable; filter park=1
+[LAUNCH] 00:17:24 trace: sceneDidEnterBackground: exit pid=7083 gate(bg=1,term=0) (round54)
+[00:17:24.401] [URL] switcher card gone (scene session discarded): the next launch starts without one
+[LAUNCH] 00:17:24 trace: applicationWillTerminate: entry pid=7083 gate(bg=1,term=0) (round54)
+[00:17:24.403] [EXCPORT] gate: terminating — own-process exception-port traps now REFUSED
+[00:17:24.403] [CLEANUP] App exiting (applicationWillTerminate) — running last-chance teardown.
+[00:17:24.403] [SETTINGS] best-effort termination cleanup requested: applicationWillTerminate
+[00:17:24.403] [SETTINGS] requested all live RemoteCall loops stop: termination cleanup
+[00:17:24.403] [CLEANUP] Tearing down live tweaks and releasing KRW state...
+[00:17:24.403] [SETTINGS] terminal KRW cleanup requested: applicationWillTerminate done=1 rcReady=0
+[00:17:24.403] [SETTINGS] requested all live RemoteCall loops stop: terminal KRW cleanup
+[00:17:24.403] [SETTINGS] StatBar background task ended: terminal KRW cleanup
+[00:17:24.403] [STATBAR] forgot remote overlay state
+[00:17:24.403] [NSBAR] forgot remote overlay state
+[00:17:24.403] [AXONLITE] forgot remote overlay/filter state
+[00:17:24.403] [STAGE] forgot remote state
+[00:17:24.403] [TERMINUS] persistent helper disabled on this A13 target — the legacy launchd RemoteCall path wedges launchd threads; using the local Duo SpringBoard target session instead
+[00:17:24.403] [EXCPORT] gate: teardown bypass ACTIVE on thread 0x1e88f6880 (fastkill-teardown) — only this thread's exception-port ops are admitted
+[00:17:24.403] [TERMINUS] terminal cleanup requested
+[00:17:24.403] [TERMINUS] shutting down
+[LAUNCH] 00:17:30 trace: main: entry pid=7093 gate(bg=0,term=0) (round54)
+[LAUNCH] 00:17:30 trace: didFinishLaunching: entry pid=7093 gate(bg=0,term=0) (round54)
+
+# --- Cyanide live log opened 2026-12-30 00:17:30 (built 2026-12-29 16:08:05 UTC, binary 0C95559A-4CC6-354F-BD6D-8BEE35BBA86F, round54) ---
+[00:17:30.445] [BUILD] Cyanide 2.0.2 (2000002) built 2026-12-29 16:08:05 UTC, binary 0C95559A-4CC6-354F-BD6D-8BEE35BBA86F (round54)
+[LAUNCH] 00:17:30 trace: didFinishLaunching: exit pid=7093 gate(bg=0,term=0) (round54)
+[00:17:30.514] [URL] scene session CD357EC2-0B01-4607-BDCA-8940B3ACC845 — new: no earlier switcher card
+[LAUNCH] 00:17:30 trace: scene willConnect: entry pid=7093 gate(bg=0,term=0) (round54)
+[00:17:30.514] [URL] connect: urls=0 src=- activities=[] handoff=- shortcut=-
+[LAUNCH] 00:17:30 trace: scene willConnect: exit pid=7093 gate(bg=0,term=0) (round54)
+[LAUNCH] 00:17:30 trace: sceneWillEnterForeground pid=7093 gate(bg=0,term=0) (round54)
+[LAUNCH] 00:17:30 trace: sceneDidBecomeActive: entry pid=7093 gate(bg=0,term=0) (round54)
+[00:17:31.740] [URL] app touched: opened by the user
+[LAUNCH] 00:17:31 trace: ensure_kexploit_for_read: entry pid=7093 gate(bg=0,term=0) (round54)
+[LAUNCH] 00:17:31 trace: recover_only: entry pid=7093 gate(bg=0,term=0) (round54)
+[LAUNCH] 00:17:31 trace: recover_only: exit none pid=7093 gate(bg=0,term=0) (round54)
+[00:17:31.853] [SETTINGS] read-only action: no parked session to recover; not re-exploiting
+[00:17:31.853] [KRW] not ready: missing sockets control=-1 rw=-1
+[00:17:31.854] [PROCMGR] arm: no parked state exists — offering full exploit without further retries
+[00:17:31.854] [KRW] No saved kernel access; running the exploit (no tweaks are applied)…
+[00:17:31.854] [KRW] Starting Terminus ANE chain (iOS 27).
+[00:17:31.854] [TERMINUS] starting profile=iphone18,4-24A437
+[00:17:31.885] [TERMINUS] SESSION_START id=81B7C388-6690-44EB-B8C3-235786B880FB
+[00:17:31.889] [TERMINUS] TARGET iphone18,4-24A437
+[00:17:31.895] [TERMINUS] HWX_LAYOUT generic_read promoted=0x4798,0x48cc common=0x5608,0x573c symbol=80 common_index=17 capacity=32 source_run=7
+[00:17:31.897] [TERMINUS] HWX_LAYOUT zero maps=0x4338/0x446c,0x545c/0x5590
+[00:17:31.900] [TERMINUS] templates verified (read/write_max/write_exact/zero64) hwx_subtype=10
+[00:17:31.905] [TERMINUS] KASLR CACHE HIT slide=0x000000004a10c000 base=0xfffffe0051118000
+[00:17:31.915] [TERMINUS] KRW POINTERS static=0xfffffe000700c000 slide=0x000000004a10c000 base=0xfffffe0051118000 top=0xfffffe0055b30000 trace_ring=0xfffffe0055ae96f0 scratch=0xfffffe0055b2d000
+[00:17:31.919] [TERMINUS] EXACT_SCRATCH SKIP route=h18_zero_max transient_target_zero=1
+[00:17:31.922] [TERMINUS] KASLR PASS slide=0x000000004a10c000 base=0xfffffe0051118000 scratch=0xfffffe0055b2d000 qos=21 exact_store=ready fixed_copyout_relay=ready
+[00:17:31.927] [TERMINUS] KRW_API INIT ready slide=0x000000004a10c000 base=0xfffffe0051118000 capabilities=0xbff elapsed_ms=72
+[00:17:31.931] [TERMINUS] write64_max begin target=0xfffffe005587c150 value=0xffffffffffffffff
+[00:17:31.967] [TERMINUS] write64_max issued target=0xfffffe005587c150 value=0xffffffffffffffff transport=loaded elapsed_ms=36
+[00:17:31.974] [TERMINUS] write64_max begin target=0xfffffe005587c158 value=0x0000000000000100
+[00:17:31.999] [TERMINUS] write64_max issued target=0xfffffe005587c158 value=0x0000000000000100 transport=loaded elapsed_ms=25
+[00:17:32.002] [TERMINUS] write64_max begin target=0xfffffe0055b2f5d0 value=0xfffffe0055b2f620
+[00:17:32.022] [TERMINUS] write64_max issued target=0xfffffe0055b2f5d0 value=0xfffffe0055b2f620 transport=loaded elapsed_ms=19
+[00:17:32.025] [TERMINUS] write64_max begin target=0xfffffe0055b2f5d8 value=0xfffffe0055b2f620
+[00:17:32.040] [TERMINUS] write64_max issued target=0xfffffe0055b2f5d8 value=0xfffffe0055b2f620 transport=loaded elapsed_ms=15
+[00:17:32.045] [TERMINUS] write64_max begin target=0xfffffe0055b2f5e0 value=0xfffffe0055b2f620
+[00:17:33.546] [TERMINUS] write64_max issued target=0xfffffe0055b2f5e0 value=0xfffffe0055b2f620 transport=loaded elapsed_ms=1501
+[00:17:33.554] [TERMINUS] write64_max begin target=0xfffffe0055b2f600 value=0xfffffe0055b2f620
+[00:17:33.588] [TERMINUS] write64_max issued target=0xfffffe0055b2f600 value=0xfffffe0055b2f620 transport=loaded elapsed_ms=33
+[00:17:33.594] [TERMINUS] write64_max begin target=0xfffffe0055b2f608 value=0xfffffe0055b2f628
+[00:17:33.623] [TERMINUS] write64_max issued target=0xfffffe0055b2f608 value=0xfffffe0055b2f628 transport=loaded elapsed_ms=28
+[00:17:33.627] [TERMINUS] write64_max begin target=0xfffffe0055b2f610 value=0xfffffe0055b2f628
+[00:17:33.655] [TERMINUS] write64_max issued target=0xfffffe0055b2f610 value=0xfffffe0055b2f628 transport=loaded elapsed_ms=27
+[00:17:33.658] [TERMINUS] write64_max begin target=0xfffffe0055b2f620 value=0xfffffe0055b2f640
+[00:17:35.170] [TERMINUS] write64_max issued target=0xfffffe0055b2f620 value=0xfffffe0055b2f640 transport=loaded elapsed_ms=1512
+[00:17:35.177] [TERMINUS] write64_max begin target=0xfffffe0055b2f670 value=0x00000000000a0000
+[00:17:35.211] [TERMINUS] write64_max issued target=0xfffffe0055b2f670 value=0x00000000000a0000 transport=loaded elapsed_ms=33
+[00:17:35.218] [TERMINUS] H18_ZERO_REDIRECT READY procedure=0xfffffe0055b2f500 vector=0xfffffe0055b2f620 descriptor=0xfffffe0055b2f640
+[00:17:35.227] [TERMINUS] zero64 begin target=0xfffffe005587c168
+[00:17:35.254] [TERMINUS] zero64 issued target=0xfffffe005587c168 transport=post-store-reject elapsed_ms=26
+[00:17:35.258] [TERMINUS] write64_max begin target=0xfffffe005587c168 value=0xfffffe005587c230
+[00:17:35.283] [TERMINUS] write64_max issued target=0xfffffe005587c168 value=0xfffffe005587c230 transport=loaded elapsed_ms=25
+[00:17:35.287] [TERMINUS] bootstrap_write64 composed disposable=0xfffffe005587c168 value=0xfffffe005587c230
+[00:17:36.495] [TERMINUS] write64_exact settle_ms=1200 route=h18_zero_max
+[00:17:36.506] [TERMINUS] write64_exact PASS target=0xfffffe005587c168 value=0xfffffe005587c230 route=h18_zero_max transient_target_zero=1 total_ms=4503
+[00:17:36.511] [TERMINUS] KBULK ACK_READY control=0xfffffe005587c150 data=0xfffffe005597d1d0 observes=0xfffffe005587c230 flavor=5 count=12
+[00:17:36.515] [TERMINUS] write64_max begin target=0xfffffe005587c218 value=0xffffffffffffffff
+[00:17:36.552] [TERMINUS] write64_max issued target=0xfffffe005587c218 value=0xffffffffffffffff transport=loaded elapsed_ms=37
+[00:17:36.559] [TERMINUS] write64_max begin target=0xfffffe005587c220 value=0x0000000000000100
+[00:17:36.770] [TERMINUS] write64_max issued target=0xfffffe005587c220 value=0x0000000000000100 transport=loaded elapsed_ms=210
+[00:17:36.777] [TERMINUS] KBULK FREEZE_POINTER observed=0xfffffe005597d2cc expected=0xfffffe005597d2cc
+[00:17:36.783] [TERMINUS] KBULK BEGIN control=0xfffffe005587c218 data=0xfffffe005597d2cc flavor=3 count=4 window=0x10 ack=1
+[00:17:36.787] [TERMINUS] KRW_API bulk_session_begin PASS elapsed_ms=4855
+[00:17:36.787] [TERMINUS] bulk read session opened
+[00:17:36.787] [TERMINUS] ready base=0xfffffe0051118000 slide=0x4a10c000 caps=0xbff
+[00:17:36.807] [TERMINUS] kernel header probe com.apple.kernel 0xfffffe0051118000 status=0 magic=0x100000cfeedfacf
+[00:17:36.807] [+] Terminus kernel_base:  0xfffffe0051118000
+[00:17:36.807] [+] Terminus kernel_slide: 0x4a10c000
+[00:17:36.807] [OK] Kernel mapped at 0xfffffe0051118000 (slide +0x4a10c000).
+[00:17:36.808] [PROCMGR] bringing up kernel_map snapshot (try 1/3)...
+[00:17:41.764] [kutils] vm_map task=0xfafffe241406dca8 raw=0xcebb7e1016003da0 decoded=0xfefffe1016003da0
+[00:17:41.781] [KSAFE] kmap snapshot: map=0xfefffe1016003da0 nentries=285212811 first=0xfffffed000000000
+[00:17:41.781] [KSAFE] kmap snapshot: implausible nentries=285212811
+[00:17:41.781] [KSAFE] snapshot FAILED, mapped-check unavailable
+[00:17:41.781] [PROCMGR] bring-up done; ksafe_available=0
+[00:17:41.781] [PROCMGR] calibrate: mapped-address gate unavailable — offset discovery skipped (CPU/suspend columns stay empty) until it comes up
+[00:17:41.784] [PROCMGR] list: bringing up kernel_map snapshot (try 1/3)...
+[00:17:46.958] [kutils] vm_map task=0xfafffe241406dca8 raw=0xcebb7e1016003da0 decoded=0xfefffe1016003da0
+[00:17:46.977] [KSAFE] kmap snapshot: map=0xfefffe1016003da0 nentries=285212811 first=0xfffffed000000000
+[00:17:46.977] [KSAFE] kmap snapshot: implausible nentries=285212811
+[00:17:46.977] [KSAFE] snapshot FAILED, mapped-check unavailable
+[00:17:46.977] [PROCMGR] refusing process list: mapped-address gate unavailable; no unguarded struct proc reads
+[00:17:46.987] [PROCMGR] suspend: self-check krw=1 libproc=2 (off_p_stat=0x458) — MISMATCH, p_stat offset suspect
+[00:17:46.987] [PROCMGR] refresh: process list incomplete — keeping previous snapshot
+[00:17:46.993] [PROCMGR] bringing up kernel_map snapshot (try 2/3)...
+[00:17:52.317] [kutils] vm_map task=0xfafffe241406dca8 raw=0xcebb7e1016003da0 decoded=0xfefffe1016003da0
+[00:17:52.342] [KSAFE] kmap snapshot: map=0xfefffe1016003da0 nentries=285212811 first=0xfffffed000000000
+[00:17:52.342] [KSAFE] kmap snapshot: implausible nentries=285212811
+[00:17:52.342] [KSAFE] snapshot FAILED, mapped-check unavailable
+[00:17:52.342] [PROCMGR] bring-up done; ksafe_available=0
+[00:17:52.346] [PROCMGR] list: bringing up kernel_map snapshot (try 2/3)...
+[00:17:57.705] [kutils] vm_map task=0xfafffe241406dca8 raw=0xcebb7e1016003da0 decoded=0xfefffe1016003da0
+[00:17:57.737] [KSAFE] kmap snapshot: map=0xfefffe1016003da0 nentries=285212811 first=0xfffffed000000000
+[00:17:57.737] [KSAFE] kmap snapshot: implausible nentries=285212811
+[00:17:57.737] [KSAFE] snapshot FAILED, mapped-check unavailable
+[00:17:57.737] [PROCMGR] refresh: process list incomplete — keeping previous snapshot
+[LAUNCH] 00:29:07 trace: main: entry pid=7108 gate(bg=0,term=0) (round54)
+[LAUNCH] 00:29:07 trace: didFinishLaunching: entry pid=7108 gate(bg=0,term=0) (round54)
+
+# --- Cyanide live log opened 2026-12-30 00:29:07 (built 2026-12-29 16:26:58 UTC, binary 5912ECEE-A13D-37DA-B363-2756604328FA, round54) ---
+[00:29:07.215] [BUILD] Cyanide 2.0.2 (2000002) built 2026-12-29 16:26:58 UTC, binary 5912ECEE-A13D-37DA-B363-2756604328FA (round54)
+[LAUNCH] 00:29:07 trace: didFinishLaunching: exit pid=7108 gate(bg=0,term=0) (round54)
+[00:29:07.308] [URL] scene session CD357EC2-0B01-4607-BDCA-8940B3ACC845 — restored: the switcher card existed before this launch
+[LAUNCH] 00:29:07 trace: scene willConnect: entry pid=7108 gate(bg=0,term=0) (round54)
+[00:29:07.309] [URL] connect: urls=0 src=- activities=[] handoff=- shortcut=-
+[LAUNCH] 00:29:07 trace: scene willConnect: exit pid=7108 gate(bg=0,term=0) (round54)
+[LAUNCH] 00:29:07 trace: sceneWillEnterForeground pid=7108 gate(bg=0,term=0) (round54)
+[00:29:07.339] [URL] switcher card gone (scene session discarded): the next launch starts without one
+[LAUNCH] 00:29:07 trace: sceneDidBecomeActive: entry pid=7108 gate(bg=0,term=0) (round54)
+[00:29:30.766] [URL] app touched: opened by the user
+[LAUNCH] 00:29:32 trace: ensure_kexploit_for_read: entry pid=7108 gate(bg=0,term=0) (round54)
+[LAUNCH] 00:29:32 trace: recover_only: entry pid=7108 gate(bg=0,term=0) (round54)
+[LAUNCH] 00:29:32 trace: recover_only: exit none pid=7108 gate(bg=0,term=0) (round54)
+[00:29:32.004] [SETTINGS] read-only action: no parked session to recover; not re-exploiting
+[00:29:32.008] [KRW] not ready: missing sockets control=-1 rw=-1
+[00:29:32.008] [PROCMGR] arm: no parked state exists — offering full exploit without further retries
+[00:29:32.008] [KRW] No saved kernel access; running the exploit (no tweaks are applied)…
+[00:29:32.009] [KRW] Starting Terminus ANE chain (iOS 27).
+[00:29:32.009] [TERMINUS] starting profile=iphone18,4-24A437
+[00:29:32.009] [TERMINUS] refusing to start: a previous Terminus bulk session did not close; reboot before retrying
+[00:29:32.009] [WARN] Terminus initialization failed.
+[00:29:32.009] [SETTINGS] kexploit_opa334 failed: -1
+[00:29:32.048] [PROCMGR] arm: no kernel access (no parked kernel state) — waiting for a manual Run Exploit
+[LAUNCH] 00:30:27 trace: sceneWillResignActive pid=7108 gate(bg=0,term=0) (round54)
+[00:30:27.071] [EXCPORT] gate: backgrounded=1 — own-process exception-port traps now REFUSED
+[LAUNCH] 00:30:29 trace: sceneDidBecomeActive: entry pid=7108 gate(bg=1,term=0) (round54)
+[00:30:29.118] [EXCPORT] gate: backgrounded=0 — own-process exception-port traps allowed again
+[00:30:29.126] [UPDATE] auto-check skipped: throttled (81s since last, window=86400s)
+[LAUNCH] 00:31:32 trace: sceneWillResignActive pid=7108 gate(bg=0,term=0) (round54)
+[00:31:32.940] [EXCPORT] gate: backgrounded=1 — own-process exception-port traps now REFUSED
+[LAUNCH] 00:31:37 trace: sceneDidBecomeActive: entry pid=7108 gate(bg=1,term=0) (round54)
+[00:31:37.374] [EXCPORT] gate: backgrounded=0 — own-process exception-port traps allowed again
+[00:31:37.378] [UPDATE] auto-check skipped: throttled (149s since last, window=86400s)
+[LAUNCH] 00:31:37 trace: sceneWillResignActive pid=7108 gate(bg=0,term=0) (round54)
+[00:31:37.943] [EXCPORT] gate: backgrounded=1 — own-process exception-port traps now REFUSED
+[LAUNCH] 00:31:38 trace: sceneDidEnterBackground: entry pid=7108 gate(bg=1,term=0) (round54)
+[00:31:38.927] [SETTINGS] safe-detach: window open id=3 (backgrounding)
+[00:31:38.928] [EXCPORT] gate: teardown bypass ACTIVE on thread 0x1e88f6880 (fastkill-teardown) — only this thread's exception-port ops are admitted
+[LAUNCH] 00:31:38 trace: sceneDidEnterBackground: exit pid=7108 gate(bg=1,term=0) (round54)
+[LAUNCH] 00:32:02 trace: sceneWillEnterForeground pid=7108 gate(bg=1,term=0) (round54)
+[00:32:02.581] [EXCPORT] gate: backgrounded=0 — own-process exception-port traps allowed again
+[LAUNCH] 00:32:03 trace: sceneDidBecomeActive: entry pid=7108 gate(bg=0,term=0) (round54)
+[00:32:03.001] [UPDATE] auto-check skipped: throttled (175s since last, window=86400s)
+[LAUNCH] 00:33:12 trace: sceneWillResignActive pid=7108 gate(bg=0,term=0) (round54)
+[00:33:12.690] [EXCPORT] gate: backgrounded=1 — own-process exception-port traps now REFUSED
+[LAUNCH] 00:33:13 trace: sceneDidEnterBackground: entry pid=7108 gate(bg=1,term=0) (round54)
+[00:33:13.171] [SETTINGS] safe-detach: window open id=12 (backgrounding)
+[00:33:13.171] [EXCPORT] gate: teardown bypass ACTIVE on thread 0x1e88f6880 (fastkill-teardown) — only this thread's exception-port ops are admitted
+[LAUNCH] 00:33:13 trace: sceneDidEnterBackground: exit pid=7108 gate(bg=1,term=0) (round54)
+[LAUNCH] 00:33:13 trace: applicationWillTerminate: entry pid=7108 gate(bg=1,term=0) (round54)
+[00:33:13.184] [EXCPORT] gate: terminating — own-process exception-port traps now REFUSED
+[00:33:13.184] [CLEANUP] App exiting (applicationWillTerminate) — running last-chance teardown.
+[00:33:13.184] [SETTINGS] best-effort termination cleanup requested: applicationWillTerminate
+[00:33:13.184] [SETTINGS] termination cleanup skipped: no live tweaks and no KRW session
+[00:33:13.184] [CLEANUP] No live tweaks and no KRW session — nothing to tear down.
+[LAUNCH] 00:33:13 trace: applicationWillTerminate: exit pid=7108 gate(bg=1,term=1) (round54)
+[00:33:13.185] [SETTINGS] termination cleanup already attempted: UIApplicationWillTerminateNotification
+[LAUNCH] 00:33:15 trace: main: entry pid=7270 gate(bg=0,term=0) (round54)
+[LAUNCH] 00:33:15 trace: didFinishLaunching: entry pid=7270 gate(bg=0,term=0) (round54)
+
+# --- Cyanide live log opened 2026-12-30 00:33:15 (built 2026-12-29 16:26:58 UTC, binary 5912ECEE-A13D-37DA-B363-2756604328FA, round54) ---
+[00:33:15.774] [BUILD] Cyanide 2.0.2 (2000002) built 2026-12-29 16:26:58 UTC, binary 5912ECEE-A13D-37DA-B363-2756604328FA (round54)
+[LAUNCH] 00:33:15 trace: didFinishLaunching: exit pid=7270 gate(bg=0,term=0) (round54)
+[00:33:15.897] [URL] scene session 52C28DC7-BDD5-472A-93B4-B263F000E7E8 — new: no earlier switcher card
+[LAUNCH] 00:33:15 trace: scene willConnect: entry pid=7270 gate(bg=0,term=0) (round54)
+[00:33:15.898] [URL] connect: urls=0 src=- activities=[] handoff=- shortcut=-
+[LAUNCH] 00:33:15 trace: scene willConnect: exit pid=7270 gate(bg=0,term=0) (round54)
+[LAUNCH] 00:33:15 trace: sceneWillEnterForeground pid=7270 gate(bg=0,term=0) (round54)
+[LAUNCH] 00:33:16 trace: sceneDidBecomeActive: entry pid=7270 gate(bg=0,term=0) (round54)
+[00:33:17.183] [URL] app touched: opened by the user
+[LAUNCH] 00:33:17 trace: ensure_kexploit_for_read: entry pid=7270 gate(bg=0,term=0) (round54)
+[LAUNCH] 00:33:17 trace: recover_only: entry pid=7270 gate(bg=0,term=0) (round54)
+[LAUNCH] 00:33:17 trace: recover_only: exit none pid=7270 gate(bg=0,term=0) (round54)
+[00:33:17.277] [SETTINGS] read-only action: no parked session to recover; not re-exploiting
+[00:33:17.277] [KRW] not ready: missing sockets control=-1 rw=-1
+[00:33:17.277] [PROCMGR] arm: no parked state exists — offering full exploit without further retries
+[00:33:17.277] [KRW] No saved kernel access; running the exploit (no tweaks are applied)…
+[00:33:17.278] [KRW] Starting Terminus ANE chain (iOS 27).
+[00:33:17.278] [TERMINUS] starting profile=iphone18,4-24A437
+[00:33:17.278] [TERMINUS] refusing to start: a previous Terminus bulk session did not close; reboot before retrying
+[00:33:17.278] [WARN] Terminus initialization failed.
+[00:33:17.279] [SETTINGS] kexploit_opa334 failed: -1
+[00:33:17.336] [PROCMGR] arm: no kernel access (no parked kernel state) — waiting for a manual Run Exploit
+[LAUNCH] 00:33:38 trace: sceneWillResignActive pid=7270 gate(bg=0,term=0) (round54)
+[00:33:38.427] [EXCPORT] gate: backgrounded=1 — own-process exception-port traps now REFUSED
+[LAUNCH] 00:33:39 trace: sceneDidEnterBackground: entry pid=7270 gate(bg=1,term=0) (round54)
+[00:33:39.212] [SETTINGS] safe-detach: window open id=3 (backgrounding)
+[00:33:39.212] [EXCPORT] gate: teardown bypass ACTIVE on thread 0x1e88f6880 (fastkill-teardown) — only this thread's exception-port ops are admitted
+[LAUNCH] 00:33:39 trace: sceneDidEnterBackground: exit pid=7270 gate(bg=1,term=0) (round54)
+[00:34:10.754] [APP] Keep Alive released: nothing needs Cyanide in the background.
+[00:34:12.296] [CLEANUP] SIGTERM received; starting best-effort termination cleanup.
+[00:34:12.309] [EXCPORT] gate: terminating — own-process exception-port traps now REFUSED
+[00:34:12.309] [CLEANUP] App exiting (SIGTERM) — running last-chance teardown.
+[00:34:12.309] [SETTINGS] best-effort termination cleanup requested: SIGTERM
+[00:34:12.309] [SETTINGS] termination cleanup skipped: no live tweaks and no KRW session
+[00:34:12.309] [CLEANUP] No live tweaks and no KRW session — nothing to tear down.
+[LAUNCH] 00:34:57 trace: main: entry pid=342 gate(bg=0,term=0) (round54)
+[LAUNCH] 00:34:57 trace: didFinishLaunching: entry pid=342 gate(bg=0,term=0) (round54)
+
+# --- Cyanide live log opened 2026-12-30 00:34:57 (built 2026-12-29 16:26:58 UTC, binary 5912ECEE-A13D-37DA-B363-2756604328FA, round54) ---
+[00:34:57.456] [BUILD] Cyanide 2.0.2 (2000002) built 2026-12-29 16:26:58 UTC, binary 5912ECEE-A13D-37DA-B363-2756604328FA (round54)
+[LAUNCH] 00:34:57 trace: didFinishLaunching: exit pid=342 gate(bg=0,term=0) (round54)
+[00:34:57.595] [URL] scene session 52C28DC7-BDD5-472A-93B4-B263F000E7E8 — restored: the switcher card existed before this launch
+[LAUNCH] 00:34:57 trace: scene willConnect: entry pid=342 gate(bg=0,term=0) (round54)
+[00:34:57.595] [URL] connect: urls=0 src=- activities=[] handoff=- shortcut=-
+[LAUNCH] 00:34:57 trace: scene willConnect: exit pid=342 gate(bg=0,term=0) (round54)
+[LAUNCH] 00:34:57 trace: sceneWillEnterForeground pid=342 gate(bg=0,term=0) (round54)
+[LAUNCH] 00:34:57 trace: sceneDidBecomeActive: entry pid=342 gate(bg=0,term=0) (round54)
+[00:34:57.849] [UPDATE] check failed: 似乎已断开与互联网的连接。
+[00:34:58.613] [URL] app touched: opened by the user
+[LAUNCH] 00:34:58 trace: ensure_kexploit_for_read: entry pid=342 gate(bg=0,term=0) (round54)
+[LAUNCH] 00:34:58 trace: recover_only: entry pid=342 gate(bg=0,term=0) (round54)
+[LAUNCH] 00:34:58 trace: recover_only: exit none pid=342 gate(bg=0,term=0) (round54)
+[00:34:58.677] [SETTINGS] read-only action: no parked session to recover; not re-exploiting
+[00:34:58.677] [KRW] not ready: missing sockets control=-1 rw=-1
+[00:34:58.677] [PROCMGR] arm: no parked state exists — offering full exploit without further retries
+[00:34:58.677] [KRW] No saved kernel access; running the exploit (no tweaks are applied)…
+[00:34:58.678] [KRW] Starting Terminus ANE chain (iOS 27).
+[00:34:58.678] [TERMINUS] starting profile=iphone18,4-24A437
+[00:34:58.737] [TERMINUS] SESSION_START id=0B2C71E7-DB53-4151-AF69-161B703A15F9
+[00:34:58.744] [TERMINUS] TARGET iphone18,4-24A437
+[00:34:58.752] [TERMINUS] HWX_LAYOUT generic_read promoted=0x4798,0x48cc common=0x5608,0x573c symbol=80 common_index=17 capacity=32 source_run=7
+[00:34:58.756] [TERMINUS] HWX_LAYOUT zero maps=0x4338/0x446c,0x545c/0x5590
+[00:34:58.760] [TERMINUS] templates verified (read/write_max/write_exact/zero64) hwx_subtype=10
+[00:34:58.768] [TERMINUS] KASLR CACHE MISS
+[00:34:58.773] [TERMINUS] KASLR KERNELCACHE cache HIT path=/var/mobile/Containers/Data/Application/240DBF24-58C0-4586-82E8-4A9C0F27C3B0/Library/Caches/Kernelcaches/kernelcache.iphone18,4-24A437.im4p
+[00:34:58.776] [TERMINUS] KASLR DISCLOSURE starting (profile=iphone18,4-24A437, timeout=60s)
+[00:34:58.785] [TERMINUS] KASLR DISCLOSURE [*] iOS 27.0 (24A437), uid 501
+[00:34:58.845] [TERMINUS] KASLR DISCLOSURE [*] kernelcache /var/mobile/Containers/Data/Application/240DBF24-58C0-4586-82E8-4A9C0F27C3B0/Library/Caches/Kernelcaches/kernelcache.iphone18,4-24A437.im4p
+[00:34:58.853] [TERMINUS] KASLR DISCLOSURE com.apple.kernel A5A62616-FA9C-337E-9C97-41BB2D427C63 (kern.uuid), 875601 candidate return addresses
+[00:34:58.861] [TERMINUS] KASLR DISCLOSURE [1] LZFSE stream: one "bvxn" block for 698 bytes, last 22 bytes dropped -> 42 bytes
+[00:34:58.870] [TERMINUS] KASLR DISCLOSURE [2] /var/mobile/Containers/Data/Application/240DBF24-58C0-4586-82E8-4A9C0F27C3B0/Documents/lzfse_short_block.342: uncompressed_size=65536, type 11, UF_COMPRESSED, mapped shared
+[00:34:58.876] [TERMINUS] KASLR DISCLOSURE [*] tick source: getloadavg
+[00:34:58.916] [TERMINUS] KASLR DISCLOSURE [*] memory: 11734 MB RAM, 3329 MB available to this app before jetsam
+[00:34:59.241] [TERMINUS] KASLR DISCLOSURE [*] groom: 0.36s: 800 stacks parked for 9 ms, 2928 MB held
+[00:35:00.902] [TERMINUS] KASLR DISCLOSURE 2.0s  36026 reads  64007 pages  0 with a frame chain  best 0x0, 0 votes to 0  (0 ticks, 1 parks)
+[00:35:02.934] [TERMINUS] KASLR DISCLOSURE 4.1s  55110 reads  103496 pages  0 with a frame chain  best 0x0, 0 votes to 0  (1 ticks, 1 parks)
+[00:35:04.984] [TERMINUS] KASLR DISCLOSURE 6.1s  55303 reads  104221 pages  0 with a frame chain  best 0x0, 0 votes to 0  (1 ticks, 2 parks)
+[00:35:07.028] [TERMINUS] KASLR DISCLOSURE 8.2s  55768 reads  105688 pages  488 with a frame chain  best 0x35fb8000, 139 votes to 22  (2 ticks, 2 parks)
+[00:35:07.139] [TERMINUS] KASLR DISCLOSURE [+] KASLR slide          0x35fb8000
+[00:35:07.148] [TERMINUS] KASLR DISCLOSURE kernel load address  0xfffffe003cfc4000 (com.apple.kernel)
+[00:35:07.166] [TERMINUS] KASLR DISCLOSURE result=0 total_ms=8381 reason=slide recovered
+[00:35:07.177] [TERMINUS] KASLR CACHE STORE PASS path=/var/mobile/Containers/Data/Application/240DBF24-58C0-4586-82E8-4A9C0F27C3B0/Documents/krw-slide-cache.plist
+[00:35:07.183] [TERMINUS] KASLR RESOLVED slide=0x0000000035fb8000 base=0xfffffe003cfc4000; continuing into KRW setup
+[00:35:07.209] [TERMINUS] KRW POINTERS static=0xfffffe000700c000 slide=0x0000000035fb8000 base=0xfffffe003cfc4000 top=0xfffffe00419dc000 trace_ring=0xfffffe00419956f0 scratch=0xfffffe00419d9000
+[00:35:07.216] [TERMINUS] EXACT_SCRATCH SKIP route=h18_zero_max transient_target_zero=1
+[00:35:07.224] [TERMINUS] KASLR PASS slide=0x0000000035fb8000 base=0xfffffe003cfc4000 scratch=0xfffffe00419d9000 qos=21 exact_store=ready fixed_copyout_relay=ready
+[00:35:07.233] [TERMINUS] KRW_API INIT ready slide=0x0000000035fb8000 base=0xfffffe003cfc4000 capabilities=0xbff elapsed_ms=8552
+[00:35:07.242] [TERMINUS] write64_max begin target=0xfffffe0041728150 value=0xffffffffffffffff
+[00:35:07.285] [TERMINUS] write64_max issued target=0xfffffe0041728150 value=0xffffffffffffffff transport=loaded elapsed_ms=42
+[00:35:07.293] [TERMINUS] write64_max begin target=0xfffffe0041728158 value=0x0000000000000100
+[00:35:07.324] [TERMINUS] write64_max issued target=0xfffffe0041728158 value=0x0000000000000100 transport=loaded elapsed_ms=30
+[00:35:07.335] [TERMINUS] write64_max begin target=0xfffffe00419db5d0 value=0xfffffe00419db620
+[00:35:07.366] [TERMINUS] write64_max issued target=0xfffffe00419db5d0 value=0xfffffe00419db620 transport=loaded elapsed_ms=31
+[00:35:07.370] [TERMINUS] write64_max begin target=0xfffffe00419db5d8 value=0xfffffe00419db620
+[00:35:07.402] [TERMINUS] write64_max issued target=0xfffffe00419db5d8 value=0xfffffe00419db620 transport=loaded elapsed_ms=31
+[00:35:07.408] [TERMINUS] write64_max begin target=0xfffffe00419db5e0 value=0xfffffe00419db620
+[00:35:08.919] [TERMINUS] write64_max issued target=0xfffffe00419db5e0 value=0xfffffe00419db620 transport=loaded elapsed_ms=1511
+[00:35:08.930] [TERMINUS] write64_max begin target=0xfffffe00419db600 value=0xfffffe00419db620
+[00:35:08.973] [TERMINUS] write64_max issued target=0xfffffe00419db600 value=0xfffffe00419db620 transport=loaded elapsed_ms=43
+[00:35:08.979] [TERMINUS] write64_max begin target=0xfffffe00419db608 value=0xfffffe00419db628
+[00:35:09.008] [TERMINUS] write64_max issued target=0xfffffe00419db608 value=0xfffffe00419db628 transport=loaded elapsed_ms=29
+[00:35:09.012] [TERMINUS] write64_max begin target=0xfffffe00419db610 value=0xfffffe00419db628
+[00:35:09.042] [TERMINUS] write64_max issued target=0xfffffe00419db610 value=0xfffffe00419db628 transport=loaded elapsed_ms=30
+[00:35:09.049] [TERMINUS] write64_max begin target=0xfffffe00419db620 value=0xfffffe00419db640
+[00:35:10.552] [TERMINUS] write64_max issued target=0xfffffe00419db620 value=0xfffffe00419db640 transport=loaded elapsed_ms=1503
+[00:35:10.562] [TERMINUS] write64_max begin target=0xfffffe00419db670 value=0x00000000000a0000
+[00:35:10.601] [TERMINUS] write64_max issued target=0xfffffe00419db670 value=0x00000000000a0000 transport=loaded elapsed_ms=39
+[00:35:10.608] [TERMINUS] H18_ZERO_REDIRECT READY procedure=0xfffffe00419db500 vector=0xfffffe00419db620 descriptor=0xfffffe00419db640
+[00:35:10.613] [TERMINUS] zero64 begin target=0xfffffe0041728168
+[00:35:10.647] [TERMINUS] zero64 issued target=0xfffffe0041728168 transport=post-store-reject elapsed_ms=34
+[00:35:10.655] [TERMINUS] write64_max begin target=0xfffffe0041728168 value=0xfffffe0041728230
+[00:35:10.678] [TERMINUS] write64_max issued target=0xfffffe0041728168 value=0xfffffe0041728230 transport=loaded elapsed_ms=23
+[00:35:10.682] [TERMINUS] bootstrap_write64 composed disposable=0xfffffe0041728168 value=0xfffffe0041728230
+[00:35:11.895] [TERMINUS] write64_exact settle_ms=1200 route=h18_zero_max
+[LAUNCH] 00:35:47 trace: main: entry pid=345 gate(bg=0,term=0) (round54)
+[LAUNCH] 00:35:47 trace: didFinishLaunching: entry pid=345 gate(bg=0,term=0) (round54)
+
+# --- Cyanide live log opened 2026-12-30 00:35:47 (built 2026-12-29 16:26:58 UTC, binary 5912ECEE-A13D-37DA-B363-2756604328FA, round54) ---
+[00:35:47.518] [BUILD] Cyanide 2.0.2 (2000002) built 2026-12-29 16:26:58 UTC, binary 5912ECEE-A13D-37DA-B363-2756604328FA (round54)
+[LAUNCH] 00:35:47 trace: didFinishLaunching: exit pid=345 gate(bg=0,term=0) (round54)
+[00:35:47.733] [URL] scene session 52C28DC7-BDD5-472A-93B4-B263F000E7E8 — restored: the switcher card existed before this launch
+[LAUNCH] 00:35:47 trace: scene willConnect: entry pid=345 gate(bg=0,term=0) (round54)
+[00:35:47.734] [URL] connect: urls=0 src=- activities=[] handoff=- shortcut=-
+[LAUNCH] 00:35:47 trace: scene willConnect: exit pid=345 gate(bg=0,term=0) (round54)
+[LAUNCH] 00:35:47 trace: sceneWillEnterForeground pid=345 gate(bg=0,term=0) (round54)
+[LAUNCH] 00:35:47 trace: sceneDidBecomeActive: entry pid=345 gate(bg=0,term=0) (round54)
+[00:35:48.395] [UPDATE] check failed: 似乎已断开与互联网的连接。
+[LAUNCH] 00:35:50 trace: sceneWillResignActive pid=345 gate(bg=0,term=0) (round54)
+[00:35:50.482] [EXCPORT] gate: backgrounded=1 — own-process exception-port traps now REFUSED
+[LAUNCH] 00:35:53 trace: sceneDidBecomeActive: entry pid=345 gate(bg=1,term=0) (round54)
+[00:35:53.539] [EXCPORT] gate: backgrounded=0 — own-process exception-port traps allowed again
+[LAUNCH] 00:35:55 trace: sceneWillResignActive pid=345 gate(bg=0,term=0) (round54)
+[00:35:55.885] [EXCPORT] gate: backgrounded=1 — own-process exception-port traps now REFUSED
+[LAUNCH] 00:35:58 trace: sceneDidEnterBackground: entry pid=345 gate(bg=1,term=0) (round54)
+[00:35:58.595] [SETTINGS] safe-detach: window open id=2 (backgrounding)
+[00:35:58.595] [EXCPORT] gate: teardown bypass ACTIVE on thread 0x1f133e880 (fastkill-teardown) — only this thread's exception-port ops are admitted
+[LAUNCH] 00:35:58 trace: sceneDidEnterBackground: exit pid=345 gate(bg=1,term=0) (round54)
+[00:36:29.701] [APP] Keep Alive released: nothing needs Cyanide in the background.
+[LAUNCH] 00:36:38 trace: sceneWillEnterForeground pid=345 gate(bg=1,term=0) (round54)
+[00:36:38.639] [EXCPORT] gate: backgrounded=0 — own-process exception-port traps allowed again
+[LAUNCH] 00:36:39 trace: sceneDidBecomeActive: entry pid=345 gate(bg=0,term=0) (round54)
+[00:36:39.158] [UPDATE] auto-check skipped: throttled (45s since last, window=86400s)
+[00:36:40.135] [URL] app touched: opened by the user
+[LAUNCH] 00:36:40 trace: ensure_kexploit_for_read: entry pid=345 gate(bg=0,term=0) (round54)
+[LAUNCH] 00:36:40 trace: recover_only: entry pid=345 gate(bg=0,term=0) (round54)
+[LAUNCH] 00:36:40 trace: recover_only: exit none pid=345 gate(bg=0,term=0) (round54)
+[00:36:40.232] [SETTINGS] read-only action: no parked session to recover; not re-exploiting
+[00:36:40.232] [KRW] not ready: missing sockets control=-1 rw=-1
+[00:36:40.232] [PROCMGR] arm: no parked state exists — offering full exploit without further retries
+[00:36:40.232] [KRW] No saved kernel access; running the exploit (no tweaks are applied)…
+[00:36:40.232] [KRW] Starting Terminus ANE chain (iOS 27).
+[00:36:40.232] [TERMINUS] starting profile=iphone18,4-24A437
+[00:36:40.286] [TERMINUS] SESSION_START id=83F23552-89D5-45E4-B3CF-4482D733220C
+[00:36:40.294] [TERMINUS] TARGET iphone18,4-24A437
+[00:36:40.299] [TERMINUS] HWX_LAYOUT generic_read promoted=0x4798,0x48cc common=0x5608,0x573c symbol=80 common_index=17 capacity=32 source_run=7
+[00:36:40.302] [TERMINUS] HWX_LAYOUT zero maps=0x4338/0x446c,0x545c/0x5590
+[00:36:40.309] [TERMINUS] templates verified (read/write_max/write_exact/zero64) hwx_subtype=10
+[00:36:40.318] [TERMINUS] KASLR CACHE MISS
+[00:36:40.322] [TERMINUS] KASLR KERNELCACHE cache HIT path=/var/mobile/Containers/Data/Application/240DBF24-58C0-4586-82E8-4A9C0F27C3B0/Library/Caches/Kernelcaches/kernelcache.iphone18,4-24A437.im4p
+[00:36:40.325] [TERMINUS] KASLR DISCLOSURE starting (profile=iphone18,4-24A437, timeout=60s)
+[00:36:40.331] [TERMINUS] KASLR DISCLOSURE [*] iOS 27.0 (24A437), uid 501
+[00:36:40.398] [TERMINUS] KASLR DISCLOSURE [*] kernelcache /var/mobile/Containers/Data/Application/240DBF24-58C0-4586-82E8-4A9C0F27C3B0/Library/Caches/Kernelcaches/kernelcache.iphone18,4-24A437.im4p
+[00:36:40.405] [TERMINUS] KASLR DISCLOSURE com.apple.kernel A5A62616-FA9C-337E-9C97-41BB2D427C63 (kern.uuid), 875601 candidate return addresses
+[00:36:40.416] [TERMINUS] KASLR DISCLOSURE [1] LZFSE stream: one "bvxn" block for 698 bytes, last 22 bytes dropped -> 42 bytes
+[00:36:40.422] [TERMINUS] KASLR DISCLOSURE [2] /var/mobile/Containers/Data/Application/240DBF24-58C0-4586-82E8-4A9C0F27C3B0/Documents/lzfse_short_block.345: uncompressed_size=65536, type 11, UF_COMPRESSED, mapped shared
+[00:36:40.428] [TERMINUS] KASLR DISCLOSURE [*] tick source: getloadavg
+[00:36:40.475] [TERMINUS] KASLR DISCLOSURE [*] memory: 11734 MB RAM, 3325 MB available to this app before jetsam
+[00:36:41.106] [TERMINUS] KASLR DISCLOSURE [*] groom: 0.68s: 800 stacks parked for 9 ms, 2928 MB held
+[00:36:42.469] [TERMINUS] KASLR DISCLOSURE 2.0s  24379 reads  87909 pages  0 with a frame chain  best 0x0, 0 votes to 0  (0 ticks, 1 parks)
+[00:36:42.962] [TERMINUS] KASLR DISCLOSURE 2.5s  31274 reads  113130 pages  102 with a frame chain  best 0x32768000, 77 votes to 15  (1 ticks, 1 parks)
+[00:36:43.071] [TERMINUS] KASLR DISCLOSURE [+] KASLR slide          0x32768000
+[00:36:43.080] [TERMINUS] KASLR DISCLOSURE kernel load address  0xfffffe0039774000 (com.apple.kernel)
+[00:36:43.091] [TERMINUS] KASLR DISCLOSURE result=0 total_ms=2760 reason=slide recovered
+[00:36:43.101] [TERMINUS] KASLR CACHE STORE PASS path=/var/mobile/Containers/Data/Application/240DBF24-58C0-4586-82E8-4A9C0F27C3B0/Documents/krw-slide-cache.plist
+[00:36:43.104] [TERMINUS] KASLR RESOLVED slide=0x0000000032768000 base=0xfffffe0039774000; continuing into KRW setup
+[00:36:43.122] [TERMINUS] KRW POINTERS static=0xfffffe000700c000 slide=0x0000000032768000 base=0xfffffe0039774000 top=0xfffffe003e18c000 trace_ring=0xfffffe003e1456f0 scratch=0xfffffe003e189000
+[00:36:43.131] [TERMINUS] EXACT_SCRATCH SKIP route=h18_zero_max transient_target_zero=1
+[00:36:43.138] [TERMINUS] KASLR PASS slide=0x0000000032768000 base=0xfffffe0039774000 scratch=0xfffffe003e189000 qos=21 exact_store=ready fixed_copyout_relay=ready
+[00:36:43.147] [TERMINUS] KRW_API INIT ready slide=0x0000000032768000 base=0xfffffe0039774000 capabilities=0xbff elapsed_ms=2914
+[00:36:43.155] [TERMINUS] write64_max begin target=0xfffffe003ded8150 value=0xffffffffffffffff
+[00:36:43.206] [TERMINUS] write64_max issued target=0xfffffe003ded8150 value=0xffffffffffffffff transport=loaded elapsed_ms=51
+[00:36:43.214] [TERMINUS] write64_max begin target=0xfffffe003ded8158 value=0x0000000000000100
+[00:36:43.243] [TERMINUS] write64_max issued target=0xfffffe003ded8158 value=0x0000000000000100 transport=loaded elapsed_ms=29
+[00:36:43.248] [TERMINUS] write64_max begin target=0xfffffe003e18b5d0 value=0xfffffe003e18b620
+[00:36:43.277] [TERMINUS] write64_max issued target=0xfffffe003e18b5d0 value=0xfffffe003e18b620 transport=loaded elapsed_ms=28
+[00:36:43.280] [TERMINUS] write64_max begin target=0xfffffe003e18b5d8 value=0xfffffe003e18b620
+[00:36:43.311] [TERMINUS] write64_max issued target=0xfffffe003e18b5d8 value=0xfffffe003e18b620 transport=loaded elapsed_ms=30
+[00:36:43.318] [TERMINUS] write64_max begin target=0xfffffe003e18b5e0 value=0xfffffe003e18b620
+[00:36:44.842] [TERMINUS] write64_max issued target=0xfffffe003e18b5e0 value=0xfffffe003e18b620 transport=loaded elapsed_ms=1523
+[00:36:44.852] [TERMINUS] write64_max begin target=0xfffffe003e18b600 value=0xfffffe003e18b620
+[00:36:44.896] [TERMINUS] write64_max issued target=0xfffffe003e18b600 value=0xfffffe003e18b620 transport=loaded elapsed_ms=43
+[00:36:44.902] [TERMINUS] write64_max begin target=0xfffffe003e18b608 value=0xfffffe003e18b628
+[00:36:44.944] [TERMINUS] write64_max issued target=0xfffffe003e18b608 value=0xfffffe003e18b628 transport=loaded elapsed_ms=41
+[00:36:44.950] [TERMINUS] write64_max begin target=0xfffffe003e18b610 value=0xfffffe003e18b628
+[00:36:44.979] [TERMINUS] write64_max issued target=0xfffffe003e18b610 value=0xfffffe003e18b628 transport=loaded elapsed_ms=29
+[00:36:44.982] [TERMINUS] write64_max begin target=0xfffffe003e18b620 value=0xfffffe003e18b640
+[00:36:46.474] [TERMINUS] write64_max issued target=0xfffffe003e18b620 value=0xfffffe003e18b640 transport=loaded elapsed_ms=1492
+[00:36:46.487] [TERMINUS] write64_max begin target=0xfffffe003e18b670 value=0x00000000000a0000
+[00:36:46.529] [TERMINUS] write64_max issued target=0xfffffe003e18b670 value=0x00000000000a0000 transport=loaded elapsed_ms=41
+[00:36:46.536] [TERMINUS] H18_ZERO_REDIRECT READY procedure=0xfffffe003e18b500 vector=0xfffffe003e18b620 descriptor=0xfffffe003e18b640
+[00:36:46.545] [TERMINUS] zero64 begin target=0xfffffe003ded8168
+[00:36:46.572] [TERMINUS] zero64 issued target=0xfffffe003ded8168 transport=post-store-reject elapsed_ms=26
+[00:36:46.579] [TERMINUS] write64_max begin target=0xfffffe003ded8168 value=0xfffffe003ded8230
+[00:36:46.620] [TERMINUS] write64_max issued target=0xfffffe003ded8168 value=0xfffffe003ded8230 transport=loaded elapsed_ms=40
+[00:36:46.626] [TERMINUS] bootstrap_write64 composed disposable=0xfffffe003ded8168 value=0xfffffe003ded8230
+[00:36:47.834] [TERMINUS] write64_exact settle_ms=1200 route=h18_zero_max
+[LAUNCH] 00:41:51 trace: main: entry pid=653 gate(bg=0,term=0) (round54)
+[LAUNCH] 00:41:52 trace: didFinishLaunching: entry pid=653 gate(bg=0,term=0) (round54)
+
+# --- Cyanide live log opened 2026-12-30 00:41:52 (built 2026-12-29 16:41:35 UTC, binary 044973C3-0F91-3746-95F2-95F627BADA9B, round54) ---
+[00:41:52.004] [BUILD] Cyanide 2.0.2 (2000002) built 2026-12-29 16:41:35 UTC, binary 044973C3-0F91-3746-95F2-95F627BADA9B (round54)
+[LAUNCH] 00:41:52 trace: didFinishLaunching: exit pid=653 gate(bg=0,term=0) (round54)
+[00:41:52.131] [URL] scene session 52C28DC7-BDD5-472A-93B4-B263F000E7E8 — restored: the switcher card existed before this launch
+[LAUNCH] 00:41:52 trace: scene willConnect: entry pid=653 gate(bg=0,term=0) (round54)
+[00:41:52.132] [URL] connect: urls=0 src=- activities=[] handoff=- shortcut=-
+[LAUNCH] 00:41:52 trace: scene willConnect: exit pid=653 gate(bg=0,term=0) (round54)
+[LAUNCH] 00:41:52 trace: sceneWillEnterForeground pid=653 gate(bg=0,term=0) (round54)
+[LAUNCH] 00:41:52 trace: sceneDidBecomeActive: entry pid=653 gate(bg=0,term=0) (round54)
+[00:41:53.395] [URL] app touched: opened by the user
+[LAUNCH] 00:41:53 trace: ensure_kexploit_for_read: entry pid=653 gate(bg=0,term=0) (round54)
+[LAUNCH] 00:41:53 trace: recover_only: entry pid=653 gate(bg=0,term=0) (round54)
+[LAUNCH] 00:41:53 trace: recover_only: exit none pid=653 gate(bg=0,term=0) (round54)
+[00:41:53.453] [SETTINGS] read-only action: no parked session to recover; not re-exploiting
+[00:41:53.453] [KRW] not ready: missing sockets control=-1 rw=-1
+[00:41:53.453] [PROCMGR] arm: no parked state exists — offering full exploit without further retries
+[00:41:53.453] [KRW] No saved kernel access; running the exploit (no tweaks are applied)…
+[00:41:53.453] [KRW] Starting Terminus ANE chain (iOS 27).
+[00:41:53.454] [TERMINUS] starting profile=iphone18,4-24A437
+[00:41:53.481] [TERMINUS] SESSION_START id=19BFCD87-2753-4447-B405-DF12E7000020
+[00:41:53.486] [TERMINUS] TARGET iphone18,4-24A437
+[00:41:53.490] [TERMINUS] HWX_LAYOUT generic_read promoted=0x4798,0x48cc common=0x5608,0x573c symbol=80 common_index=17 capacity=32 source_run=7
+[00:41:53.493] [TERMINUS] HWX_LAYOUT zero maps=0x4338/0x446c,0x545c/0x5590
+[00:41:53.501] [TERMINUS] templates verified (read/write_max/write_exact/zero64) hwx_subtype=10
+[00:41:53.503] [TERMINUS] KASLR CACHE MISS
+[00:41:53.510] [TERMINUS] KASLR KERNELCACHE cache HIT path=/var/mobile/Containers/Data/Application/794EC470-1CC4-4633-B972-D9A299370E40/Library/Caches/Kernelcaches/kernelcache.iphone18,4-24A437.im4p
+[00:41:53.517] [TERMINUS] KASLR DISCLOSURE starting (profile=iphone18,4-24A437, timeout=60s)
+[00:41:53.523] [TERMINUS] KASLR DISCLOSURE [*] iOS 27.0 (24A437), uid 501
+[00:41:53.584] [TERMINUS] KASLR DISCLOSURE [*] kernelcache /var/mobile/Containers/Data/Application/794EC470-1CC4-4633-B972-D9A299370E40/Library/Caches/Kernelcaches/kernelcache.iphone18,4-24A437.im4p
+[00:41:53.588] [TERMINUS] KASLR DISCLOSURE com.apple.kernel A5A62616-FA9C-337E-9C97-41BB2D427C63 (kern.uuid), 875601 candidate return addresses
+[00:41:53.594] [TERMINUS] KASLR DISCLOSURE [1] LZFSE stream: one "bvxn" block for 698 bytes, last 22 bytes dropped -> 42 bytes
+[00:41:53.598] [TERMINUS] KASLR DISCLOSURE [2] /var/mobile/Containers/Data/Application/794EC470-1CC4-4633-B972-D9A299370E40/Documents/lzfse_short_block.653: uncompressed_size=65536, type 11, UF_COMPRESSED, mapped shared
+[00:41:53.606] [TERMINUS] KASLR DISCLOSURE [*] tick source: getloadavg
+[00:41:53.646] [TERMINUS] KASLR DISCLOSURE [*] memory: 11734 MB RAM, 3329 MB available to this app before jetsam
+[00:41:54.080] [TERMINUS] KASLR DISCLOSURE [*] groom: 0.47s: 800 stacks parked for 8 ms, 2944 MB held
+[00:41:54.195] [TERMINUS] KASLR DISCLOSURE 0.6s  9777 reads  35030 pages  155 with a frame chain  best 0x3bc98000, 32 votes to 10  (0 ticks, 1 parks)
+[00:41:54.293] [TERMINUS] KASLR DISCLOSURE [+] KASLR slide          0x3bc98000
+[00:41:54.298] [TERMINUS] KASLR DISCLOSURE kernel load address  0xfffffe0042ca4000 (com.apple.kernel)
+[00:41:54.307] [TERMINUS] KASLR DISCLOSURE result=0 total_ms=783 reason=slide recovered
+[00:41:54.314] [TERMINUS] KASLR CACHE STORE PASS path=/var/mobile/Containers/Data/Application/794EC470-1CC4-4633-B972-D9A299370E40/Documents/krw-slide-cache.plist
+[00:41:54.318] [TERMINUS] KASLR RESOLVED slide=0x000000003bc98000 base=0xfffffe0042ca4000; continuing into KRW setup
+[00:41:54.336] [TERMINUS] KRW POINTERS static=0xfffffe000700c000 slide=0x000000003bc98000 base=0xfffffe0042ca4000 top=0xfffffe00476bc000 trace_ring=0xfffffe00476756f0 scratch=0xfffffe00476b9000
+[00:41:54.341] [TERMINUS] EXACT_SCRATCH SKIP route=h18_zero_max transient_target_zero=1
+[00:41:54.346] [TERMINUS] KASLR PASS slide=0x000000003bc98000 base=0xfffffe0042ca4000 scratch=0xfffffe00476b9000 qos=21 exact_store=ready fixed_copyout_relay=ready
+[00:41:54.353] [TERMINUS] KRW_API INIT ready slide=0x000000003bc98000 base=0xfffffe0042ca4000 capabilities=0xbff elapsed_ms=898
+[00:41:54.361] [TERMINUS] write64_max begin target=0xfffffe0047408150 value=0xffffffffffffffff
+[00:41:54.422] [TERMINUS] write64_max issued target=0xfffffe0047408150 value=0xffffffffffffffff transport=loaded elapsed_ms=61
+[00:41:54.430] [TERMINUS] write64_max begin target=0xfffffe0047408158 value=0x0000000000000100
+[00:41:54.452] [TERMINUS] write64_max issued target=0xfffffe0047408158 value=0x0000000000000100 transport=loaded elapsed_ms=22
+[00:41:54.455] [TERMINUS] write64_max begin target=0xfffffe00476bb5d0 value=0xfffffe00476bb620
+[00:41:54.476] [TERMINUS] write64_max issued target=0xfffffe00476bb5d0 value=0xfffffe00476bb620 transport=loaded elapsed_ms=20
+[00:41:54.479] [TERMINUS] write64_max begin target=0xfffffe00476bb5d8 value=0xfffffe00476bb620
+[00:41:54.501] [TERMINUS] write64_max issued target=0xfffffe00476bb5d8 value=0xfffffe00476bb620 transport=loaded elapsed_ms=21
+[00:41:54.505] [TERMINUS] write64_max begin target=0xfffffe00476bb5e0 value=0xfffffe00476bb620
+[00:41:56.039] [TERMINUS] write64_max issued target=0xfffffe00476bb5e0 value=0xfffffe00476bb620 transport=loaded elapsed_ms=1533
+[00:41:56.048] [TERMINUS] write64_max begin target=0xfffffe00476bb600 value=0xfffffe00476bb620
+[00:41:56.088] [TERMINUS] write64_max issued target=0xfffffe00476bb600 value=0xfffffe00476bb620 transport=loaded elapsed_ms=40
+[00:41:56.095] [TERMINUS] write64_max begin target=0xfffffe00476bb608 value=0xfffffe00476bb628
+[00:41:56.125] [TERMINUS] write64_max issued target=0xfffffe00476bb608 value=0xfffffe00476bb628 transport=loaded elapsed_ms=30
+[00:41:56.129] [TERMINUS] write64_max begin target=0xfffffe00476bb610 value=0xfffffe00476bb628
+[00:41:56.155] [TERMINUS] write64_max issued target=0xfffffe00476bb610 value=0xfffffe00476bb628 transport=loaded elapsed_ms=26
+[00:41:56.159] [TERMINUS] write64_max begin target=0xfffffe00476bb620 value=0xfffffe00476bb640
+[00:41:57.673] [TERMINUS] write64_max issued target=0xfffffe00476bb620 value=0xfffffe00476bb640 transport=loaded elapsed_ms=1514
+[00:41:57.683] [TERMINUS] write64_max begin target=0xfffffe00476bb670 value=0x00000000000a0000
+[00:41:57.723] [TERMINUS] write64_max issued target=0xfffffe00476bb670 value=0x00000000000a0000 transport=loaded elapsed_ms=40
+[00:41:57.731] [TERMINUS] H18_ZERO_REDIRECT READY procedure=0xfffffe00476bb500 vector=0xfffffe00476bb620 descriptor=0xfffffe00476bb640
+[00:41:57.737] [TERMINUS] zero64 begin target=0xfffffe0047408168
+[00:41:57.776] [TERMINUS] zero64 issued target=0xfffffe0047408168 transport=post-store-reject elapsed_ms=39
+[00:41:57.781] [TERMINUS] write64_max begin target=0xfffffe0047408168 value=0xfffffe0047408230
+[00:41:57.809] [TERMINUS] write64_max issued target=0xfffffe0047408168 value=0xfffffe0047408230 transport=loaded elapsed_ms=27
+[00:41:57.813] [TERMINUS] bootstrap_write64 composed disposable=0xfffffe0047408168 value=0xfffffe0047408230
+[00:41:59.022] [TERMINUS] write64_exact settle_ms=1200 route=h18_zero_max
+[00:41:59.032] [TERMINUS] write64_exact PASS target=0xfffffe0047408168 value=0xfffffe0047408230 route=h18_zero_max transient_target_zero=1 total_ms=4577
+[00:41:59.037] [TERMINUS] KBULK ACK_READY control=0xfffffe0047408150 data=0xfffffe00475091d0 observes=0xfffffe0047408230 flavor=5 count=12
+[00:41:59.042] [TERMINUS] write64_max begin target=0xfffffe0047408218 value=0xffffffffffffffff
+[00:41:59.076] [TERMINUS] write64_max issued target=0xfffffe0047408218 value=0xffffffffffffffff transport=loaded elapsed_ms=34
+[00:41:59.082] [TERMINUS] write64_max begin target=0xfffffe0047408220 value=0x0000000000000100
+[00:41:59.250] [TERMINUS] write64_max issued target=0xfffffe0047408220 value=0x0000000000000100 transport=loaded elapsed_ms=168
+[00:41:59.257] [TERMINUS] KBULK FREEZE_POINTER observed=0xfffffe00475092cc expected=0xfffffe00475092cc
+[00:41:59.269] [TERMINUS] KBULK BEGIN control=0xfffffe0047408218 data=0xfffffe00475092cc flavor=3 count=4 window=0x10 ack=1
+[00:41:59.277] [TERMINUS] KRW_API bulk_session_begin PASS elapsed_ms=4916
+[00:41:59.277] [TERMINUS] bulk read session opened
+[00:41:59.277] [TERMINUS] ready base=0xfffffe0042ca4000 slide=0x3bc98000 caps=0xbff
+[00:41:59.296] [TERMINUS] kernel header probe com.apple.kernel 0xfffffe0042ca4000 status=0 magic=0x100000cfeedfacf
+[00:41:59.296] [+] Terminus kernel_base:  0xfffffe0042ca4000
+[00:41:59.296] [+] Terminus kernel_slide: 0x3bc98000
+[00:41:59.296] [OK] Kernel mapped at 0xfffffe0042ca4000 (slide +0x3bc98000).
+[00:41:59.296] [SPTM-CAL] kernel_header    fffffe0042ca4000 status=0 val=0100000cfeedfacf
+[00:41:59.305] [SPTM-CAL] iogpu_header     fffffe004362e7b0 status=0 val=0100000cfeedfacf
+[00:41:59.320] [SPTM-CAL] agxg18p_header   fffffe0042dbb140 status=0 val=0100000cfeedfacf
+[00:41:59.328] [SPTM-CAL] allproc          fffffe0047490840 status=0 first=f1fffe280d164700
+[00:41:59.346] [SPTM-CAL] proc0_qwords     f1fffe280d164700 status=0 [0]=f9fffe280d1231c0 [1]=fffffe0047490840 [2]=64867e280ff89540 [3]=fffffe1ae003ebe0
+[00:41:59.353] [PROCMGR] bringing up kernel_map snapshot (try 1/3)...
+[00:42:04.099] [kutils] vm_map task=0xf3fffe280ff88e68 raw=0x42b57e1514005660 decoded=0xf2fffe1514005660
+[00:42:04.125] [KSAFE] kmap snapshot: map=0xf2fffe1514005660 nentries=285212811 first=0xfffffed000000000
+[00:42:04.125] [KSAFE] kmap snapshot: implausible nentries=285212811
+[00:42:04.125] [KSAFE] snapshot FAILED, mapped-check unavailable
+[00:42:04.125] [PROCMGR] bring-up done; ksafe_available=0
+[00:42:04.125] [PROCMGR] calibrate: mapped-address gate unavailable — offset discovery skipped (CPU/suspend columns stay empty) until it comes up
+[00:42:04.129] [PROCMGR] list: bringing up kernel_map snapshot (try 1/3)...
+[00:42:09.137] [kutils] vm_map task=0xf3fffe280ff88e68 raw=0x42b57e1514005660 decoded=0xf2fffe1514005660
+[00:42:09.165] [KSAFE] kmap snapshot: map=0xf2fffe1514005660 nentries=285212811 first=0xfffffed000000000
+[00:42:09.165] [KSAFE] kmap snapshot: implausible nentries=285212811
+[00:42:09.165] [KSAFE] snapshot FAILED, mapped-check unavailable
+[00:42:09.165] [PROCMGR] refusing process list: mapped-address gate unavailable; no unguarded struct proc reads
+[00:42:09.176] [PROCMGR] suspend: self-check krw=1 libproc=2 (off_p_stat=0x458) — MISMATCH, p_stat offset suspect
+[00:42:09.176] [PROCMGR] refresh: process list incomplete — keeping previous snapshot
+[00:42:09.182] [PROCMGR] refresh: process list incomplete — keeping previous snapshot
+[LAUNCH] 00:48:14 trace: main: entry pid=678 gate(bg=0,term=0) (round54)
+[LAUNCH] 00:48:14 trace: didFinishLaunching: entry pid=678 gate(bg=0,term=0) (round54)
+
+# --- Cyanide live log opened 2026-12-30 00:48:14 (built 2026-12-29 16:46:14 UTC, binary 9164D6BF-E7D0-3705-A90F-7A7CF46AAEAE, round54) ---
+[00:48:14.513] [BUILD] Cyanide 2.0.2 (2000002) built 2026-12-29 16:46:14 UTC, binary 9164D6BF-E7D0-3705-A90F-7A7CF46AAEAE (round54)
+[LAUNCH] 00:48:14 trace: didFinishLaunching: exit pid=678 gate(bg=0,term=0) (round54)
+[00:48:14.637] [URL] scene session 52C28DC7-BDD5-472A-93B4-B263F000E7E8 — restored: the switcher card existed before this launch
+[LAUNCH] 00:48:14 trace: scene willConnect: entry pid=678 gate(bg=0,term=0) (round54)
+[00:48:14.637] [URL] connect: urls=0 src=- activities=[] handoff=- shortcut=-
+[LAUNCH] 00:48:14 trace: scene willConnect: exit pid=678 gate(bg=0,term=0) (round54)
+[LAUNCH] 00:48:14 trace: sceneWillEnterForeground pid=678 gate(bg=0,term=0) (round54)
+[LAUNCH] 00:48:14 trace: sceneDidBecomeActive: entry pid=678 gate(bg=0,term=0) (round54)
+[00:48:15.915] [URL] app touched: opened by the user
+[LAUNCH] 00:48:15 trace: ensure_kexploit_for_read: entry pid=678 gate(bg=0,term=0) (round54)
+[LAUNCH] 00:48:15 trace: recover_only: entry pid=678 gate(bg=0,term=0) (round54)
+[LAUNCH] 00:48:15 trace: recover_only: exit none pid=678 gate(bg=0,term=0) (round54)
+[00:48:15.990] [SETTINGS] read-only action: no parked session to recover; not re-exploiting
+[00:48:15.990] [KRW] not ready: missing sockets control=-1 rw=-1
+[00:48:15.990] [PROCMGR] arm: no parked state exists — offering full exploit without further retries
+[00:48:15.990] [KRW] No saved kernel access; running the exploit (no tweaks are applied)…
+[00:48:15.990] [KRW] Starting Terminus ANE chain (iOS 27).
+[00:48:15.991] [TERMINUS] starting profile=iphone18,4-24A437
+[00:48:15.991] [TERMINUS] refusing to start: a previous Terminus bulk session did not close; reboot before retrying
+[00:48:15.991] [WARN] Terminus initialization failed.
+[00:48:15.991] [SETTINGS] kexploit_opa334 failed: -1
+[00:48:16.037] [PROCMGR] arm: no kernel access (no parked kernel state) — waiting for a manual Run Exploit
+[LAUNCH] 00:53:40 trace: sceneWillResignActive pid=678 gate(bg=0,term=0) (round54)
+[00:53:40.301] [EXCPORT] gate: backgrounded=1 — own-process exception-port traps now REFUSED
+[00:53:43.793] [CLEANUP] SIGTERM received; starting best-effort termination cleanup.
+[00:53:43.798] [EXCPORT] gate: terminating — own-process exception-port traps now REFUSED
+[00:53:43.798] [CLEANUP] App exiting (SIGTERM) — running last-chance teardown.
+[00:53:43.798] [SETTINGS] best-effort termination cleanup requested: SIGTERM
+[00:53:43.798] [SETTINGS] termination cleanup skipped: no live tweaks and no KRW session
+[00:53:43.798] [CLEANUP] No live tweaks and no KRW session — nothing to tear down.
+[LAUNCH] 00:54:46 trace: main: entry pid=359 gate(bg=0,term=0) (round54)
+[LAUNCH] 00:54:46 trace: didFinishLaunching: entry pid=359 gate(bg=0,term=0) (round54)
+
+# --- Cyanide live log opened 2026-12-30 00:54:46 (built 2026-12-29 16:46:14 UTC, binary 9164D6BF-E7D0-3705-A90F-7A7CF46AAEAE, round54) ---
+[00:54:46.901] [BUILD] Cyanide 2.0.2 (2000002) built 2026-12-29 16:46:14 UTC, binary 9164D6BF-E7D0-3705-A90F-7A7CF46AAEAE (round54)
+[LAUNCH] 00:54:47 trace: didFinishLaunching: exit pid=359 gate(bg=0,term=0) (round54)
+[00:54:47.125] [URL] scene session 52C28DC7-BDD5-472A-93B4-B263F000E7E8 — restored: the switcher card existed before this launch
+[LAUNCH] 00:54:47 trace: scene willConnect: entry pid=359 gate(bg=0,term=0) (round54)
+[00:54:47.125] [URL] connect: urls=0 src=- activities=[] handoff=- shortcut=-
+[LAUNCH] 00:54:47 trace: scene willConnect: exit pid=359 gate(bg=0,term=0) (round54)
+[LAUNCH] 00:54:47 trace: sceneWillEnterForeground pid=359 gate(bg=0,term=0) (round54)
+[LAUNCH] 00:54:47 trace: sceneDidBecomeActive: entry pid=359 gate(bg=0,term=0) (round54)
+[00:54:47.255] [UPDATE] check failed: 似乎已断开与互联网的连接。
+[00:54:49.174] [URL] app touched: opened by the user
+[LAUNCH] 00:54:49 trace: ensure_kexploit_for_read: entry pid=359 gate(bg=0,term=0) (round54)
+[LAUNCH] 00:54:49 trace: recover_only: entry pid=359 gate(bg=0,term=0) (round54)
+[LAUNCH] 00:54:49 trace: recover_only: exit none pid=359 gate(bg=0,term=0) (round54)
+[00:54:49.269] [SETTINGS] read-only action: no parked session to recover; not re-exploiting
+[00:54:49.269] [KRW] not ready: missing sockets control=-1 rw=-1
+[00:54:49.269] [PROCMGR] arm: no parked state exists — offering full exploit without further retries
+[00:54:49.270] [KRW] No saved kernel access; running the exploit (no tweaks are applied)…
+[00:54:49.270] [KRW] Starting Terminus ANE chain (iOS 27).
+[00:54:49.270] [TERMINUS] starting profile=iphone18,4-24A437
+[00:54:49.325] [TERMINUS] SESSION_START id=FA6AB537-D28D-4DC2-9769-8A97B3FBD48C
+[00:54:49.328] [TERMINUS] TARGET iphone18,4-24A437
+[00:54:49.333] [TERMINUS] HWX_LAYOUT generic_read promoted=0x4798,0x48cc common=0x5608,0x573c symbol=80 common_index=17 capacity=32 source_run=7
+[00:54:49.336] [TERMINUS] HWX_LAYOUT zero maps=0x4338/0x446c,0x545c/0x5590
+[00:54:49.339] [TERMINUS] templates verified (read/write_max/write_exact/zero64) hwx_subtype=10
+[00:54:49.347] [TERMINUS] KASLR CACHE MISS
+[00:54:49.354] [TERMINUS] KASLR KERNELCACHE cache HIT path=/var/mobile/Containers/Data/Application/20CDEE5D-A0C0-40AD-B5BD-6EC1C0DB5E75/Library/Caches/Kernelcaches/kernelcache.iphone18,4-24A437.im4p
+[00:54:49.358] [TERMINUS] KASLR DISCLOSURE starting (profile=iphone18,4-24A437, timeout=60s)
+[00:54:49.366] [TERMINUS] KASLR DISCLOSURE [*] iOS 27.0 (24A437), uid 501
+[00:54:49.447] [TERMINUS] KASLR DISCLOSURE [*] kernelcache /var/mobile/Containers/Data/Application/20CDEE5D-A0C0-40AD-B5BD-6EC1C0DB5E75/Library/Caches/Kernelcaches/kernelcache.iphone18,4-24A437.im4p
+[00:54:49.453] [TERMINUS] KASLR DISCLOSURE com.apple.kernel A5A62616-FA9C-337E-9C97-41BB2D427C63 (kern.uuid), 875601 candidate return addresses
+[00:54:49.462] [TERMINUS] KASLR DISCLOSURE [1] LZFSE stream: one "bvxn" block for 698 bytes, last 22 bytes dropped -> 42 bytes
+[00:54:49.469] [TERMINUS] KASLR DISCLOSURE [2] /var/mobile/Containers/Data/Application/20CDEE5D-A0C0-40AD-B5BD-6EC1C0DB5E75/Documents/lzfse_short_block.359: uncompressed_size=65536, type 11, UF_COMPRESSED, mapped shared
+[00:54:49.498] [TERMINUS] KASLR DISCLOSURE [*] tick source: getloadavg
+[00:54:49.571] [TERMINUS] KASLR DISCLOSURE [*] memory: 11734 MB RAM, 3329 MB available to this app before jetsam
+[00:54:49.940] [TERMINUS] KASLR DISCLOSURE [*] groom: 0.44s: 800 stacks parked for 13 ms, 2944 MB held
+[00:54:51.502] [TERMINUS] KASLR DISCLOSURE 2.0s  2024 reads  676 pages  0 with a frame chain  best 0x0, 0 votes to 0  (0 ticks, 1 parks)
+[00:54:53.557] [TERMINUS] KASLR DISCLOSURE 4.1s  5252 reads  8730 pages  0 with a frame chain  best 0x0, 0 votes to 0  (1 ticks, 1 parks)
+[00:54:53.678] [TERMINUS] KASLR DISCLOSURE 4.2s  8216 reads  15761 pages  48 with a frame chain  best 0x47958000, 73 votes to 15  (1 ticks, 1 parks)
+[00:54:53.760] [TERMINUS] KASLR DISCLOSURE [+] KASLR slide          0x47958000
+[00:54:53.763] [TERMINUS] KASLR DISCLOSURE kernel load address  0xfffffe004e964000 (com.apple.kernel)
+[00:54:53.774] [TERMINUS] KASLR DISCLOSURE result=0 total_ms=4408 reason=slide recovered
+[00:54:53.785] [TERMINUS] KASLR CACHE STORE PASS path=/var/mobile/Containers/Data/Application/20CDEE5D-A0C0-40AD-B5BD-6EC1C0DB5E75/Documents/krw-slide-cache.plist
+[00:54:53.788] [TERMINUS] KASLR RESOLVED slide=0x0000000047958000 base=0xfffffe004e964000; continuing into KRW setup
+[00:54:53.805] [TERMINUS] KRW POINTERS static=0xfffffe000700c000 slide=0x0000000047958000 base=0xfffffe004e964000 top=0xfffffe005337c000 trace_ring=0xfffffe00533356f0 scratch=0xfffffe0053379000
+[00:54:53.810] [TERMINUS] EXACT_SCRATCH SKIP route=h18_zero_max transient_target_zero=1
+[00:54:53.817] [TERMINUS] KASLR PASS slide=0x0000000047958000 base=0xfffffe004e964000 scratch=0xfffffe0053379000 qos=21 exact_store=ready fixed_copyout_relay=ready
+[00:54:53.825] [TERMINUS] KRW_API INIT ready slide=0x0000000047958000 base=0xfffffe004e964000 capabilities=0xbff elapsed_ms=4552
+[00:54:53.830] [TERMINUS] write64_max begin target=0xfffffe00530c8150 value=0xffffffffffffffff
+[00:54:53.895] [TERMINUS] write64_max issued target=0xfffffe00530c8150 value=0xffffffffffffffff transport=loaded elapsed_ms=64
+[00:54:53.898] [TERMINUS] write64_max begin target=0xfffffe00530c8158 value=0x0000000000000100
+[00:54:53.927] [TERMINUS] write64_max issued target=0xfffffe00530c8158 value=0x0000000000000100 transport=loaded elapsed_ms=28
+[00:54:53.931] [TERMINUS] write64_max begin target=0xfffffe005337b5d0 value=0xfffffe005337b620
+[00:54:53.951] [TERMINUS] write64_max issued target=0xfffffe005337b5d0 value=0xfffffe005337b620 transport=loaded elapsed_ms=20
+[00:54:53.955] [TERMINUS] write64_max begin target=0xfffffe005337b5d8 value=0xfffffe005337b620
+[00:54:53.980] [TERMINUS] write64_max issued target=0xfffffe005337b5d8 value=0xfffffe005337b620 transport=loaded elapsed_ms=25
+[00:54:53.984] [TERMINUS] write64_max begin target=0xfffffe005337b5e0 value=0xfffffe005337b620
+[00:54:55.522] [TERMINUS] write64_max issued target=0xfffffe005337b5e0 value=0xfffffe005337b620 transport=loaded elapsed_ms=1538
+[00:54:55.533] [TERMINUS] write64_max begin target=0xfffffe005337b600 value=0xfffffe005337b620
+[00:54:55.567] [TERMINUS] write64_max issued target=0xfffffe005337b600 value=0xfffffe005337b620 transport=loaded elapsed_ms=34
+[00:54:55.574] [TERMINUS] write64_max begin target=0xfffffe005337b608 value=0xfffffe005337b628
+[00:54:55.602] [TERMINUS] write64_max issued target=0xfffffe005337b608 value=0xfffffe005337b628 transport=loaded elapsed_ms=28
+[00:54:55.606] [TERMINUS] write64_max begin target=0xfffffe005337b610 value=0xfffffe005337b628
+[00:54:55.632] [TERMINUS] write64_max issued target=0xfffffe005337b610 value=0xfffffe005337b628 transport=loaded elapsed_ms=26
+[00:54:55.639] [TERMINUS] write64_max begin target=0xfffffe005337b620 value=0xfffffe005337b640
+[00:54:57.118] [TERMINUS] write64_max issued target=0xfffffe005337b620 value=0xfffffe005337b640 transport=loaded elapsed_ms=1479
+[00:54:57.128] [TERMINUS] write64_max begin target=0xfffffe005337b670 value=0x00000000000a0000
+[00:54:57.162] [TERMINUS] write64_max issued target=0xfffffe005337b670 value=0x00000000000a0000 transport=loaded elapsed_ms=34
+[00:54:57.169] [TERMINUS] H18_ZERO_REDIRECT READY procedure=0xfffffe005337b500 vector=0xfffffe005337b620 descriptor=0xfffffe005337b640
+[00:54:57.174] [TERMINUS] zero64 begin target=0xfffffe00530c8168
+[00:54:57.207] [TERMINUS] zero64 issued target=0xfffffe00530c8168 transport=post-store-reject elapsed_ms=33
+[00:54:57.214] [TERMINUS] write64_max begin target=0xfffffe00530c8168 value=0xfffffe00530c8230
+[00:54:57.241] [TERMINUS] write64_max issued target=0xfffffe00530c8168 value=0xfffffe00530c8230 transport=loaded elapsed_ms=26
+[00:54:57.245] [TERMINUS] bootstrap_write64 composed disposable=0xfffffe00530c8168 value=0xfffffe00530c8230
+[00:54:58.450] [TERMINUS] write64_exact settle_ms=1200 route=h18_zero_max
+[00:54:58.464] [TERMINUS] write64_exact PASS target=0xfffffe00530c8168 value=0xfffffe00530c8230 route=h18_zero_max transient_target_zero=1 total_ms=4533
+[00:54:58.469] [TERMINUS] KBULK ACK_READY control=0xfffffe00530c8150 data=0xfffffe00531c91d0 observes=0xfffffe00530c8230 flavor=5 count=12
+[00:54:58.474] [TERMINUS] write64_max begin target=0xfffffe00530c8218 value=0xffffffffffffffff
+[00:54:58.503] [TERMINUS] write64_max issued target=0xfffffe00530c8218 value=0xffffffffffffffff transport=loaded elapsed_ms=29
+[00:54:58.506] [TERMINUS] write64_max begin target=0xfffffe00530c8220 value=0x0000000000000100
+[00:54:58.741] [TERMINUS] write64_max issued target=0xfffffe00530c8220 value=0x0000000000000100 transport=loaded elapsed_ms=234
+[00:54:58.747] [TERMINUS] KBULK FREEZE_POINTER observed=0xfffffe00531c92cc expected=0xfffffe00531c92cc
+[00:54:58.752] [TERMINUS] KBULK BEGIN control=0xfffffe00530c8218 data=0xfffffe00531c92cc flavor=3 count=4 window=0x10 ack=1
+[00:54:58.755] [TERMINUS] KRW_API bulk_session_begin PASS elapsed_ms=4925
+[00:54:58.755] [TERMINUS] bulk read session opened
+[00:54:58.755] [TERMINUS] ready base=0xfffffe004e964000 slide=0x47958000 caps=0xbff
+[00:54:58.771] [TERMINUS] kernel header probe com.apple.kernel 0xfffffe004e964000 status=0 magic=0x100000cfeedfacf
+[00:54:58.771] [+] Terminus kernel_base:  0xfffffe004e964000
+[00:54:58.771] [+] Terminus kernel_slide: 0x47958000
+[00:54:58.771] [OK] Kernel mapped at 0xfffffe004e964000 (slide +0x47958000).
+[00:54:58.771] [SPTM-CAL] kernel_header    fffffe004e964000 status=0 val=0100000cfeedfacf
+[00:54:58.780] [SPTM-CAL] iogpu_header     fffffe004f2ee7b0 status=0 val=0100000cfeedfacf
+[00:54:58.797] [SPTM-CAL] agxg18p_header   fffffe004ea7b140 status=0 val=0100000cfeedfacf
+[00:54:58.805] [SPTM-CAL] allproc          fffffe0053150840 status=0 first=fcfffe2e9e304700
+[00:54:58.822] [SPTM-CAL] proc0_qwords     fcfffe2e9e304700 status=0 [0]=f8fffe2e9e306380 [1]=fffffe0053150840 [2]=58a6fe2e9ffb5540 [3]=fffffe15d802ed30
+[00:54:58.837] [SPTM-V2] uat_global      fffffe00531f8290 status=0 [0]=0000000000000001 [1]=00000000220000aa [2]=0000000000000000 [3]=fffffe006ce60028 [4]=0000000000000040 [5]=00000000220000aa
+[00:54:58.864] [SPTM-V2] uat_pmap_vt     fffffe004f7da180 status=0 +0x38=80dafe0052721b5c +0x40=3184fe0052ded92c +0x48=4bbb7e0052720d88
+[00:54:58.873] [SPTM-V2] agx_gart_vt     fffffe004f885eb8 status=0 +0x120=36e17e004feb33d0 +0x128=a1c17e004fed6948(unwrap=000000004fed6948) +0x130=068efe004fed6828
+[00:55:02.058] [SPTM-V2] agx_data TE-pointers total=0
+[00:55:02.077] [PROCMGR] bringing up kernel_map snapshot (try 1/3)...
+[00:55:06.478] [kutils] vm_map task=0xf9fffe2e9ffb6ae8 raw=0x618afe100c006980 decoded=0xf1fffe100c006980
+[00:55:06.495] [KSAFE] kmap snapshot: map=0xf1fffe100c006980 nentries=285212811 first=0xfffffed000000000
+[00:55:06.495] [KSAFE] kmap snapshot: implausible nentries=285212811
+[00:55:06.495] [KSAFE] snapshot FAILED, mapped-check unavailable
+[00:55:06.495] [PROCMGR] bring-up done; ksafe_available=0
+[00:55:06.495] [PROCMGR] calibrate: mapped-address gate unavailable — offset discovery skipped (CPU/suspend columns stay empty) until it comes up
+[00:55:06.498] [PROCMGR] list: bringing up kernel_map snapshot (try 1/3)...
+[00:55:09.763] [kutils] vm_map task=0xf9fffe2e9ffb6ae8 raw=0x618afe100c006980 decoded=0xf1fffe100c006980
+[00:55:09.820] [KSAFE] kmap snapshot: map=0xf1fffe100c006980 nentries=285212811 first=0xfffffed000000000
+[00:55:09.820] [KSAFE] kmap snapshot: implausible nentries=285212811
+[00:55:09.820] [KSAFE] snapshot FAILED, mapped-check unavailable
+[00:55:09.820] [PROCMGR] refusing process list: mapped-address gate unavailable; no unguarded struct proc reads
+[00:55:09.832] [PROCMGR] suspend: self-check krw=1 libproc=2 (off_p_stat=0x458) — MISMATCH, p_stat offset suspect
+[00:55:09.832] [PROCMGR] refresh: process list incomplete — keeping previous snapshot
+[00:55:09.839] [PROCMGR] refresh: process list incomplete — keeping previous snapshot
+[LAUNCH] 01:00:19 trace: main: entry pid=483 gate(bg=0,term=0) (round54)
+[LAUNCH] 01:00:19 trace: didFinishLaunching: entry pid=483 gate(bg=0,term=0) (round54)
+
+# --- Cyanide live log opened 2026-12-30 01:00:19 (built 2026-12-29 16:58:23 UTC, binary 973248C5-3C8C-35F2-820E-25BD47909BAF, round54) ---
+[01:00:19.728] [BUILD] Cyanide 2.0.2 (2000002) built 2026-12-29 16:58:23 UTC, binary 973248C5-3C8C-35F2-820E-25BD47909BAF (round54)
+[LAUNCH] 01:00:19 trace: didFinishLaunching: exit pid=483 gate(bg=0,term=0) (round54)
+[01:00:19.881] [URL] scene session 52C28DC7-BDD5-472A-93B4-B263F000E7E8 — restored: the switcher card existed before this launch
+[LAUNCH] 01:00:19 trace: scene willConnect: entry pid=483 gate(bg=0,term=0) (round54)
+[01:00:19.881] [URL] connect: urls=0 src=- activities=[] handoff=- shortcut=-
+[LAUNCH] 01:00:19 trace: scene willConnect: exit pid=483 gate(bg=0,term=0) (round54)
+[LAUNCH] 01:00:19 trace: sceneWillEnterForeground pid=483 gate(bg=0,term=0) (round54)
+[LAUNCH] 01:00:20 trace: sceneDidBecomeActive: entry pid=483 gate(bg=0,term=0) (round54)
+[01:00:22.013] [URL] app touched: opened by the user
+[LAUNCH] 01:00:22 trace: ensure_kexploit_for_read: entry pid=483 gate(bg=0,term=0) (round54)
+[LAUNCH] 01:00:22 trace: recover_only: entry pid=483 gate(bg=0,term=0) (round54)
+[LAUNCH] 01:00:22 trace: recover_only: exit none pid=483 gate(bg=0,term=0) (round54)
+[01:00:22.106] [SETTINGS] read-only action: no parked session to recover; not re-exploiting
+[01:00:22.106] [KRW] not ready: missing sockets control=-1 rw=-1
+[01:00:22.106] [PROCMGR] arm: no parked state exists — offering full exploit without further retries
+[01:00:22.106] [KRW] No saved kernel access; running the exploit (no tweaks are applied)…
+[01:00:22.106] [KRW] Starting Terminus ANE chain (iOS 27).
+[01:00:22.107] [TERMINUS] starting profile=iphone18,4-24A437
+[01:00:22.164] [TERMINUS] SESSION_START id=5CC24F16-64CF-4A55-B54F-5DD607D001F1
+[01:00:22.170] [TERMINUS] TARGET iphone18,4-24A437
+[01:00:22.175] [TERMINUS] HWX_LAYOUT generic_read promoted=0x4798,0x48cc common=0x5608,0x573c symbol=80 common_index=17 capacity=32 source_run=7
+[01:00:22.180] [TERMINUS] HWX_LAYOUT zero maps=0x4338/0x446c,0x545c/0x5590
+[01:00:22.187] [TERMINUS] templates verified (read/write_max/write_exact/zero64) hwx_subtype=10
+[01:00:22.191] [TERMINUS] KASLR CACHE MISS
+[01:00:22.199] [TERMINUS] KASLR KERNELCACHE cache HIT path=/var/mobile/Containers/Data/Application/0E119468-4787-4047-AFC9-CB1945771A24/Library/Caches/Kernelcaches/kernelcache.iphone18,4-24A437.im4p
+[01:00:22.201] [TERMINUS] KASLR DISCLOSURE starting (profile=iphone18,4-24A437, timeout=60s)
+[01:00:22.205] [TERMINUS] KASLR DISCLOSURE [*] iOS 27.0 (24A437), uid 501
+[01:00:22.272] [TERMINUS] KASLR DISCLOSURE [*] kernelcache /var/mobile/Containers/Data/Application/0E119468-4787-4047-AFC9-CB1945771A24/Library/Caches/Kernelcaches/kernelcache.iphone18,4-24A437.im4p
+[01:00:22.279] [TERMINUS] KASLR DISCLOSURE com.apple.kernel A5A62616-FA9C-337E-9C97-41BB2D427C63 (kern.uuid), 875601 candidate return addresses
+[01:00:22.282] [TERMINUS] KASLR DISCLOSURE [1] LZFSE stream: one "bvxn" block for 698 bytes, last 22 bytes dropped -> 42 bytes
+[01:00:22.289] [TERMINUS] KASLR DISCLOSURE [2] /var/mobile/Containers/Data/Application/0E119468-4787-4047-AFC9-CB1945771A24/Documents/lzfse_short_block.483: uncompressed_size=65536, type 11, UF_COMPRESSED, mapped shared
+[01:00:22.298] [TERMINUS] KASLR DISCLOSURE [*] tick source: getloadavg
+[01:00:22.342] [TERMINUS] KASLR DISCLOSURE [*] memory: 11734 MB RAM, 3329 MB available to this app before jetsam
+[01:00:23.148] [TERMINUS] KASLR DISCLOSURE [*] groom: 0.85s: 800 stacks parked for 8 ms, 2944 MB held
+[01:00:23.866] [TERMINUS] KASLR DISCLOSURE 1.6s  16118 reads  54521 pages  87 with a frame chain  best 0x4b418000, 150 votes to 23  (1 ticks, 1 parks)
+[01:00:23.942] [TERMINUS] KASLR DISCLOSURE [+] KASLR slide          0x4b418000
+[01:00:23.948] [TERMINUS] KASLR DISCLOSURE kernel load address  0xfffffe0052424000 (com.apple.kernel)
+[01:00:23.962] [TERMINUS] KASLR DISCLOSURE result=0 total_ms=1757 reason=slide recovered
+[01:00:23.976] [TERMINUS] KASLR CACHE STORE PASS path=/var/mobile/Containers/Data/Application/0E119468-4787-4047-AFC9-CB1945771A24/Documents/krw-slide-cache.plist
+[01:00:23.983] [TERMINUS] KASLR RESOLVED slide=0x000000004b418000 base=0xfffffe0052424000; continuing into KRW setup
+[01:00:24.005] [TERMINUS] KRW POINTERS static=0xfffffe000700c000 slide=0x000000004b418000 base=0xfffffe0052424000 top=0xfffffe0056e3c000 trace_ring=0xfffffe0056df56f0 scratch=0xfffffe0056e39000
+[01:00:24.012] [TERMINUS] EXACT_SCRATCH SKIP route=h18_zero_max transient_target_zero=1
+[01:00:24.019] [TERMINUS] KASLR PASS slide=0x000000004b418000 base=0xfffffe0052424000 scratch=0xfffffe0056e39000 qos=21 exact_store=ready fixed_copyout_relay=ready
+[01:00:24.023] [TERMINUS] KRW_API INIT ready slide=0x000000004b418000 base=0xfffffe0052424000 capabilities=0xbff elapsed_ms=1915
+[01:00:24.029] [TERMINUS] write64_max begin target=0xfffffe0056b88150 value=0xffffffffffffffff
+[01:00:24.073] [TERMINUS] write64_max issued target=0xfffffe0056b88150 value=0xffffffffffffffff transport=loaded elapsed_ms=43
+[01:00:24.080] [TERMINUS] write64_max begin target=0xfffffe0056b88158 value=0x0000000000000100
+[01:00:24.113] [TERMINUS] write64_max issued target=0xfffffe0056b88158 value=0x0000000000000100 transport=loaded elapsed_ms=33
+[01:00:24.116] [TERMINUS] write64_max begin target=0xfffffe0056e3b5d0 value=0xfffffe0056e3b620
+[01:00:24.160] [TERMINUS] write64_max issued target=0xfffffe0056e3b5d0 value=0xfffffe0056e3b620 transport=loaded elapsed_ms=43
+[01:00:24.167] [TERMINUS] write64_max begin target=0xfffffe0056e3b5d8 value=0xfffffe0056e3b620
+[01:00:24.200] [TERMINUS] write64_max issued target=0xfffffe0056e3b5d8 value=0xfffffe0056e3b620 transport=loaded elapsed_ms=33
+[01:00:24.207] [TERMINUS] write64_max begin target=0xfffffe0056e3b5e0 value=0xfffffe0056e3b620
+[01:00:25.701] [TERMINUS] write64_max issued target=0xfffffe0056e3b5e0 value=0xfffffe0056e3b620 transport=loaded elapsed_ms=1494
+[01:00:25.705] [TERMINUS] write64_max begin target=0xfffffe0056e3b600 value=0xfffffe0056e3b620
+[01:00:25.728] [TERMINUS] write64_max issued target=0xfffffe0056e3b600 value=0xfffffe0056e3b620 transport=loaded elapsed_ms=23
+[01:00:25.731] [TERMINUS] write64_max begin target=0xfffffe0056e3b608 value=0xfffffe0056e3b628
+[01:00:25.750] [TERMINUS] write64_max issued target=0xfffffe0056e3b608 value=0xfffffe0056e3b628 transport=loaded elapsed_ms=19
+[01:00:25.754] [TERMINUS] write64_max begin target=0xfffffe0056e3b610 value=0xfffffe0056e3b628
+[01:00:25.772] [TERMINUS] write64_max issued target=0xfffffe0056e3b610 value=0xfffffe0056e3b628 transport=loaded elapsed_ms=18
+[01:00:25.775] [TERMINUS] write64_max begin target=0xfffffe0056e3b620 value=0xfffffe0056e3b640
+[01:00:27.320] [TERMINUS] write64_max issued target=0xfffffe0056e3b620 value=0xfffffe0056e3b640 transport=loaded elapsed_ms=1544
+[01:00:27.325] [TERMINUS] write64_max begin target=0xfffffe0056e3b670 value=0x00000000000a0000
+[01:00:27.357] [TERMINUS] write64_max issued target=0xfffffe0056e3b670 value=0x00000000000a0000 transport=loaded elapsed_ms=32
+[01:00:27.362] [TERMINUS] H18_ZERO_REDIRECT READY procedure=0xfffffe0056e3b500 vector=0xfffffe0056e3b620 descriptor=0xfffffe0056e3b640
+[01:00:27.366] [TERMINUS] zero64 begin target=0xfffffe0056b88168
+[01:00:27.386] [TERMINUS] zero64 issued target=0xfffffe0056b88168 transport=post-store-reject elapsed_ms=19
+[01:00:27.389] [TERMINUS] write64_max begin target=0xfffffe0056b88168 value=0xfffffe0056b88230
+[01:00:27.410] [TERMINUS] write64_max issued target=0xfffffe0056b88168 value=0xfffffe0056b88230 transport=loaded elapsed_ms=20
+[01:00:27.411] [TERMINUS] bootstrap_write64 composed disposable=0xfffffe0056b88168 value=0xfffffe0056b88230
+[01:00:28.618] [TERMINUS] write64_exact settle_ms=1200 route=h18_zero_max
+[01:00:28.626] [TERMINUS] write64_exact PASS target=0xfffffe0056b88168 value=0xfffffe0056b88230 route=h18_zero_max transient_target_zero=1 total_ms=4510
+[01:00:28.633] [TERMINUS] KBULK ACK_READY control=0xfffffe0056b88150 data=0xfffffe0056c891d0 observes=0xfffffe0056b88230 flavor=5 count=12
+[01:00:28.640] [TERMINUS] write64_max begin target=0xfffffe0056b88218 value=0xffffffffffffffff
+[01:00:28.675] [TERMINUS] write64_max issued target=0xfffffe0056b88218 value=0xffffffffffffffff transport=loaded elapsed_ms=35
+[01:00:28.682] [TERMINUS] write64_max begin target=0xfffffe0056b88220 value=0x0000000000000100
+[01:00:28.964] [TERMINUS] write64_max issued target=0xfffffe0056b88220 value=0x0000000000000100 transport=loaded elapsed_ms=282
+[01:00:28.970] [TERMINUS] KBULK FREEZE_POINTER observed=0xfffffe0056c892cc expected=0xfffffe0056c892cc
+[01:00:28.981] [TERMINUS] KBULK BEGIN control=0xfffffe0056b88218 data=0xfffffe0056c892cc flavor=3 count=4 window=0x10 ack=1
+[01:00:28.994] [TERMINUS] KRW_API bulk_session_begin PASS elapsed_ms=4964
+[01:00:28.994] [TERMINUS] bulk read session opened
+[01:00:28.994] [TERMINUS] ready base=0xfffffe0052424000 slide=0x4b418000 caps=0xbff
+[01:00:29.010] [TERMINUS] kernel header probe com.apple.kernel 0xfffffe0052424000 status=0 magic=0x100000cfeedfacf
+[01:00:29.010] [+] Terminus kernel_base:  0xfffffe0052424000
+[01:00:29.010] [+] Terminus kernel_slide: 0x4b418000
+[01:00:29.010] [OK] Kernel mapped at 0xfffffe0052424000 (slide +0x4b418000).
+[01:00:29.010] [SPTM-CAL] kernel_header    fffffe0052424000 status=0 val=0100000cfeedfacf
+[01:00:29.019] [SPTM-CAL] iogpu_header     fffffe0052dae7b0 status=0 val=0100000cfeedfacf
+[01:00:29.033] [SPTM-CAL] agxg18p_header   fffffe005253b140 status=0 val=0100000cfeedfacf
+[01:00:29.042] [SPTM-CAL] allproc          fffffe0056c10840 status=0 first=fbfffe230df15540
+[01:00:29.061] [SPTM-CAL] proc0_qwords     fbfffe230df15540 status=0 [0]=f2fffe230df2a380 [1]=fffffe0056c10840 [2]=08b17e2311fc5540 [3]=fffffe1779fe0790
+[01:00:29.077] [SPTM-V2] uat_global      fffffe0056cb8290 status=0 [0]=0000000000000001 [1]=00000000220000aa [2]=0000000000000000 [3]=fffffe0070910028 [4]=0000000000000040 [5]=00000000220000aa
+[01:00:29.103] [SPTM-V2] uat_pmap_vt     fffffe005329a180 status=0 +0x38=a88a7e00561e1b5c +0x40=f0f1fe00568ad92c +0x48=75e97e00561e0d88
+[01:00:29.111] [SPTM-V2] agx_gart_vt     fffffe0053345eb8 status=0 +0x120=aae37e00539733d0 +0x128=cace7e0053996948(unwrap=0000000053996948) +0x130=ebd77e0053996828
+[01:00:32.724] [SPTM-V2] agx_data TE-pointers total=0
+[01:00:32.782] [SPTM-V3] uat_descriptor  fffffe0070910028 status=0
+[01:00:32.782] [SPTM-V3]   desc+000 = fffffe005329a180
+[01:00:32.782] [SPTM-V3]   desc+008 = fffffe00524805bb
+[01:00:32.782] [SPTM-V3]   desc+018 = bee5000000010004
+[01:00:32.782] [SPTM-V3]   desc+020 = 000001000eb74000
+[01:00:32.782] [SPTM-V3]   desc+028 = fffffe005329a180
+[01:00:32.782] [SPTM-V3]   desc+030 = fffffe00524e2a0e
+[01:00:32.782] [SPTM-V3]   desc+040 = bee5000000010004
+[01:00:32.782] [SPTM-V3]   desc+048 = 00000102e1b1c000
+[01:00:32.782] [SPTM-V3]   desc+050 = fffffe005329a180
+[01:00:32.782] [SPTM-V3]   desc+058 = fffffe00524e2a0e
+[01:00:32.782] [SPTM-V3]   desc+068 = bee5000000010004
+[01:00:32.782] [SPTM-V3]   desc+070 = 0000010279e4c000
+[01:00:32.782] [SPTM-V3]   desc+078 = fffffe005329a180
+[01:00:32.782] [SPTM-V3]   desc+080 = fffffe00524e2a0e
+[01:00:32.782] [SPTM-V3]   desc+090 = bee5000000010004
+[01:00:32.782] [SPTM-V3]   desc+098 = 0000010279e70000
+[01:00:32.782] [SPTM-V3]   desc+0a0 = fffffe005329a180
+[01:00:32.782] [SPTM-V3]   desc+0a8 = fffffe00524e2a0e
+[01:00:32.783] [SPTM-V3]   desc+0b8 = bee5000000010004
+[01:00:32.798] [SPTM-V3]   follow desc+000 -> fffffe005329a180: fffffe0052480263 deaddab700010004 0000000000000001 0000000000000028 77ae7e00561e2934 ee9f7e00568ad958
+[01:00:32.817] [SPTM-V3]   follow desc+008 -> fffffe00524805bb: 5649525020544155 45444f4d5f455441 5f57465f5846475f 4c5f444552414853 68735f7461750032 646f6d5f64657261
+[01:00:36.290] [SPTM-V3] agx_data heap-pointers total=0
+[01:00:36.425] [SPTM-V3] uat_global-0x40 neighborhood status=0
+[01:00:36.425] [SPTM-V3]   fffffe0056cb8280 = 0000000000000001
+[01:00:36.425] [SPTM-V3]   fffffe0056cb8288 = 0000000000000001
+[01:00:36.425] [SPTM-V3]   fffffe0056cb8290 = 0000000000000001
+[01:00:36.425] [SPTM-V3]   fffffe0056cb8298 = 00000000220000aa
+[01:00:36.425] [SPTM-V3]   fffffe0056cb82a8 = fffffe0070910028
+[01:00:36.425] [SPTM-V3]   fffffe0056cb82b0 = 0000000000000040
+[01:00:36.425] [SPTM-V3]   fffffe0056cb82b8 = 00000000220000aa
+[01:00:36.425] [SPTM-V3]   fffffe0056cb82c8 = fffffe0076a3c000
+[01:00:36.433] [PROCMGR] bringing up kernel_map snapshot (try 1/3)...
+[01:00:41.613] [kutils] vm_map task=0xfefffe2311fc7928 raw=0x1d99fe1016005780 decoded=0xfdfffe1016005780
+[01:00:41.629] [KSAFE] kmap snapshot: map=0xfdfffe1016005780 nentries=285212811 first=0xfffffed000000000
+[01:00:41.629] [KSAFE] kmap snapshot: implausible nentries=285212811
+[01:00:41.629] [KSAFE] snapshot FAILED, mapped-check unavailable
+[01:00:41.629] [PROCMGR] bring-up done; ksafe_available=0
+[01:00:41.629] [PROCMGR] calibrate: mapped-address gate unavailable — offset discovery skipped (CPU/suspend columns stay empty) until it comes up
+[01:00:41.632] [PROCMGR] list: bringing up kernel_map snapshot (try 1/3)...
+[01:00:46.589] [kutils] vm_map task=0xfefffe2311fc7928 raw=0x1d99fe1016005780 decoded=0xfdfffe1016005780
+[01:00:46.612] [KSAFE] kmap snapshot: map=0xfdfffe1016005780 nentries=285212811 first=0xfffffed000000000
+[01:00:46.612] [KSAFE] kmap snapshot: implausible nentries=285212811
+[01:00:46.612] [KSAFE] snapshot FAILED, mapped-check unavailable
+[01:00:46.612] [PROCMGR] refusing process list: mapped-address gate unavailable; no unguarded struct proc reads
+[01:00:46.628] [PROCMGR] suspend: self-check krw=1 libproc=2 (off_p_stat=0x458) — MISMATCH, p_stat offset suspect
+[01:00:46.628] [PROCMGR] refresh: process list incomplete — keeping previous snapshot
+[01:00:46.634] [PROCMGR] bringing up kernel_map snapshot (try 2/3)...
