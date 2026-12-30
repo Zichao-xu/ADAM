@@ -273,3 +273,42 @@ vm_pages：`firstPnum=0x40056b3 count=733582 range=[0x10015acc000, 0x102e2104000
 - 增大压力到系统级（多 app 背景负载 / 接近 jetsam 边界），把 lvl 压到 <15，让页进入 free-list 被页表分配器取走；
 - 或在翻转窗口内**立刻分配大量页表**（mmap+touch 密集），抢在压力块复用之前把该 PA 变成 PT；
 - 或改判据：追踪该 PA 在 `pagesPtr` 中的 `objp` 是否变更为页表对象。
+
+---
+
+## 附录 C：翻转窗口抢占实验（RETYPE30/31，2026-12-31 01:05–01:25）
+
+### C.1 RETYPE30：决定性判决——先 unmap，后回收
+设计：常驻页表喷发线程（2GB 匿名映射，每 2MB touch 一页 → 强制内核分配 L3 页表页）+ 双轨检测（旧 PA 内容 + 重走 GPU 页表取当前 leaf PA）。
+
+run r1 关键数据：
+- ATT0 一次锚定：leaf `PA=0x100e5790000`，`L2=0x101a06c8000[54]`。
+- `t0`：`qs=14 wire=1 fl=0x8`，`CLS=MAGIC`（`q0=cafe30303030beee`）。
+- **FLIP r=51，held 仅 832MB，lvl=28**，`q0→0x5a5a5a5a`，**`NOWPA=0`**。
+- 翻转后 40 次密集采样（3ms 间隔）：`CLS win-old` 全部为 `OTHER`（0x5a），**零 PT**。
+
+**判决（settles 附录 B.3 的歧义）**：`NOWPA=0` 说明翻转时 GPU 页表的 leaf 项已被清空——**顺序是 UNMAP FIRST，然后 RECLAIM**。即普通 MTLBuffer 永远不呈现「GMMU 翻译仍存活而 PA 已被 retype」的窗口。这与 16e 记录的失败原因（IOGPU 在 TLBI 后把 backing refault 到新页）是同一机制，但这次是**正向证明**而非推测。
+
+**推论**：`qs 11→14` 的跳变不是 retype，而是**该 PA 被释放后重新 wire 给压力块**。页表喷发即使同时在跑，也抢不到这个 PA——因为它是在 unmap 之后才进入 free-list 的，而进入时压力块已经先一步拿到。
+
+### C.2 RETYPE31：改用 detachBacking 异步窗口后遇到的阻塞
+动机：Session 29 §13 已实测 `-[IOGPUMetalBuffer detachBacking]` 的异步拆除窗口（+0..+100ms 映射存活，+250ms 消失）。这个窗口的顺序是反的——**内核已释放 backing，GMMU 翻译仍活着**，正是需要的形态。
+
+实现：4 × 16KB `newBufferWithBytesNoCopy`（mmap 自有页，CPU VA 与 GPU 映射同 PA）+ 1GB 页表喷发线程 + 40 轮 detach 竞态 + 每轮密集采样。
+
+阻塞点（run3，`vmpage_retype31_run3_blocked.log`）：
+- `detachBacking responds=1` ✓（私有 API 可用）
+- `GPU touch status=4`（Completed）✓
+- ctx 槽定位 `slot=7 root=0x1022955c000` ✓
+- **`WALKDBG V0 e0=000001028c8c8003` → L1 表页 `0x1028c8c8000`（+10.21 GiB）超孔径守卫**，4 个 victim 全在此处断开。
+
+**新发现**：`bytesNoCopy` 的 GPU 页表分配位置与普通 Shared buffer 不同（Shared 常落低区，bytesNoCopy 这次落 +10.2 GiB）。孔径硬约束再次成为阻塞。
+
+### C.3 判决与方法学
+1. **PT_LANDED 的正确载体只能是 detachBacking 系（异步拆除）+ 某种能让 GPU 页表落低区的分配方式**。
+2. 孔径（+9 GiB）是当前所有别名读类实验的**绝对前置条件**，每次实验前必须先确认 GPU root/L1/L2 全在守卫内，否则立即退出，不消耗设备。
+3. 页表喷发在本进程内有效（`sprayRounds` 持续增长），但**抢到 PA 的前提是该 PA 先进入 free-list**——unmap-first 载体不满足。
+
+### C.4 下一步
+- 让 bytesNoCopy 的页表落低区：重启后首跑、或先创建普通 Shared buffer 建立低区 ctx 再换成 bytesNoCopy；
+- 或放弃 bytesNoCopy，改用普通 Shared buffer + `detachBacking`（Session 29 已验证 detach 对普通 buffer 同样有效），这样页表留在低区，同时获得异步窗口。
