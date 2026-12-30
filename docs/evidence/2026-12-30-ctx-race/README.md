@@ -228,3 +228,48 @@ vm_pages：`firstPnum=0x40056b3 count=733582 range=[0x10015acc000, 0x102e2104000
 ### A.6 下一步（需改设计）
 - **GPU 侧 PTE 内容直接判 PT_LANDED**：若页被 retype 成 `XNU_PAGE_TABLE`，XNU 会重写该页内容为页表项。当前只采 `qs/wire`（元数据），未采**页内容**。下版：压力中周期地经 **GPU leaf 别名（守 9 GiB）** 读 victim 页首 qword，分类 `magic / zero / PTE-like`（16e Run 193 判据）。
 - 或换载体：Shared→Private 或 IOSurface，观察 `qs` 是否进入 14/wired。
+
+---
+
+## 附录 B：PT_LANDED 页内容分类实验（RETYPE27–29，2026-12-31 00:30–01:05）
+
+### B.1 RETYPE27：GPU 页表 walk 打通，qs 元数据阴性
+首次成功路径（非别名读驱动）：
+- `TTBAT preValid=7` → 创建 device+提交后新槽 slot 4，`d0=0004010038744001`。
+- GPU walk root `0x10038744000` → L1 `0x10031ce0000` → L2 `0x10031ce4000`（全在 3.5GiB 内）。
+- leaf `PA=0x100d7400000`，`LEAFCHECK match=1`。
+- 压力 `lvl 58→24`（4448MB held）：**victim `qs=10 wire=0` 全程不变**（20 次 hold 采样同值）。
+- 判读：`qs/wire` 元数据在压力下不动；**且与 TRACK23（qs=14 wire=1）相反**，证明 `qs` 依赖 boot 状态而非 Metal Shared buffer 固有属性。
+
+### B.2 孔径约束的实测边界（跨 boot 修正）
+- 安全别名读最高 PA：`0x1023cf08000`（+8.95 GiB，RETYPE23/TRACK23 实测）。
+- panic 最低 PA：`0x102ca5b0400`（+11.16 GiB）。
+- 本 boot 多次观测到 GPU 表页落在 +9.1 ~ +11.0 GiB：**APT 未覆盖**，`delta` 翻译不成立（读到垃圾 `7b4b38d1a79e4cd6` / `ffffa626ffffa526`）。
+- 结论：**别名读限 +9 GiB（`0x10240000000`）**；GPU root/L1/L2 必须全部落在此线内，否则实验不可做。`delta` 只在同段内有效，跨段读到的内容不可信。
+
+### B.3 RETYPE29 第 6 轮：页复用实证（★ 重要中间观测）
+- ATT0 一次锚定：root `0x1011bb38000`，L1 `0x100d2f30000`，L2 `0x100d2f34000`，leaf `0x100d1f28000`。
+- t0：`qs=11 wire=0`，`CLS=MAGIC`（`q0=cafe29292929beee`）。
+- ramp 前 66 次采样全 `MAGIC`；**第 67 次起翻转为 `OTHER`**，内容 `0x5a5a5a5a5a5a5a5a`（压力源填充值）。
+- 同时 META 变为 `qs=14 wire=1 fl=0x8`。
+- 判读：**压力 mid-ramp 时 victim 页确实被内核回收并重分配给了一个 16MB 压力块**——这是页回收的硬实证（`vm_page` 被重新 wire 给别的对象）。但重分配目标是**我自己的压力 buffer**，不是页表，所以不是 PT_LANDED。
+- 该轮以 `signal 9`（jetsam）结束：压力推到 lvl=20 以下触发进程被杀。
+
+### B.4 RETYPE29 第 7 轮：干净全程（★ 主结果）
+（已加「内容翻转即停 ramp」保护，阈值放宽到 lvl<28）
+- ATT0 一次锚定：root `0x100a65b8000`（+0.16 GiB），L1 `0x101d421c000`，L2 `0x101d4220000`，leaf `0x1009b188000`。
+- `t0`：**`qs=14 wire=1 fl=0x8`**，`CLS=MAGIC`（与 TRACK23 的 wired 状态一致）。
+- 压力：`lvl 59→27`，held 3712MB（16MB×232），**全程无 FLIP**。
+- `post`（释放后）：`qs` **14→11**，`wire` **1→0**，内容仍 `MAGIC`。
+- 判读：**压力不足以致页回收**。`qs 14→11 / wire 1→0` 是压力解除后的正常 unwire 回落，不是 retype。全程零 fault、零 panic、rc=0。
+
+### B.5 判决
+1. **PT_LANDED 仍未观测到**。四轮（27/28/29×2）压力上限 3.7–4.4 GB、lvl 降到 24–27，**不足以让 GPU 映射页被回收成页表页**。
+2. **但页回收本身已被实证**（B.3）：同一页在 mid-ramp 被回收重分配给压力块。缺口变成：**重分配目标必须是页表，而非另一个普通对象**。
+3. **孔径是硬约束**：GPU 表页必须全在 +9 GiB 内，否则整个检测链断（读到垃圾、不可信）。重启可把分配拉回低区，但只有刚重启的一段时间窗口可用。
+4. **方法学修正**：`qs` 不是 Metal Shared buffer 的稳定属性（同 buffer 三种 boot：14/11/10）。后续判据必须以**页内容分类**为主、`qs` 为辅。
+
+### B.6 下一步
+- 增大压力到系统级（多 app 背景负载 / 接近 jetsam 边界），把 lvl 压到 <15，让页进入 free-list 被页表分配器取走；
+- 或在翻转窗口内**立刻分配大量页表**（mmap+touch 密集），抢在压力块复用之前把该 PA 变成 PT；
+- 或改判据：追踪该 PA 在 `pagesPtr` 中的 `objp` 是否变更为页表对象。
