@@ -1,0 +1,15 @@
+GMMU_WALK20 begin pid=650
+ROOT rootVA=0xfffffdf0ac501c00 rootPA=0x100bb5ddc00 delta=0xfffffceff0f24000
+TTBAT=0xfffffebc89590000 baseline valid slots:
+  before valid ctx[0] d0=00000102e1744001
+  before valid ctx[1] d0=0001010280a10001
+  before valid ctx[2] d0=000201022d928001
+  before valid ctx[3] d0=00030101ef9d4001
+  before valid ctx[5] d0=000501018d510001
+  before valid ctx[6] d0=00060102930d8001
+GPU touch status=4 canary_after=0xcafe20202020beee
+BUF userVA=0x10c0ec000 gpuVA=0x10000080000
+  changed ctx[4] d0 000000007147c000 -> 000401010af20001
+CTX slot=4 d0=000401010af20001 gpuRootPA=0x1010af20000
+SEG gpu-root: pa=0x1010af20000 outside rootPA segment (skip)
+GMMU_WALK20 done
