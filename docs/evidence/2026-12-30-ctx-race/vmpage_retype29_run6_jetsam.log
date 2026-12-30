@@ -1,0 +1,184 @@
+Launched application with app.coconut3627.rainbow5883 bundle identifier.
+Waiting for the application to terminate…
+2026-12-31 00:57:34.856 DevProbe[620:38232] [JBPROBE] VMPAGE_RETYPE29 begin pid=620
+2026-12-31 00:57:34.868 DevProbe[620:38232] [JBPROBE] kernelcache cache present: /var/mobile/Containers/Data/Application/F12181CF-E56B-4C80-A8BF-661CABF5606A/Library/Caches/Kernelcaches/kernelcache.iphone18,4-24A437.im4p (78528512 bytes)
+2026-12-31 00:57:34.908 DevProbe[620:38232] [JBPROBE] krw: SESSION_START id=D0C989F8-4EF9-4240-B59E-F8C2978D3A7F
+2026-12-31 00:57:34.913 DevProbe[620:38232] [JBPROBE] krw: TARGET iphone18,4-24A437
+2026-12-31 00:57:34.918 DevProbe[620:38232] [JBPROBE] krw: HWX_LAYOUT generic_read promoted=0x4798,0x48cc common=0x5608,0x573c symbol=80 common_index=17 capacity=32 source_run=7
+2026-12-31 00:57:34.922 DevProbe[620:38232] [JBPROBE] krw: HWX_LAYOUT zero maps=0x4338/0x446c,0x545c/0x5590
+2026-12-31 00:57:34.925 DevProbe[620:38232] [JBPROBE] krw: templates verified (read/write_max/write_exact/zero64) hwx_subtype=10
+2026-12-31 00:57:34.930 DevProbe[620:38232] [JBPROBE] krw: KASLR CACHE HIT slide=0x0000000044a04000 base=0xfffffe004ba10000
+2026-12-31 00:57:34.944 DevProbe[620:38232] [JBPROBE] krw: KRW POINTERS static=0xfffffe000700c000 slide=0x0000000044a04000 base=0xfffffe004ba10000 top=0xfffffe0050428000 trace_ring=0xfffffe00503e16f0 scratch=0xfffffe0050425000
+2026-12-31 00:57:34.948 DevProbe[620:38232] [JBPROBE] krw: EXACT_SCRATCH SKIP route=h18_zero_max transient_target_zero=1
+2026-12-31 00:57:34.952 DevProbe[620:38232] [JBPROBE] krw: KASLR PASS slide=0x0000000044a04000 base=0xfffffe004ba10000 scratch=0xfffffe0050425000 qos=21 exact_store=ready fixed_copyout_relay=ready
+2026-12-31 00:57:34.956 DevProbe[620:38232] [JBPROBE] krw: KRW_API INIT ready slide=0x0000000044a04000 base=0xfffffe004ba10000 capabilities=0xbff elapsed_ms=87
+2026-12-31 00:57:34.963 DevProbe[620:38232] [JBPROBE] krw: write64_max begin target=0xfffffe0050174150 value=0xffffffffffffffff
+2026-12-31 00:57:35.000 DevProbe[620:38232] [JBPROBE] krw: write64_max issued target=0xfffffe0050174150 value=0xffffffffffffffff transport=loaded elapsed_ms=37
+2026-12-31 00:57:35.003 DevProbe[620:38232] [JBPROBE] krw: write64_max begin target=0xfffffe0050174158 value=0x0000000000000100
+2026-12-31 00:57:35.025 DevProbe[620:38232] [JBPROBE] krw: write64_max issued target=0xfffffe0050174158 value=0x0000000000000100 transport=loaded elapsed_ms=21
+2026-12-31 00:57:35.031 DevProbe[620:38232] [JBPROBE] krw: write64_max begin target=0xfffffe00504275d0 value=0xfffffe0050427620
+2026-12-31 00:57:35.060 DevProbe[620:38232] [JBPROBE] krw: write64_max issued target=0xfffffe00504275d0 value=0xfffffe0050427620 transport=loaded elapsed_ms=28
+2026-12-31 00:57:35.061 DevProbe[620:38232] [JBPROBE] krw: write64_max begin target=0xfffffe00504275d8 value=0xfffffe0050427620
+2026-12-31 00:57:35.088 DevProbe[620:38232] [JBPROBE] krw: write64_max issued target=0xfffffe00504275d8 value=0xfffffe0050427620 transport=loaded elapsed_ms=26
+2026-12-31 00:57:35.091 DevProbe[620:38232] [JBPROBE] krw: write64_max begin target=0xfffffe00504275e0 value=0xfffffe0050427620
+KRW TRANSPORT THROTTLE state=begin pending=4 limit=4 timeout_ms=30000
+KRW TRANSPORT THROTTLE state=done pending=3 limit=4
+2026-12-31 00:57:36.611 DevProbe[620:38232] [JBPROBE] krw: write64_max issued target=0xfffffe00504275e0 value=0xfffffe0050427620 transport=loaded elapsed_ms=1520
+2026-12-31 00:57:36.619 DevProbe[620:38232] [JBPROBE] krw: write64_max begin target=0xfffffe0050427600 value=0xfffffe0050427620
+2026-12-31 00:57:36.655 DevProbe[620:38232] [JBPROBE] krw: write64_max issued target=0xfffffe0050427600 value=0xfffffe0050427620 transport=loaded elapsed_ms=36
+2026-12-31 00:57:36.663 DevProbe[620:38232] [JBPROBE] krw: write64_max begin target=0xfffffe0050427608 value=0xfffffe0050427628
+2026-12-31 00:57:36.696 DevProbe[620:38232] [JBPROBE] krw: write64_max issued target=0xfffffe0050427608 value=0xfffffe0050427628 transport=loaded elapsed_ms=33
+2026-12-31 00:57:36.700 DevProbe[620:38232] [JBPROBE] krw: write64_max begin target=0xfffffe0050427610 value=0xfffffe0050427628
+2026-12-31 00:57:36.724 DevProbe[620:38232] [JBPROBE] krw: write64_max issued target=0xfffffe0050427610 value=0xfffffe0050427628 transport=loaded elapsed_ms=24
+2026-12-31 00:57:36.729 DevProbe[620:38232] [JBPROBE] krw: write64_max begin target=0xfffffe0050427620 value=0xfffffe0050427640
+KRW TRANSPORT THROTTLE state=begin pending=4 limit=4 timeout_ms=30000
+KRW TRANSPORT THROTTLE state=done pending=3 limit=4
+2026-12-31 00:57:38.236 DevProbe[620:38232] [JBPROBE] krw: write64_max issued target=0xfffffe0050427620 value=0xfffffe0050427640 transport=loaded elapsed_ms=1506
+2026-12-31 00:57:38.243 DevProbe[620:38232] [JBPROBE] krw: write64_max begin target=0xfffffe0050427670 value=0x00000000000a0000
+2026-12-31 00:57:38.274 DevProbe[620:38232] [JBPROBE] krw: write64_max issued target=0xfffffe0050427670 value=0x00000000000a0000 transport=loaded elapsed_ms=31
+2026-12-31 00:57:38.281 DevProbe[620:38232] [JBPROBE] krw: H18_ZERO_REDIRECT READY procedure=0xfffffe0050427500 vector=0xfffffe0050427620 descriptor=0xfffffe0050427640
+2026-12-31 00:57:38.288 DevProbe[620:38232] [JBPROBE] krw: zero64 begin target=0xfffffe0050174168
+2026-12-31 00:57:38.308 DevProbe[620:38232] [JBPROBE] krw: zero64 issued target=0xfffffe0050174168 transport=post-store-reject elapsed_ms=20
+2026-12-31 00:57:38.312 DevProbe[620:38232] [JBPROBE] krw: write64_max begin target=0xfffffe0050174168 value=0xfffffe0050174230
+2026-12-31 00:57:38.332 DevProbe[620:38232] [JBPROBE] krw: write64_max issued target=0xfffffe0050174168 value=0xfffffe0050174230 transport=loaded elapsed_ms=20
+2026-12-31 00:57:38.336 DevProbe[620:38232] [JBPROBE] krw: bootstrap_write64 composed disposable=0xfffffe0050174168 value=0xfffffe0050174230
+2026-12-31 00:57:39.539 DevProbe[620:38232] [JBPROBE] krw: write64_exact settle_ms=1200 route=h18_zero_max
+2026-12-31 00:57:39.546 DevProbe[620:38232] [JBPROBE] krw: write64_exact PASS target=0xfffffe0050174168 value=0xfffffe0050174230 route=h18_zero_max transient_target_zero=1 total_ms=4514
+2026-12-31 00:57:39.550 DevProbe[620:38232] [JBPROBE] krw: KBULK ADOPT primary=0xfffffdf17de0bff0 expected=0xfffffe00502752cc
+2026-12-31 00:57:39.555 DevProbe[620:38232] [JBPROBE] krw: KBULK ACK_READY control=0xfffffe0050174150 data=0xfffffe00502751d0 observes=0xfffffe0050174230 flavor=5 count=12
+2026-12-31 00:57:39.559 DevProbe[620:38232] [JBPROBE] krw: write64_max begin target=0xfffffe0050174218 value=0xffffffffffffffff
+2026-12-31 00:57:39.594 DevProbe[620:38232] [JBPROBE] krw: write64_max issued target=0xfffffe0050174218 value=0xffffffffffffffff transport=loaded elapsed_ms=35
+2026-12-31 00:57:39.601 DevProbe[620:38232] [JBPROBE] krw: write64_max begin target=0xfffffe0050174220 value=0x0000000000000100
+KRW TRANSPORT THROTTLE state=begin pending=4 limit=4 timeout_ms=30000
+KRW TRANSPORT THROTTLE state=done pending=3 limit=4
+2026-12-31 00:57:39.851 DevProbe[620:38232] [JBPROBE] krw: write64_max issued target=0xfffffe0050174220 value=0x0000000000000100 transport=loaded elapsed_ms=249
+2026-12-31 00:57:39.858 DevProbe[620:38232] [JBPROBE] krw: KBULK BEGIN control=0xfffffe0050174218 data=0xfffffdf17de0bff0 flavor=3 count=4 window=0x10 ack=1
+2026-12-31 00:57:39.865 DevProbe[620:38232] [JBPROBE] krw: KRW_API bulk_session_begin PASS elapsed_ms=4902
+2026-12-31 00:57:39.972 DevProbe[620:38232] [JBPROBE] ROOT delta=0xfffffceff1100000 vm_pages=[0x10016fbc000,0x102e2104000)
+2026-12-31 00:57:39.972 DevProbe[620:38232] [JBPROBE] GUARD=0x10240000000 (+9.00GiB)
+2026-12-31 00:57:40.175 DevProbe[620:38232] [JBPROBE] TTBAT pre snapshot valid=7
+2026-12-31 00:57:40.384 DevProbe[620:38232] [JBPROBE] ATT0 slot=7 preD0=000000008cd08000 nowD0=000701011bb38001
+2026-12-31 00:57:40.384 DevProbe[620:38232] [JBPROBE] ATT0 slot=7 root=0x1011bb38000 gva=0x10000080000 uva=0x102dd0000 idx=(16,0,32)
+2026-12-31 00:57:49.789 DevProbe[620:38232] [JBPROBE] ATT0 ANCHORED slot=7 root=0x1011bb38000 L1=0x100d2f30000 L2=0x100d2f34000 leaf=0x100d1f28000 word=0xcafe29292929beee
+2026-12-31 00:57:49.789 DevProbe[620:38232] [JBPROBE] VICTIM userVA=0x102dd0000 gpuVA=0x10000080000 PA=0x100d1f28000 attempts=1
+2026-12-31 00:57:49.801 DevProbe[620:38232] [JBPROBE] META t0       qs=11 wire=0 fl=0 ok=1 raw5=1000d100008b0000
+2026-12-31 00:57:49.815 DevProbe[620:38232] [JBPROBE] CLS t0       cls=MAGIC    ok=1 pte=0 nz=8 q0=cafe29292929beee q1=cafe29292929beef q7=cafe29292929beef
+2026-12-31 00:57:49.815 DevProbe[620:38232] [JBPROBE] LVL start=50
+2026-12-31 00:57:49.836 DevProbe[620:38232] [JBPROBE] CLS ramp     cls=MAGIC    ok=1 pte=0 nz=8 q0=cafe29292929beee q1=cafe29292929beef q7=cafe29292929beef
+2026-12-31 00:57:49.857 DevProbe[620:38232] [JBPROBE] CLS ramp     cls=MAGIC    ok=1 pte=0 nz=8 q0=cafe29292929beee q1=cafe29292929beef q7=cafe29292929beef
+2026-12-31 00:57:49.877 DevProbe[620:38232] [JBPROBE] CLS ramp     cls=MAGIC    ok=1 pte=0 nz=8 q0=cafe29292929beee q1=cafe29292929beef q7=cafe29292929beef
+2026-12-31 00:57:49.898 DevProbe[620:38232] [JBPROBE] CLS ramp     cls=MAGIC    ok=1 pte=0 nz=8 q0=cafe29292929beee q1=cafe29292929beef q7=cafe29292929beef
+2026-12-31 00:57:49.910 DevProbe[620:38232] [JBPROBE] META ramp     qs=11 wire=0 fl=0 ok=1 raw5=1000d100008b0000
+2026-12-31 00:57:49.932 DevProbe[620:38232] [JBPROBE] CLS ramp     cls=MAGIC    ok=1 pte=0 nz=8 q0=cafe29292929beee q1=cafe29292929beef q7=cafe29292929beef
+2026-12-31 00:57:49.952 DevProbe[620:38232] [JBPROBE] CLS ramp     cls=MAGIC    ok=1 pte=0 nz=8 q0=cafe29292929beee q1=cafe29292929beef q7=cafe29292929beef
+2026-12-31 00:57:49.972 DevProbe[620:38232] [JBPROBE] CLS ramp     cls=MAGIC    ok=1 pte=0 nz=8 q0=cafe29292929beee q1=cafe29292929beef q7=cafe29292929beef
+2026-12-31 00:57:49.994 DevProbe[620:38232] [JBPROBE] CLS ramp     cls=MAGIC    ok=1 pte=0 nz=8 q0=cafe29292929beee q1=cafe29292929beef q7=cafe29292929beef
+2026-12-31 00:57:50.006 DevProbe[620:38232] [JBPROBE] META ramp     qs=11 wire=0 fl=0 ok=1 raw5=1000d100008b0000
+2026-12-31 00:57:50.026 DevProbe[620:38232] [JBPROBE] CLS ramp     cls=MAGIC    ok=1 pte=0 nz=8 q0=cafe29292929beee q1=cafe29292929beef q7=cafe29292929beef
+2026-12-31 00:57:50.047 DevProbe[620:38232] [JBPROBE] CLS ramp     cls=MAGIC    ok=1 pte=0 nz=8 q0=cafe29292929beee q1=cafe29292929beef q7=cafe29292929beef
+2026-12-31 00:57:50.067 DevProbe[620:38232] [JBPROBE] CLS ramp     cls=MAGIC    ok=1 pte=0 nz=8 q0=cafe29292929beee q1=cafe29292929beef q7=cafe29292929beef
+2026-12-31 00:57:50.088 DevProbe[620:38232] [JBPROBE] CLS ramp     cls=MAGIC    ok=1 pte=0 nz=8 q0=cafe29292929beee q1=cafe29292929beef q7=cafe29292929beef
+2026-12-31 00:57:50.100 DevProbe[620:38232] [JBPROBE] META ramp     qs=11 wire=0 fl=0 ok=1 raw5=1000d100008b0000
+2026-12-31 00:57:50.121 DevProbe[620:38232] [JBPROBE] CLS ramp     cls=MAGIC    ok=1 pte=0 nz=8 q0=cafe29292929beee q1=cafe29292929beef q7=cafe29292929beef
+2026-12-31 00:57:50.141 DevProbe[620:38232] [JBPROBE] CLS ramp     cls=MAGIC    ok=1 pte=0 nz=8 q0=cafe29292929beee q1=cafe29292929beef q7=cafe29292929beef
+2026-12-31 00:57:50.160 DevProbe[620:38232] [JBPROBE] CLS ramp     cls=MAGIC    ok=1 pte=0 nz=8 q0=cafe29292929beee q1=cafe29292929beef q7=cafe29292929beef
+2026-12-31 00:57:50.181 DevProbe[620:38232] [JBPROBE] CLS ramp     cls=MAGIC    ok=1 pte=0 nz=8 q0=cafe29292929beee q1=cafe29292929beef q7=cafe29292929beef
+2026-12-31 00:57:50.194 DevProbe[620:38232] [JBPROBE] META ramp     qs=11 wire=0 fl=0 ok=1 raw5=1000d100008b0000
+2026-12-31 00:57:50.213 DevProbe[620:38232] [JBPROBE] CLS ramp     cls=MAGIC    ok=1 pte=0 nz=8 q0=cafe29292929beee q1=cafe29292929beef q7=cafe29292929beef
+2026-12-31 00:57:50.234 DevProbe[620:38232] [JBPROBE] CLS ramp     cls=MAGIC    ok=1 pte=0 nz=8 q0=cafe29292929beee q1=cafe29292929beef q7=cafe29292929beef
+2026-12-31 00:57:50.254 DevProbe[620:38232] [JBPROBE] CLS ramp     cls=MAGIC    ok=1 pte=0 nz=8 q0=cafe29292929beee q1=cafe29292929beef q7=cafe29292929beef
+2026-12-31 00:57:50.276 DevProbe[620:38232] [JBPROBE] CLS ramp     cls=MAGIC    ok=1 pte=0 nz=8 q0=cafe29292929beee q1=cafe29292929beef q7=cafe29292929beef
+2026-12-31 00:57:50.289 DevProbe[620:38232] [JBPROBE] META ramp     qs=11 wire=0 fl=0 ok=1 raw5=1000d100008b0000
+2026-12-31 00:57:50.311 DevProbe[620:38232] [JBPROBE] CLS ramp     cls=MAGIC    ok=1 pte=0 nz=8 q0=cafe29292929beee q1=cafe29292929beef q7=cafe29292929beef
+2026-12-31 00:57:50.334 DevProbe[620:38232] [JBPROBE] CLS ramp     cls=MAGIC    ok=1 pte=0 nz=8 q0=cafe29292929beee q1=cafe29292929beef q7=cafe29292929beef
+2026-12-31 00:57:50.357 DevProbe[620:38232] [JBPROBE] CLS ramp     cls=MAGIC    ok=1 pte=0 nz=8 q0=cafe29292929beee q1=cafe29292929beef q7=cafe29292929beef
+2026-12-31 00:57:50.380 DevProbe[620:38232] [JBPROBE] CLS ramp     cls=MAGIC    ok=1 pte=0 nz=8 q0=cafe29292929beee q1=cafe29292929beef q7=cafe29292929beef
+2026-12-31 00:57:50.393 DevProbe[620:38232] [JBPROBE] META ramp     qs=11 wire=0 fl=0 ok=1 raw5=1000d100008b0000
+2026-12-31 00:57:50.415 DevProbe[620:38232] [JBPROBE] CLS ramp     cls=MAGIC    ok=1 pte=0 nz=8 q0=cafe29292929beee q1=cafe29292929beef q7=cafe29292929beef
+2026-12-31 00:57:50.436 DevProbe[620:38232] [JBPROBE] CLS ramp     cls=MAGIC    ok=1 pte=0 nz=8 q0=cafe29292929beee q1=cafe29292929beef q7=cafe29292929beef
+2026-12-31 00:57:50.459 DevProbe[620:38232] [JBPROBE] CLS ramp     cls=MAGIC    ok=1 pte=0 nz=8 q0=cafe29292929beee q1=cafe29292929beef q7=cafe29292929beef
+2026-12-31 00:57:50.482 DevProbe[620:38232] [JBPROBE] CLS ramp     cls=MAGIC    ok=1 pte=0 nz=8 q0=cafe29292929beee q1=cafe29292929beef q7=cafe29292929beef
+2026-12-31 00:57:50.495 DevProbe[620:38232] [JBPROBE] META ramp     qs=11 wire=0 fl=0 ok=1 raw5=1000d100008b0000
+2026-12-31 00:57:50.518 DevProbe[620:38232] [JBPROBE] CLS ramp     cls=MAGIC    ok=1 pte=0 nz=8 q0=cafe29292929beee q1=cafe29292929beef q7=cafe29292929beef
+2026-12-31 00:57:50.540 DevProbe[620:38232] [JBPROBE] CLS ramp     cls=MAGIC    ok=1 pte=0 nz=8 q0=cafe29292929beee q1=cafe29292929beef q7=cafe29292929beef
+2026-12-31 00:57:50.563 DevProbe[620:38232] [JBPROBE] CLS ramp     cls=MAGIC    ok=1 pte=0 nz=8 q0=cafe29292929beee q1=cafe29292929beef q7=cafe29292929beef
+2026-12-31 00:57:50.585 DevProbe[620:38232] [JBPROBE] CLS ramp     cls=MAGIC    ok=1 pte=0 nz=8 q0=cafe29292929beee q1=cafe29292929beef q7=cafe29292929beef
+2026-12-31 00:57:50.599 DevProbe[620:38232] [JBPROBE] META ramp     qs=11 wire=0 fl=0 ok=1 raw5=1000d100008b0000
+2026-12-31 00:57:50.620 DevProbe[620:38232] [JBPROBE] CLS ramp     cls=MAGIC    ok=1 pte=0 nz=8 q0=cafe29292929beee q1=cafe29292929beef q7=cafe29292929beef
+2026-12-31 00:57:50.642 DevProbe[620:38232] [JBPROBE] CLS ramp     cls=MAGIC    ok=1 pte=0 nz=8 q0=cafe29292929beee q1=cafe29292929beef q7=cafe29292929beef
+2026-12-31 00:57:50.665 DevProbe[620:38232] [JBPROBE] CLS ramp     cls=MAGIC    ok=1 pte=0 nz=8 q0=cafe29292929beee q1=cafe29292929beef q7=cafe29292929beef
+2026-12-31 00:57:50.689 DevProbe[620:38232] [JBPROBE] CLS ramp     cls=MAGIC    ok=1 pte=0 nz=8 q0=cafe29292929beee q1=cafe29292929beef q7=cafe29292929beef
+2026-12-31 00:57:50.702 DevProbe[620:38232] [JBPROBE] META ramp     qs=11 wire=0 fl=0 ok=1 raw5=1000d100008b0000
+2026-12-31 00:57:50.725 DevProbe[620:38232] [JBPROBE] CLS ramp     cls=MAGIC    ok=1 pte=0 nz=8 q0=cafe29292929beee q1=cafe29292929beef q7=cafe29292929beef
+2026-12-31 00:57:50.748 DevProbe[620:38232] [JBPROBE] CLS ramp     cls=MAGIC    ok=1 pte=0 nz=8 q0=cafe29292929beee q1=cafe29292929beef q7=cafe29292929beef
+2026-12-31 00:57:50.770 DevProbe[620:38232] [JBPROBE] CLS ramp     cls=MAGIC    ok=1 pte=0 nz=8 q0=cafe29292929beee q1=cafe29292929beef q7=cafe29292929beef
+2026-12-31 00:57:50.793 DevProbe[620:38232] [JBPROBE] CLS ramp     cls=MAGIC    ok=1 pte=0 nz=8 q0=cafe29292929beee q1=cafe29292929beef q7=cafe29292929beef
+2026-12-31 00:57:50.806 DevProbe[620:38232] [JBPROBE] META ramp     qs=11 wire=0 fl=0 ok=1 raw5=1000d100008b0000
+2026-12-31 00:57:50.828 DevProbe[620:38232] [JBPROBE] CLS ramp     cls=MAGIC    ok=1 pte=0 nz=8 q0=cafe29292929beee q1=cafe29292929beef q7=cafe29292929beef
+2026-12-31 00:57:50.854 DevProbe[620:38232] [JBPROBE] CLS ramp     cls=MAGIC    ok=1 pte=0 nz=8 q0=cafe29292929beee q1=cafe29292929beef q7=cafe29292929beef
+2026-12-31 00:57:50.879 DevProbe[620:38232] [JBPROBE] CLS ramp     cls=MAGIC    ok=1 pte=0 nz=8 q0=cafe29292929beee q1=cafe29292929beef q7=cafe29292929beef
+2026-12-31 00:57:50.905 DevProbe[620:38232] [JBPROBE] CLS ramp     cls=MAGIC    ok=1 pte=0 nz=8 q0=cafe29292929beee q1=cafe29292929beef q7=cafe29292929beef
+2026-12-31 00:57:50.919 DevProbe[620:38232] [JBPROBE] META ramp     qs=11 wire=0 fl=0 ok=1 raw5=1000d100008b0000
+2026-12-31 00:57:50.944 DevProbe[620:38232] [JBPROBE] CLS ramp     cls=MAGIC    ok=1 pte=0 nz=8 q0=cafe29292929beee q1=cafe29292929beef q7=cafe29292929beef
+2026-12-31 00:57:50.968 DevProbe[620:38232] [JBPROBE] CLS ramp     cls=MAGIC    ok=1 pte=0 nz=8 q0=cafe29292929beee q1=cafe29292929beef q7=cafe29292929beef
+2026-12-31 00:57:50.990 DevProbe[620:38232] [JBPROBE] CLS ramp     cls=MAGIC    ok=1 pte=0 nz=8 q0=cafe29292929beee q1=cafe29292929beef q7=cafe29292929beef
+2026-12-31 00:57:51.013 DevProbe[620:38232] [JBPROBE] CLS ramp     cls=MAGIC    ok=1 pte=0 nz=8 q0=cafe29292929beee q1=cafe29292929beef q7=cafe29292929beef
+2026-12-31 00:57:51.027 DevProbe[620:38232] [JBPROBE] META ramp     qs=11 wire=0 fl=0 ok=1 raw5=1000d100008b0000
+2026-12-31 00:57:51.049 DevProbe[620:38232] [JBPROBE] CLS ramp     cls=MAGIC    ok=1 pte=0 nz=8 q0=cafe29292929beee q1=cafe29292929beef q7=cafe29292929beef
+2026-12-31 00:57:51.071 DevProbe[620:38232] [JBPROBE] CLS ramp     cls=MAGIC    ok=1 pte=0 nz=8 q0=cafe29292929beee q1=cafe29292929beef q7=cafe29292929beef
+2026-12-31 00:57:51.096 DevProbe[620:38232] [JBPROBE] CLS ramp     cls=MAGIC    ok=1 pte=0 nz=8 q0=cafe29292929beee q1=cafe29292929beef q7=cafe29292929beef
+2026-12-31 00:57:51.121 DevProbe[620:38232] [JBPROBE] CLS ramp     cls=MAGIC    ok=1 pte=0 nz=8 q0=cafe29292929beee q1=cafe29292929beef q7=cafe29292929beef
+2026-12-31 00:57:51.135 DevProbe[620:38232] [JBPROBE] META ramp     qs=11 wire=0 fl=0 ok=1 raw5=1000d100008b0000
+2026-12-31 00:57:51.157 DevProbe[620:38232] [JBPROBE] CLS ramp     cls=MAGIC    ok=1 pte=0 nz=8 q0=cafe29292929beee q1=cafe29292929beef q7=cafe29292929beef
+2026-12-31 00:57:51.181 DevProbe[620:38232] [JBPROBE] CLS ramp     cls=MAGIC    ok=1 pte=0 nz=8 q0=cafe29292929beee q1=cafe29292929beef q7=cafe29292929beef
+2026-12-31 00:57:51.219 DevProbe[620:38232] [JBPROBE] CLS ramp     cls=MAGIC    ok=1 pte=0 nz=8 q0=cafe29292929beee q1=cafe29292929beef q7=cafe29292929beef
+2026-12-31 00:57:51.245 DevProbe[620:38232] [JBPROBE] CLS ramp     cls=MAGIC    ok=1 pte=0 nz=8 q0=cafe29292929beee q1=cafe29292929beef q7=cafe29292929beef
+2026-12-31 00:57:51.258 DevProbe[620:38232] [JBPROBE] META ramp     qs=11 wire=0 fl=0 ok=1 raw5=1000d100008b0000
+2026-12-31 00:57:51.282 DevProbe[620:38232] [JBPROBE] CLS ramp     cls=MAGIC    ok=1 pte=0 nz=8 q0=cafe29292929beee q1=cafe29292929beef q7=cafe29292929beef
+2026-12-31 00:57:51.311 DevProbe[620:38232] [JBPROBE] CLS ramp     cls=MAGIC    ok=1 pte=0 nz=8 q0=cafe29292929beee q1=cafe29292929beef q7=cafe29292929beef
+2026-12-31 00:57:51.340 DevProbe[620:38232] [JBPROBE] CLS ramp     cls=MAGIC    ok=1 pte=0 nz=8 q0=cafe29292929beee q1=cafe29292929beef q7=cafe29292929beef
+2026-12-31 00:57:51.367 DevProbe[620:38232] [JBPROBE] CLS ramp     cls=MAGIC    ok=1 pte=0 nz=8 q0=cafe29292929beee q1=cafe29292929beef q7=cafe29292929beef
+2026-12-31 00:57:51.383 DevProbe[620:38232] [JBPROBE] META ramp     qs=11 wire=0 fl=0 ok=1 raw5=1000d100008b0000
+2026-12-31 00:57:51.409 DevProbe[620:38232] [JBPROBE] CLS ramp     cls=MAGIC    ok=1 pte=0 nz=8 q0=cafe29292929beee q1=cafe29292929beef q7=cafe29292929beef
+2026-12-31 00:57:51.432 DevProbe[620:38232] [JBPROBE] CLS ramp     cls=MAGIC    ok=1 pte=0 nz=8 q0=cafe29292929beee q1=cafe29292929beef q7=cafe29292929beef
+2026-12-31 00:57:51.455 DevProbe[620:38232] [JBPROBE] CLS ramp     cls=MAGIC    ok=1 pte=0 nz=8 q0=cafe29292929beee q1=cafe29292929beef q7=cafe29292929beef
+2026-12-31 00:57:51.479 DevProbe[620:38232] [JBPROBE] CLS ramp     cls=MAGIC    ok=1 pte=0 nz=8 q0=cafe29292929beee q1=cafe29292929beef q7=cafe29292929beef
+2026-12-31 00:57:51.494 DevProbe[620:38232] [JBPROBE] META ramp     qs=11 wire=0 fl=0 ok=1 raw5=1000d100008b0000
+2026-12-31 00:57:51.519 DevProbe[620:38232] [JBPROBE] CLS ramp     cls=MAGIC    ok=1 pte=0 nz=8 q0=cafe29292929beee q1=cafe29292929beef q7=cafe29292929beef
+2026-12-31 00:57:51.545 DevProbe[620:38232] [JBPROBE] CLS ramp     cls=MAGIC    ok=1 pte=0 nz=8 q0=cafe29292929beee q1=cafe29292929beef q7=cafe29292929beef
+2026-12-31 00:57:51.571 DevProbe[620:38232] [JBPROBE] CLS ramp     cls=OTHER    ok=1 pte=0 nz=8 q0=5a5a5a5a5a5a5a5a q1=5a5a5a5a5a5a5a5a q7=5a5a5a5a5a5a5a5a
+2026-12-31 00:57:51.602 DevProbe[620:38232] [JBPROBE] CLS ramp     cls=OTHER    ok=1 pte=0 nz=8 q0=5a5a5a5a5a5a5a5a q1=5a5a5a5a5a5a5a5a q7=5a5a5a5a5a5a5a5a
+2026-12-31 00:57:51.616 DevProbe[620:38232] [JBPROBE] META ramp     qs=14 wire=1 fl=0x8 ok=1 raw5=10008100088e0001
+2026-12-31 00:57:51.646 DevProbe[620:38232] [JBPROBE] CLS ramp     cls=OTHER    ok=1 pte=0 nz=8 q0=5a5a5a5a5a5a5a5a q1=5a5a5a5a5a5a5a5a q7=5a5a5a5a5a5a5a5a
+2026-12-31 00:57:51.670 DevProbe[620:38232] [JBPROBE] CLS ramp     cls=OTHER    ok=1 pte=0 nz=8 q0=5a5a5a5a5a5a5a5a q1=5a5a5a5a5a5a5a5a q7=5a5a5a5a5a5a5a5a
+2026-12-31 00:57:51.696 DevProbe[620:38232] [JBPROBE] CLS ramp     cls=OTHER    ok=1 pte=0 nz=8 q0=5a5a5a5a5a5a5a5a q1=5a5a5a5a5a5a5a5a q7=5a5a5a5a5a5a5a5a
+2026-12-31 00:57:51.721 DevProbe[620:38232] [JBPROBE] CLS ramp     cls=OTHER    ok=1 pte=0 nz=8 q0=5a5a5a5a5a5a5a5a q1=5a5a5a5a5a5a5a5a q7=5a5a5a5a5a5a5a5a
+2026-12-31 00:57:51.735 DevProbe[620:38232] [JBPROBE] META ramp     qs=14 wire=1 fl=0x8 ok=1 raw5=10008100088e0001
+2026-12-31 00:57:51.761 DevProbe[620:38232] [JBPROBE] CLS ramp     cls=OTHER    ok=1 pte=0 nz=8 q0=5a5a5a5a5a5a5a5a q1=5a5a5a5a5a5a5a5a q7=5a5a5a5a5a5a5a5a
+2026-12-31 00:57:51.786 DevProbe[620:38232] [JBPROBE] CLS ramp     cls=OTHER    ok=1 pte=0 nz=8 q0=5a5a5a5a5a5a5a5a q1=5a5a5a5a5a5a5a5a q7=5a5a5a5a5a5a5a5a
+2026-12-31 00:57:51.808 DevProbe[620:38232] [JBPROBE] CLS ramp     cls=OTHER    ok=1 pte=0 nz=8 q0=5a5a5a5a5a5a5a5a q1=5a5a5a5a5a5a5a5a q7=5a5a5a5a5a5a5a5a
+2026-12-31 00:57:51.828 DevProbe[620:38232] [JBPROBE] CLS ramp     cls=OTHER    ok=1 pte=0 nz=8 q0=5a5a5a5a5a5a5a5a q1=5a5a5a5a5a5a5a5a q7=5a5a5a5a5a5a5a5a
+2026-12-31 00:57:51.841 DevProbe[620:38232] [JBPROBE] META ramp     qs=14 wire=1 fl=0x8 ok=1 raw5=10008100088e0001
+2026-12-31 00:57:51.865 DevProbe[620:38232] [JBPROBE] CLS ramp     cls=OTHER    ok=1 pte=0 nz=8 q0=5a5a5a5a5a5a5a5a q1=5a5a5a5a5a5a5a5a q7=5a5a5a5a5a5a5a5a
+2026-12-31 00:57:51.887 DevProbe[620:38232] [JBPROBE] CLS ramp     cls=OTHER    ok=1 pte=0 nz=8 q0=5a5a5a5a5a5a5a5a q1=5a5a5a5a5a5a5a5a q7=5a5a5a5a5a5a5a5a
+2026-12-31 00:57:51.910 DevProbe[620:38232] [JBPROBE] CLS ramp     cls=OTHER    ok=1 pte=0 nz=8 q0=5a5a5a5a5a5a5a5a q1=5a5a5a5a5a5a5a5a q7=5a5a5a5a5a5a5a5a
+2026-12-31 00:57:51.932 DevProbe[620:38232] [JBPROBE] CLS ramp     cls=OTHER    ok=1 pte=0 nz=8 q0=5a5a5a5a5a5a5a5a q1=5a5a5a5a5a5a5a5a q7=5a5a5a5a5a5a5a5a
+2026-12-31 00:57:51.945 DevProbe[620:38232] [JBPROBE] META ramp     qs=14 wire=1 fl=0x8 ok=1 raw5=10008100088e0001
+2026-12-31 00:57:51.968 DevProbe[620:38232] [JBPROBE] CLS ramp     cls=OTHER    ok=1 pte=0 nz=8 q0=5a5a5a5a5a5a5a5a q1=5a5a5a5a5a5a5a5a q7=5a5a5a5a5a5a5a5a
+2026-12-31 00:57:51.990 DevProbe[620:38232] [JBPROBE] CLS ramp     cls=OTHER    ok=1 pte=0 nz=8 q0=5a5a5a5a5a5a5a5a q1=5a5a5a5a5a5a5a5a q7=5a5a5a5a5a5a5a5a
+2026-12-31 00:57:52.013 DevProbe[620:38232] [JBPROBE] CLS ramp     cls=OTHER    ok=1 pte=0 nz=8 q0=5a5a5a5a5a5a5a5a q1=5a5a5a5a5a5a5a5a q7=5a5a5a5a5a5a5a5a
+2026-12-31 00:57:52.035 DevProbe[620:38232] [JBPROBE] CLS ramp     cls=OTHER    ok=1 pte=0 nz=8 q0=5a5a5a5a5a5a5a5a q1=5a5a5a5a5a5a5a5a q7=5a5a5a5a5a5a5a5a
+2026-12-31 00:57:52.048 DevProbe[620:38232] [JBPROBE] META ramp     qs=14 wire=1 fl=0x8 ok=1 raw5=10008100088e0001
+2026-12-31 00:57:52.071 DevProbe[620:38232] [JBPROBE] CLS ramp     cls=OTHER    ok=1 pte=0 nz=8 q0=5a5a5a5a5a5a5a5a q1=5a5a5a5a5a5a5a5a q7=5a5a5a5a5a5a5a5a
+2026-12-31 00:57:52.096 DevProbe[620:38232] [JBPROBE] CLS ramp     cls=OTHER    ok=1 pte=0 nz=8 q0=5a5a5a5a5a5a5a5a q1=5a5a5a5a5a5a5a5a q7=5a5a5a5a5a5a5a5a
+2026-12-31 00:57:52.125 DevProbe[620:38232] [JBPROBE] CLS ramp     cls=OTHER    ok=1 pte=0 nz=8 q0=5a5a5a5a5a5a5a5a q1=5a5a5a5a5a5a5a5a q7=5a5a5a5a5a5a5a5a
+2026-12-31 00:57:52.148 DevProbe[620:38232] [JBPROBE] CLS ramp     cls=OTHER    ok=1 pte=0 nz=8 q0=5a5a5a5a5a5a5a5a q1=5a5a5a5a5a5a5a5a q7=5a5a5a5a5a5a5a5a
+2026-12-31 00:57:52.161 DevProbe[620:38232] [JBPROBE] META ramp     qs=14 wire=1 fl=0x8 ok=1 raw5=10008100088e0001
+2026-12-31 00:57:52.184 DevProbe[620:38232] [JBPROBE] CLS ramp     cls=OTHER    ok=1 pte=0 nz=8 q0=5a5a5a5a5a5a5a5a q1=5a5a5a5a5a5a5a5a q7=5a5a5a5a5a5a5a5a
+2026-12-31 00:57:52.208 DevProbe[620:38232] [JBPROBE] CLS ramp     cls=OTHER    ok=1 pte=0 nz=8 q0=5a5a5a5a5a5a5a5a q1=5a5a5a5a5a5a5a5a q7=5a5a5a5a5a5a5a5a
+2026-12-31 00:57:52.231 DevProbe[620:38232] [JBPROBE] CLS ramp     cls=OTHER    ok=1 pte=0 nz=8 q0=5a5a5a5a5a5a5a5a q1=5a5a5a5a5a5a5a5a q7=5a5a5a5a5a5a5a5a
+2026-12-31 00:57:52.252 DevProbe[620:38232] [JBPROBE] CLS ramp     cls=OTHER    ok=1 pte=0 nz=8 q0=5a5a5a5a5a5a5a5a q1=5a5a5a5a5a5a5a5a q7=5a5a5a5a5a5a5a5a
+2026-12-31 00:57:52.265 DevProbe[620:38232] [JBPROBE] META ramp     qs=14 wire=1 fl=0x8 ok=1 raw5=10008100088e0001
+2026-12-31 00:57:52.287 DevProbe[620:38232] [JBPROBE] CLS ramp     cls=OTHER    ok=1 pte=0 nz=8 q0=5a5a5a5a5a5a5a5a q1=5a5a5a5a5a5a5a5a q7=5a5a5a5a5a5a5a5a
+2026-12-31 00:57:52.311 DevProbe[620:38232] [JBPROBE] CLS ramp     cls=OTHER    ok=1 pte=0 nz=8 q0=5a5a5a5a5a5a5a5a q1=5a5a5a5a5a5a5a5a q7=5a5a5a5a5a5a5a5a
+App terminated due to signal 9.

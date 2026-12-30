@@ -228,3 +228,87 @@ vm_pages：`firstPnum=0x40056b3 count=733582 range=[0x10015acc000, 0x102e2104000
 ### A.6 下一步（需改设计）
 - **GPU 侧 PTE 内容直接判 PT_LANDED**：若页被 retype 成 `XNU_PAGE_TABLE`，XNU 会重写该页内容为页表项。当前只采 `qs/wire`（元数据），未采**页内容**。下版：压力中周期地经 **GPU leaf 别名（守 9 GiB）** 读 victim 页首 qword，分类 `magic / zero / PTE-like`（16e Run 193 判据）。
 - 或换载体：Shared→Private 或 IOSurface，观察 `qs` 是否进入 14/wired。
+
+---
+
+## 附录 B：PT_LANDED 页内容分类实验（RETYPE27–29，2026-12-31 00:30–01:05）
+
+### B.1 RETYPE27：GPU 页表 walk 打通，qs 元数据阴性
+首次成功路径（非别名读驱动）：
+- `TTBAT preValid=7` → 创建 device+提交后新槽 slot 4，`d0=0004010038744001`。
+- GPU walk root `0x10038744000` → L1 `0x10031ce0000` → L2 `0x10031ce4000`（全在 3.5GiB 内）。
+- leaf `PA=0x100d7400000`，`LEAFCHECK match=1`。
+- 压力 `lvl 58→24`（4448MB held）：**victim `qs=10 wire=0` 全程不变**（20 次 hold 采样同值）。
+- 判读：`qs/wire` 元数据在压力下不动；**且与 TRACK23（qs=14 wire=1）相反**，证明 `qs` 依赖 boot 状态而非 Metal Shared buffer 固有属性。
+
+### B.2 孔径约束的实测边界（跨 boot 修正）
+- 安全别名读最高 PA：`0x1023cf08000`（+8.95 GiB，RETYPE23/TRACK23 实测）。
+- panic 最低 PA：`0x102ca5b0400`（+11.16 GiB）。
+- 本 boot 多次观测到 GPU 表页落在 +9.1 ~ +11.0 GiB：**APT 未覆盖**，`delta` 翻译不成立（读到垃圾 `7b4b38d1a79e4cd6` / `ffffa626ffffa526`）。
+- 结论：**别名读限 +9 GiB（`0x10240000000`）**；GPU root/L1/L2 必须全部落在此线内，否则实验不可做。`delta` 只在同段内有效，跨段读到的内容不可信。
+
+### B.3 RETYPE29 第 6 轮：页复用实证（★ 重要中间观测）
+- ATT0 一次锚定：root `0x1011bb38000`，L1 `0x100d2f30000`，L2 `0x100d2f34000`，leaf `0x100d1f28000`。
+- t0：`qs=11 wire=0`，`CLS=MAGIC`（`q0=cafe29292929beee`）。
+- ramp 前 66 次采样全 `MAGIC`；**第 67 次起翻转为 `OTHER`**，内容 `0x5a5a5a5a5a5a5a5a`（压力源填充值）。
+- 同时 META 变为 `qs=14 wire=1 fl=0x8`。
+- 判读：**压力 mid-ramp 时 victim 页确实被内核回收并重分配给了一个 16MB 压力块**——这是页回收的硬实证（`vm_page` 被重新 wire 给别的对象）。但重分配目标是**我自己的压力 buffer**，不是页表，所以不是 PT_LANDED。
+- 该轮以 `signal 9`（jetsam）结束：压力推到 lvl=20 以下触发进程被杀。
+
+### B.4 RETYPE29 第 7 轮：干净全程（★ 主结果）
+（已加「内容翻转即停 ramp」保护，阈值放宽到 lvl<28）
+- ATT0 一次锚定：root `0x100a65b8000`（+0.16 GiB），L1 `0x101d421c000`，L2 `0x101d4220000`，leaf `0x1009b188000`。
+- `t0`：**`qs=14 wire=1 fl=0x8`**，`CLS=MAGIC`（与 TRACK23 的 wired 状态一致）。
+- 压力：`lvl 59→27`，held 3712MB（16MB×232），**全程无 FLIP**。
+- `post`（释放后）：`qs` **14→11**，`wire` **1→0**，内容仍 `MAGIC`。
+- 判读：**压力不足以致页回收**。`qs 14→11 / wire 1→0` 是压力解除后的正常 unwire 回落，不是 retype。全程零 fault、零 panic、rc=0。
+
+### B.5 判决
+1. **PT_LANDED 仍未观测到**。四轮（27/28/29×2）压力上限 3.7–4.4 GB、lvl 降到 24–27，**不足以让 GPU 映射页被回收成页表页**。
+2. **但页回收本身已被实证**（B.3）：同一页在 mid-ramp 被回收重分配给压力块。缺口变成：**重分配目标必须是页表，而非另一个普通对象**。
+3. **孔径是硬约束**：GPU 表页必须全在 +9 GiB 内，否则整个检测链断（读到垃圾、不可信）。重启可把分配拉回低区，但只有刚重启的一段时间窗口可用。
+4. **方法学修正**：`qs` 不是 Metal Shared buffer 的稳定属性（同 buffer 三种 boot：14/11/10）。后续判据必须以**页内容分类**为主、`qs` 为辅。
+
+### B.6 下一步
+- 增大压力到系统级（多 app 背景负载 / 接近 jetsam 边界），把 lvl 压到 <15，让页进入 free-list 被页表分配器取走；
+- 或在翻转窗口内**立刻分配大量页表**（mmap+touch 密集），抢在压力块复用之前把该 PA 变成 PT；
+- 或改判据：追踪该 PA 在 `pagesPtr` 中的 `objp` 是否变更为页表对象。
+
+---
+
+## 附录 C：翻转窗口抢占实验（RETYPE30/31，2026-12-31 01:05–01:25）
+
+### C.1 RETYPE30：决定性判决——先 unmap，后回收
+设计：常驻页表喷发线程（2GB 匿名映射，每 2MB touch 一页 → 强制内核分配 L3 页表页）+ 双轨检测（旧 PA 内容 + 重走 GPU 页表取当前 leaf PA）。
+
+run r1 关键数据：
+- ATT0 一次锚定：leaf `PA=0x100e5790000`，`L2=0x101a06c8000[54]`。
+- `t0`：`qs=14 wire=1 fl=0x8`，`CLS=MAGIC`（`q0=cafe30303030beee`）。
+- **FLIP r=51，held 仅 832MB，lvl=28**，`q0→0x5a5a5a5a`，**`NOWPA=0`**。
+- 翻转后 40 次密集采样（3ms 间隔）：`CLS win-old` 全部为 `OTHER`（0x5a），**零 PT**。
+
+**判决（settles 附录 B.3 的歧义）**：`NOWPA=0` 说明翻转时 GPU 页表的 leaf 项已被清空——**顺序是 UNMAP FIRST，然后 RECLAIM**。即普通 MTLBuffer 永远不呈现「GMMU 翻译仍存活而 PA 已被 retype」的窗口。这与 16e 记录的失败原因（IOGPU 在 TLBI 后把 backing refault 到新页）是同一机制，但这次是**正向证明**而非推测。
+
+**推论**：`qs 11→14` 的跳变不是 retype，而是**该 PA 被释放后重新 wire 给压力块**。页表喷发即使同时在跑，也抢不到这个 PA——因为它是在 unmap 之后才进入 free-list 的，而进入时压力块已经先一步拿到。
+
+### C.2 RETYPE31：改用 detachBacking 异步窗口后遇到的阻塞
+动机：Session 29 §13 已实测 `-[IOGPUMetalBuffer detachBacking]` 的异步拆除窗口（+0..+100ms 映射存活，+250ms 消失）。这个窗口的顺序是反的——**内核已释放 backing，GMMU 翻译仍活着**，正是需要的形态。
+
+实现：4 × 16KB `newBufferWithBytesNoCopy`（mmap 自有页，CPU VA 与 GPU 映射同 PA）+ 1GB 页表喷发线程 + 40 轮 detach 竞态 + 每轮密集采样。
+
+阻塞点（run3，`vmpage_retype31_run3_blocked.log`）：
+- `detachBacking responds=1` ✓（私有 API 可用）
+- `GPU touch status=4`（Completed）✓
+- ctx 槽定位 `slot=7 root=0x1022955c000` ✓
+- **`WALKDBG V0 e0=000001028c8c8003` → L1 表页 `0x1028c8c8000`（+10.21 GiB）超孔径守卫**，4 个 victim 全在此处断开。
+
+**新发现**：`bytesNoCopy` 的 GPU 页表分配位置与普通 Shared buffer 不同（Shared 常落低区，bytesNoCopy 这次落 +10.2 GiB）。孔径硬约束再次成为阻塞。
+
+### C.3 判决与方法学
+1. **PT_LANDED 的正确载体只能是 detachBacking 系（异步拆除）+ 某种能让 GPU 页表落低区的分配方式**。
+2. 孔径（+9 GiB）是当前所有别名读类实验的**绝对前置条件**，每次实验前必须先确认 GPU root/L1/L2 全在守卫内，否则立即退出，不消耗设备。
+3. 页表喷发在本进程内有效（`sprayRounds` 持续增长），但**抢到 PA 的前提是该 PA 先进入 free-list**——unmap-first 载体不满足。
+
+### C.4 下一步
+- 让 bytesNoCopy 的页表落低区：重启后首跑、或先创建普通 Shared buffer 建立低区 ctx 再换成 bytesNoCopy；
+- 或放弃 bytesNoCopy，改用普通 Shared buffer + `detachBacking`（Session 29 已验证 detach 对普通 buffer 同样有效），这样页表留在低区，同时获得异步窗口。

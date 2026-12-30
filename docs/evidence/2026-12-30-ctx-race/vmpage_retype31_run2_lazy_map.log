@@ -1,0 +1,71 @@
+Launched application with app.coconut3627.rainbow5883 bundle identifier.
+Waiting for the application to terminate…
+2026-12-31 01:20:02.732 DevProbe[651:144984] [JBPROBE] VMPAGE_RETYPE31 begin pid=651
+2026-12-31 01:20:02.747 DevProbe[651:144984] [JBPROBE] kernelcache cache present: /var/mobile/Containers/Data/Application/AFCC3B96-66B2-41BD-9F13-AFA37CCA3B03/Library/Caches/Kernelcaches/kernelcache.iphone18,4-24A437.im4p (78528512 bytes)
+2026-12-31 01:20:02.806 DevProbe[651:144984] [JBPROBE] krw: SESSION_START id=CCDFE28B-C045-478E-8BB0-153FB5AFE0F4
+2026-12-31 01:20:02.809 DevProbe[651:144984] [JBPROBE] krw: TARGET iphone18,4-24A437
+2026-12-31 01:20:02.812 DevProbe[651:144984] [JBPROBE] krw: HWX_LAYOUT generic_read promoted=0x4798,0x48cc common=0x5608,0x573c symbol=80 common_index=17 capacity=32 source_run=7
+2026-12-31 01:20:02.815 DevProbe[651:144984] [JBPROBE] krw: HWX_LAYOUT zero maps=0x4338/0x446c,0x545c/0x5590
+2026-12-31 01:20:02.822 DevProbe[651:144984] [JBPROBE] krw: templates verified (read/write_max/write_exact/zero64) hwx_subtype=10
+2026-12-31 01:20:02.830 DevProbe[651:144984] [JBPROBE] krw: KASLR CACHE HIT slide=0x000000003766c000 base=0xfffffe003e678000
+2026-12-31 01:20:02.843 DevProbe[651:144984] [JBPROBE] krw: KRW POINTERS static=0xfffffe000700c000 slide=0x000000003766c000 base=0xfffffe003e678000 top=0xfffffe0043090000 trace_ring=0xfffffe00430496f0 scratch=0xfffffe004308d000
+2026-12-31 01:20:02.852 DevProbe[651:144984] [JBPROBE] krw: EXACT_SCRATCH SKIP route=h18_zero_max transient_target_zero=1
+2026-12-31 01:20:02.860 DevProbe[651:144984] [JBPROBE] krw: KASLR PASS slide=0x000000003766c000 base=0xfffffe003e678000 scratch=0xfffffe004308d000 qos=21 exact_store=ready fixed_copyout_relay=ready
+2026-12-31 01:20:02.864 DevProbe[651:144984] [JBPROBE] krw: KRW_API INIT ready slide=0x000000003766c000 base=0xfffffe003e678000 capabilities=0xbff elapsed_ms=116
+2026-12-31 01:20:02.868 DevProbe[651:144984] [JBPROBE] krw: write64_max begin target=0xfffffe0042ddc150 value=0xffffffffffffffff
+2026-12-31 01:20:02.911 DevProbe[651:144984] [JBPROBE] krw: write64_max issued target=0xfffffe0042ddc150 value=0xffffffffffffffff transport=loaded elapsed_ms=42
+2026-12-31 01:20:02.917 DevProbe[651:144984] [JBPROBE] krw: write64_max begin target=0xfffffe0042ddc158 value=0x0000000000000100
+2026-12-31 01:20:02.950 DevProbe[651:144984] [JBPROBE] krw: write64_max issued target=0xfffffe0042ddc158 value=0x0000000000000100 transport=loaded elapsed_ms=32
+2026-12-31 01:20:02.956 DevProbe[651:144984] [JBPROBE] krw: write64_max begin target=0xfffffe004308f5d0 value=0xfffffe004308f620
+2026-12-31 01:20:02.987 DevProbe[651:144984] [JBPROBE] krw: write64_max issued target=0xfffffe004308f5d0 value=0xfffffe004308f620 transport=loaded elapsed_ms=30
+2026-12-31 01:20:02.994 DevProbe[651:144984] [JBPROBE] krw: write64_max begin target=0xfffffe004308f5d8 value=0xfffffe004308f620
+2026-12-31 01:20:03.026 DevProbe[651:144984] [JBPROBE] krw: write64_max issued target=0xfffffe004308f5d8 value=0xfffffe004308f620 transport=loaded elapsed_ms=32
+2026-12-31 01:20:03.033 DevProbe[651:144984] [JBPROBE] krw: write64_max begin target=0xfffffe004308f5e0 value=0xfffffe004308f620
+KRW TRANSPORT THROTTLE state=begin pending=4 limit=4 timeout_ms=30000
+KRW TRANSPORT THROTTLE state=done pending=3 limit=4
+2026-12-31 01:20:04.544 DevProbe[651:144984] [JBPROBE] krw: write64_max issued target=0xfffffe004308f5e0 value=0xfffffe004308f620 transport=loaded elapsed_ms=1511
+2026-12-31 01:20:04.552 DevProbe[651:144984] [JBPROBE] krw: write64_max begin target=0xfffffe004308f600 value=0xfffffe004308f620
+2026-12-31 01:20:04.588 DevProbe[651:144984] [JBPROBE] krw: write64_max issued target=0xfffffe004308f600 value=0xfffffe004308f620 transport=loaded elapsed_ms=36
+2026-12-31 01:20:04.595 DevProbe[651:144984] [JBPROBE] krw: write64_max begin target=0xfffffe004308f608 value=0xfffffe004308f628
+2026-12-31 01:20:04.636 DevProbe[651:144984] [JBPROBE] krw: write64_max issued target=0xfffffe004308f608 value=0xfffffe004308f628 transport=loaded elapsed_ms=40
+2026-12-31 01:20:04.641 DevProbe[651:144984] [JBPROBE] krw: write64_max begin target=0xfffffe004308f610 value=0xfffffe004308f628
+2026-12-31 01:20:04.667 DevProbe[651:144984] [JBPROBE] krw: write64_max issued target=0xfffffe004308f610 value=0xfffffe004308f628 transport=loaded elapsed_ms=26
+2026-12-31 01:20:04.671 DevProbe[651:144984] [JBPROBE] krw: write64_max begin target=0xfffffe004308f620 value=0xfffffe004308f640
+KRW TRANSPORT THROTTLE state=begin pending=4 limit=4 timeout_ms=30000
+KRW TRANSPORT THROTTLE state=done pending=3 limit=4
+2026-12-31 01:20:06.084 DevProbe[651:144984] [JBPROBE] krw: write64_max issued target=0xfffffe004308f620 value=0xfffffe004308f640 transport=loaded elapsed_ms=1412
+2026-12-31 01:20:06.087 DevProbe[651:144984] [JBPROBE] krw: write64_max begin target=0xfffffe004308f670 value=0x00000000000a0000
+KRW TRANSPORT THROTTLE state=begin pending=4 limit=4 timeout_ms=30000
+KRW TRANSPORT THROTTLE state=done pending=3 limit=4
+2026-12-31 01:20:06.233 DevProbe[651:144984] [JBPROBE] krw: write64_max issued target=0xfffffe004308f670 value=0x00000000000a0000 transport=loaded elapsed_ms=146
+2026-12-31 01:20:06.240 DevProbe[651:144984] [JBPROBE] krw: H18_ZERO_REDIRECT READY procedure=0xfffffe004308f500 vector=0xfffffe004308f620 descriptor=0xfffffe004308f640
+2026-12-31 01:20:06.250 DevProbe[651:144984] [JBPROBE] krw: zero64 begin target=0xfffffe0042ddc168
+2026-12-31 01:20:06.275 DevProbe[651:144984] [JBPROBE] krw: zero64 issued target=0xfffffe0042ddc168 transport=post-store-reject elapsed_ms=24
+2026-12-31 01:20:06.278 DevProbe[651:144984] [JBPROBE] krw: write64_max begin target=0xfffffe0042ddc168 value=0xfffffe0042ddc230
+2026-12-31 01:20:06.312 DevProbe[651:144984] [JBPROBE] krw: write64_max issued target=0xfffffe0042ddc168 value=0xfffffe0042ddc230 transport=loaded elapsed_ms=33
+2026-12-31 01:20:06.319 DevProbe[651:144984] [JBPROBE] krw: bootstrap_write64 composed disposable=0xfffffe0042ddc168 value=0xfffffe0042ddc230
+2026-12-31 01:20:07.531 DevProbe[651:144984] [JBPROBE] krw: write64_exact settle_ms=1200 route=h18_zero_max
+2026-12-31 01:20:07.536 DevProbe[651:144984] [JBPROBE] krw: write64_exact PASS target=0xfffffe0042ddc168 value=0xfffffe0042ddc230 route=h18_zero_max transient_target_zero=1 total_ms=4580
+2026-12-31 01:20:07.540 DevProbe[651:144984] [JBPROBE] krw: KBULK ADOPT primary=0xfffffdf158c83ff0 expected=0xfffffe0042edd2cc
+2026-12-31 01:20:07.544 DevProbe[651:144984] [JBPROBE] krw: KBULK ACK_READY control=0xfffffe0042ddc150 data=0xfffffe0042edd1d0 observes=0xfffffe0042ddc230 flavor=5 count=12
+2026-12-31 01:20:07.548 DevProbe[651:144984] [JBPROBE] krw: write64_max begin target=0xfffffe0042ddc218 value=0xffffffffffffffff
+2026-12-31 01:20:07.578 DevProbe[651:144984] [JBPROBE] krw: write64_max issued target=0xfffffe0042ddc218 value=0xffffffffffffffff transport=loaded elapsed_ms=29
+2026-12-31 01:20:07.582 DevProbe[651:144984] [JBPROBE] krw: write64_max begin target=0xfffffe0042ddc220 value=0x0000000000000100
+KRW TRANSPORT THROTTLE state=begin pending=4 limit=4 timeout_ms=30000
+KRW TRANSPORT THROTTLE state=done pending=3 limit=4
+2026-12-31 01:20:07.705 DevProbe[651:144984] [JBPROBE] krw: write64_max issued target=0xfffffe0042ddc220 value=0x0000000000000100 transport=loaded elapsed_ms=123
+2026-12-31 01:20:07.708 DevProbe[651:144984] [JBPROBE] krw: KBULK BEGIN control=0xfffffe0042ddc218 data=0xfffffdf158c83ff0 flavor=3 count=4 window=0x10 ack=1
+2026-12-31 01:20:07.711 DevProbe[651:144984] [JBPROBE] krw: KRW_API bulk_session_begin PASS elapsed_ms=4843
+KRW TRANSPORT THROTTLE state=begin pending=4 limit=4 timeout_ms=30000
+KRW TRANSPORT THROTTLE state=done pending=3 limit=4
+2026-12-31 01:20:07.913 DevProbe[651:144984] [JBPROBE] ROOT delta=0xfffffceff2498000 vm_pages=[0x10015bcc000,0x102e2104000)
+2026-12-31 01:20:07.919 DevProbe[651:144984] [JBPROBE] NV=4 victims created, detachBacking responds=1
+2026-12-31 01:20:07.924 DevProbe[651:144984] [JBPROBE] GPU touch done status=4
+2026-12-31 01:20:08.343 DevProbe[651:144984] [JBPROBE] CTX slot=7 d0=000701002fe58001 root=0x1002fe58000
+2026-12-31 01:20:11.400 DevProbe[651:144984] [JBPROBE] V0 gva=0x10000080000 pa=0
+2026-12-31 01:20:11.400 DevProbe[651:144984] [JBPROBE] V1 gva=0x10000088000 pa=0
+2026-12-31 01:20:11.400 DevProbe[651:144984] [JBPROBE] V2 gva=0x10000090000 pa=0
+2026-12-31 01:20:11.400 DevProbe[651:144984] [JBPROBE] V3 gva=0x10000098000 pa=0
+2026-12-31 01:20:11.400 DevProbe[651:144984] [JBPROBE] resolved 0/4 victims
+2026-12-31 01:20:11.400 DevProbe[651:144984] [JBPROBE] no victim PA
+The app terminated with the exit code 10.
