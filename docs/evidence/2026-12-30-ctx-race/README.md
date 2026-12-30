@@ -1,0 +1,96 @@
+# CTX-RACE 实验证据链 — 2026-12-30
+
+设备：iPhone Air / iPhone18,4 / T8150 / iOS 27.0 `24A437`（A19 Pro GPU，实测 `MTLDevice.name`）
+KRW slide 本次会话：`0x42260000`（早前 `0x2cfc4000`）
+探针：`demo/app/jb_probe.m`，constructor 103–113，env 触发（`CTX_RACE3`…`CTX_RACE11`）
+
+## 关键地址（本机 24A437 kernelcache 独立反汇编，非移植）
+
+IOUAT 初始化函数 `0xfffffe000b4231a0`，四条连续 STR 在 `0xb42339c/a0/a4/ac`：
+
+| glob (unslid) | DT 字符串对 | 内容 | 实测值（slide=0x42260000） |
+|---|---|---|---|
+| `0xb80ec38` | `0x7e8`/`0x7fc` | ASC carveout region | `0xfffffe4d303a8000` |
+| `0xb80ec40` | `0x82a`/`0x840` (size 0x4000) | TTBR1 shared L2 | `0xfffffe4d30428000` |
+| **`0xb80ec48`** | `0x85a`/`0x860` (size 0x4000) | **TTBAT** | **`0xfffffe4d3042c000`** |
+| `0xb80ec50` | `0x870`/`0x883` (size 0x4000) | GPU handoff region | `0xfffffe4d30430000` |
+
+**四个 glob 存的就是页地址**（页对齐、连续），不是 IOMemoryMap 对象。
+ep10 SET / ep11 REMOVE 写 `TTBAT[ctx*16]` 描述符对。
+
+IOUAT 方法（与 slop27 在 24A446 上的分析地址吻合）：
+- `setClientContextID` `0xfffffe000b425440`（ioctl `0xBEE0`）
+- `removeClientContextID` `0xfffffe000b425580`（ioctl `0xBEE1`，`w1=0xBEE1`，x2–x5=0）
+- `taskDied` `0xfffffe000b42438c`（ioctl `0xBEE2` FREE_ALL_PAGE_TABLES，**从不走 REMOVE**）
+- vtable：set idx 253 / remove idx 254（vt 起 `0x7f388c8`）
+
+## 判决表
+
+| 实验 | 判决 | 证据文件 |
+|---|---|---|
+| race3 | sel61 → `0xe00002bf` = **IPCError**（曾被误读为 unsupported） | `ctx_race3.log` |
+| race4 | AGXAccelerator ct=1，sel 0–95：`ok=0 badArg=56 unsupported=40`。sel 0–55 全部存在 | `ctx_race4b.log` |
+| race5 | ABI 扫描（修正前有 2 个假阳性，见下） | `ctx_race5.log` |
+| race6 | positive control PASS（sel6 struct 0x410 → kr=0, qid=1）；**killer = sel55 scalars=0**；55 个中仅 4 个可执行（6/32/33/41） | `ctx_race6.log`, `cr6_cp.txt` |
+| race7 | 真实 GPU 工作全程，handoff 页 0x200 字节**逐字节不变**，`enabled(+0x80)=0`、`slots(+0x78)=0` → 该页非活跃 UAT state | 见日志叙述 |
+| race8 | 四 glob 实为页地址 → 定位真 TTBAT | — |
+| **race9** | **ep10 SET 现场**：shader commit → 我们 slot valid 0→1 | `ctx_race9.log`, `r9_last.log` |
+| **跨代** | **ep11 REMOVE 签名**：帧号保留、ctx 字段+valid 清零；触发面 = **进程退出** | `gen1–6.log` |
+| race10 | fork + Metal 失败（Mach port 继承），父进程发 GO 后消失 ×2 | `ctx_race10.log` |
+| race11 | `posix_spawn` **rc=1 EPERM**（iOS 沙盒禁止 spawn 应用二进制） | — |
+| 6 代 | 每代 SET 拿**不同**物理帧 → 无同帧别名（**结论待定性**，见下） | `gen1–6.log` |
+
+## ep10 SET / ep11 REMOVE 实测签名
+
+跨运行对照（ctx[8]，早期会话）：
+
+| 时点 | d0 | d1 | valid |
+|---|---|---|---|
+| race9 in-flight | `00080100c8648001` | `000801019af4c001` | 1/1 |
+| race9 进程退出后 | — | — | 0 |
+| 重跑 STAGE0 | `00000000c8648000` | `000000009af4c000` | **0/0** |
+| 重跑新 SET | `00080102ab2dc001` | `00080102b33e0001` | 1/1 |
+
+REMOVE：物理帧号原样保留，ctx 字段（bit48 的 `0008`）清零，valid 位清零。
+ARC teardown（buffer/queue/device 释放）240ms 内**不触发** REMOVE。
+
+## 6 代物理帧对照（slot 已漂移到 ctx[10]）
+
+| gen | STAGE0 残值 (valid=0) | STAGE2 新值 (valid=1) | 同帧重用 |
+|---|---|---|---|
+| 1 | `0x52b8c000` | `0x10294804000` | no |
+| 2 | `0x94804000` | `0x101b4efc000` | no |
+| 3 | `0xb4efc000` | `0x101bea98000` | no |
+| 4 | `0xbea98000` | `0x101a1804000` | no |
+| 5 | `0xa1804000` | `0x1016ab74000` | no |
+| 6 | `0x6ab74000` | `0x102b11d0000` | no |
+
+gen(N+1) 残值与 gen(N) 新帧低位吻合 → REMOVE 保留帧、SET 换新帧。
+
+## 已知不确定性（不得当结论用）
+
+1. **描述符 bit40+ 字段未定性**。掩码 `0x3FFFFFFC000` 仅覆盖 bit14–37，实测 d0 含更高位
+   （`000a010252b8c001` 的 `0102` 段）。slop27 documented 格式在 T8150/24A437 上不完全吻合。
+   **6 代「无帧重用」判决建立在此掩码上，可能翻转。** 待离线反汇编 ep10 写入路径定性。
+2. **设备状态污染**：此前崩溃残留使 ctx8/ctx9 常驻 valid=1，我们的 slot 漂到 ctx10。
+   后续实验必须先枚举当前 valid slot，不得硬编码 ctx8。
+
+## 方法论纠正记录
+
+- **观测地址错一页**：v1/race2–6 全部采样 handoff 而非 TTBAT，所有「H 页不变」结论无效。
+  发现方式：race7 扩大 dump 到 0x200 字节后看见 `enabled=0`。
+- **IOKit 返回码**：`0xe00002c7`=Unsupported，`0xe00002bf`=**IPCError**，`0xe00002c2`=BadArgument。
+  误读导致 race3「用户态路线关闭」的错误判决。
+- **race5 两个假阳性**：①把 IPCError 当「参数被接受」→ 假报 56/56；
+  ②传 scalar 输出（outCnt=8）导致连已知成功的 sel6 都被拒 → 假报 0/56。
+  v1 proven shape：`IOConnectCallMethod(conn,6,NULL,0,qIn,0x410,NULL,NULL,qOut,&outSz=16)`，**不传 scalar 输出**。
+- **新实验必须先跑 positive control**，否则整轮数据无效。
+
+## 外部一手情报（同期）
+
+- `slop27_ep10_01d2f755.md` — OkemoVail/slop27 `01d2f755`（2026-12-30T04:52:55Z）§6a：
+  CTXID ioctl 对、taskDied 不对称、ctx 释放仅走显式 REMOVE。
+- `poc_sptm_poc.h` / `analysis_kernel_path_offsets.md` / `agx_excerpt.txt` —
+  dunkeyyfong/ios27-sptm-agx-uat-race `19dd3f5a`（2026-12-29T17:08:56Z），T8140/A17 Pro/24A446。
+  其 `IOGPUDevice + ct=0` 入口在 T8150 **实测不适用**（IOGPUDevice 服务不存在，仅 ct=1 可开）。
+  其 `__rtk_mmu_uat_flush_request` 摘录显示 GPU 侧 flush = `__rtk_cache_clean_invalidate` + `dmb sy`，按 ctx 索引（`w21*0x18`）。

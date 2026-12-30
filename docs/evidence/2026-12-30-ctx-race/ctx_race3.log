@@ -1,0 +1,56 @@
+CTX_RACE3 begin pid=813
+kernelcache cache present: /var/mobile/Containers/Data/Application/5909AD77-D0D3-4C6B-841D-7B49C29FD1BB/Library/Caches/Kernelcaches/kernelcache.iphone18,4-24A437.im4p (78528512 bytes)
+krw: SESSION_START id=533716A3-42BD-4264-B986-56E48862E36C
+krw: TARGET iphone18,4-24A437
+krw: HWX_LAYOUT generic_read promoted=0x4798,0x48cc common=0x5608,0x573c symbol=80 common_index=17 capacity=32 source_run=7
+krw: HWX_LAYOUT zero maps=0x4338/0x446c,0x545c/0x5590
+krw: templates verified (read/write_max/write_exact/zero64) hwx_subtype=10
+krw: KASLR CACHE HIT slide=0x000000002cfc4000 base=0xfffffe0033fd0000
+krw: KRW POINTERS static=0xfffffe000700c000 slide=0x000000002cfc4000 base=0xfffffe0033fd0000 top=0xfffffe00389e8000 trace_ring=0xfffffe00389a16f0 scratch=0xfffffe00389e5000
+krw: EXACT_SCRATCH SKIP route=h18_zero_max transient_target_zero=1
+krw: KASLR PASS slide=0x000000002cfc4000 base=0xfffffe0033fd0000 scratch=0xfffffe00389e5000 qos=21 exact_store=ready fixed_copyout_relay=ready
+krw: KRW_API INIT ready slide=0x000000002cfc4000 base=0xfffffe0033fd0000 capabilities=0xbff elapsed_ms=106
+krw: write64_max begin target=0xfffffe0038734150 value=0xffffffffffffffff
+krw: write64_max issued target=0xfffffe0038734150 value=0xffffffffffffffff transport=loaded elapsed_ms=43
+krw: write64_max begin target=0xfffffe0038734158 value=0x0000000000000100
+krw: write64_max issued target=0xfffffe0038734158 value=0x0000000000000100 transport=loaded elapsed_ms=21
+krw: write64_max begin target=0xfffffe00389e75d0 value=0xfffffe00389e7620
+krw: write64_max issued target=0xfffffe00389e75d0 value=0xfffffe00389e7620 transport=loaded elapsed_ms=31
+krw: write64_max begin target=0xfffffe00389e75d8 value=0xfffffe00389e7620
+krw: write64_max issued target=0xfffffe00389e75d8 value=0xfffffe00389e7620 transport=loaded elapsed_ms=33
+krw: write64_max begin target=0xfffffe00389e75e0 value=0xfffffe00389e7620
+krw: write64_max issued target=0xfffffe00389e75e0 value=0xfffffe00389e7620 transport=loaded elapsed_ms=1518
+krw: write64_max begin target=0xfffffe00389e7600 value=0xfffffe00389e7620
+krw: write64_max issued target=0xfffffe00389e7600 value=0xfffffe00389e7620 transport=loaded elapsed_ms=36
+krw: write64_max begin target=0xfffffe00389e7608 value=0xfffffe00389e7628
+krw: write64_max issued target=0xfffffe00389e7608 value=0xfffffe00389e7628 transport=loaded elapsed_ms=27
+krw: write64_max begin target=0xfffffe00389e7610 value=0xfffffe00389e7628
+krw: write64_max issued target=0xfffffe00389e7610 value=0xfffffe00389e7628 transport=loaded elapsed_ms=39
+krw: write64_max begin target=0xfffffe00389e7620 value=0xfffffe00389e7640
+krw: write64_max issued target=0xfffffe00389e7620 value=0xfffffe00389e7640 transport=loaded elapsed_ms=1513
+krw: write64_max begin target=0xfffffe00389e7670 value=0x00000000000a0000
+krw: write64_max issued target=0xfffffe00389e7670 value=0x00000000000a0000 transport=loaded elapsed_ms=29
+krw: H18_ZERO_REDIRECT READY procedure=0xfffffe00389e7500 vector=0xfffffe00389e7620 descriptor=0xfffffe00389e7640
+krw: zero64 begin target=0xfffffe0038734168
+krw: zero64 issued target=0xfffffe0038734168 transport=post-store-reject elapsed_ms=30
+krw: write64_max begin target=0xfffffe0038734168 value=0xfffffe0038734230
+krw: write64_max issued target=0xfffffe0038734168 value=0xfffffe0038734230 transport=loaded elapsed_ms=24
+krw: bootstrap_write64 composed disposable=0xfffffe0038734168 value=0xfffffe0038734230
+krw: write64_exact settle_ms=1200 route=h18_zero_max
+krw: write64_exact PASS target=0xfffffe0038734168 value=0xfffffe0038734230 route=h18_zero_max transient_target_zero=1 total_ms=4568
+krw: KBULK ACK_READY control=0xfffffe0038734150 data=0xfffffe00388351d0 observes=0xfffffe0038734230 flavor=5 count=12
+krw: write64_max begin target=0xfffffe0038734218 value=0xffffffffffffffff
+krw: write64_max issued target=0xfffffe0038734218 value=0xffffffffffffffff transport=loaded elapsed_ms=30
+krw: write64_max begin target=0xfffffe0038734220 value=0x0000000000000100
+krw: write64_max issued target=0xfffffe0038734220 value=0x0000000000000100 transport=loaded elapsed_ms=241
+krw: KBULK BEGIN control=0xfffffe0038734218 data=0xfffffe00388352cc flavor=3 count=4 window=0x10 ack=1
+krw: KRW_API bulk_session_begin PASS elapsed_ms=4943
+KRW ready slide=0x2cfc4000 H=0xfffffebc8e42c000 sess=1
+IOServiceOpen ct=1 kr=0x0 conn=37459
+H baseline: 4b1d000000000002 0000000000000000 0000000000000000 000000000000ffff
+H baseline2: 0000000000000000 0000000000000000 0000000000000000 0000000000000000
+sel61 bare kr=0xe00002bf outCnt=8 outStructSz=64
+H after sel61: 4b1d000000000002 0000000000000000 0000000000000000 000000000000ffff
+H changed words: 0/8
+round 0 sel61 kr=0xe00002bf
+CTX_RACE3 done
