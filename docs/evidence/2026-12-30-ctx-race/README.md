@@ -183,3 +183,48 @@ gen(N+1) 残值与 gen(N) 新帧低位吻合 → REMOVE 保留帧、SET 换新�
 - 判读：`qs=14` = **vmp_iopl_wired**（IOPL/GPU 侧 wire 状态），`wire=1` → 与 16e 的 "retained GPU MTLBuffer pages qs=14 vmp_iopl_wired" 一致；`canon=1` 位在 qs 的 bit7（0x80）→ `0x8e` 高位即 canon/launder 标志。
 - 字段偏移：`+0x28` u16 wire、`+0x2a` u8 qs、`+0x2b` u8 flags、`+0x2c` u32 busy、`+0x1c` u32 objp（raw[3] 高 32 位 `406ba93c`）、`+0x20` u64 offset（raw[4]=0）。
 - **下一步**：在这套元数据读法上做 retype 版 PT_LANDED 判定（压力下观察 `qs 14→1/2/3/4`、被 GPU 映射页被回收成页表页时的 qs 变化与 leaf 内容变化）。
+
+---
+
+## 附录 A：physmap 物理孔径实测与 RETYPE27 判决（2026-12-31 01:00–01:35）
+
+### A.1 RETYPE24 panic 根因（已结案）
+- panic：`Unexpected fault in kernel physical aperture`，`far=0xfffffdf2bc528400` = PA `0x102ca5b0400`（1035.16 GiB）。
+- 触发点：用户 pmap 的 **L1 表页** `0x102ca5b0000` 经单次 `delta` 别名读越出孔径。
+- 反汇编 kernelcache `0xfffffe000adb3a5c`–`0xadb3e1c`：孔径检查对比三个全局（`0x7e817a0` / `0x7e80e18` / `0x7ec0c70`），命中未填充空洞即 panic。
+- 结论：**`vm_pages` 范围 [firstPnum<<14, (firstPnum+count)<<14) ≠ 内核物理孔径**。VMGuardAlias（RETYPE23/24 用的）不是充分条件。
+
+### A.2 APERTURE_BOUNDS25 实测（rc=0，零别名读）
+`aperture_bounds25_run1.log`，本 boot KASLR slide `0x3b4e4000`：
+
+| 全局 | 值 |
+|---|---|
+| `0xfffffe0007e817a0`（首检查） | `0xfffffdf000000000` |
+| `0xfffffe0007e80e10` | `0xfffffe0066e04000` |
+| `0xfffffe0007e80e18` | `0xfffffe001aa4c000` |
+| `0xfffffe0007ec0c70` | `0xfffffe0066e04000` |
+| `0xfffffe0007e81780/88` | `0xfffffdf2bc618000` / `0xfffffdf2bc61c000` |
+
+vm_pages：`firstPnum=0x40056b3 count=733582 range=[0x10015acc000, 0x102e2104000)`。
+
+**跨 boot 经验边界**：成功别名读最高 PA `0x1023cf08000`（+8.95 GiB）；panic 最低 PA `0x102ca5b0400`（+11.16 GiB）；本 boot 用户 L1 表页 `0x10278a44000`（+9.61 GiB）**在边界上**。⇒ **安全别名读限 +9 GiB**（`0x10240000000`）。
+
+### A.3 RETYPE26：孔径守卫生效但转嫁失败（rc=6，零 panic）
+- 48 次 fresh 16KB buffer，**全部**落在同一 L1 表页 `0x10278a44000`（9.61 GiB，>9 GiB 守卫），无一通过。
+- 原因：用户 VA 分配器把进程的 L1 表已固定在 9.61 GiB 位置；换 buffer 只变 L2 项，L1 表页不变。**用户页表 walk 在本 boot 结构性不可用。**
+
+### A.4 RETYPE27：GPU 页表 walk 版 PT_LANDED 检测器（rc=0，本 boot 首次成功）
+- `TTBAT preValid=7`，创建 Metal device+提交后新槽 **slot 4**（`d0=0004010038744001`）。
+- GPU walk：root `0x10038744000` → L1 `0x10031ce0000` → L2 `0x10031ce4000`，**全部在 3.5 GiB 内生，孔径内**。
+- leaf `PA=0x100d7400000`（3.4 GiB），`LEAFCHECK word=0xcafe27272727beee match=1`。
+- 压力：`kern.memorystatus_level` 58→24（16MB×278 块 = 4448MB held），**victim 页 `qs=10`、`wire=0` 全程不变，20 次 hold 采样同值**。
+
+### A.5 判决
+1. **PT_LANDED 在 24A437 本 boot 下为阴性**：4.4GB 压力压到 lvl=24，GPU 映射页 `qs` 无任何变化（10→10）。
+2. **与 TRACK23 的差异（重要）**：本 boot victim `qs=10 / wire=0`，TRACK23 是 `qs=14(vmp_iopl_wired) / wire=1`。同一 16KB Shared buffer + GPU touch，两次 boot 落到不同 `qs`，说明 **qs 依赖 boot 状态与分配路径，不是 Metal Shared buffer 的稳定属性**。
+3. 查询入口 `pagesPtr + (pnum-firstPnum)*0x40` 是内核 VA，**零别名读、零 panic 风险**，后续所有页级追踪基线可用。
+4. 孔径约束下的可走页表：**GPU 页表（低区）+ pagesPtr 元数据** 是本 boot 唯一可用组合；用户 pmap 页表本 boot 不可用。
+
+### A.6 下一步（需改设计）
+- **GPU 侧 PTE 内容直接判 PT_LANDED**：若页被 retype 成 `XNU_PAGE_TABLE`，XNU 会重写该页内容为页表项。当前只采 `qs/wire`（元数据），未采**页内容**。下版：压力中周期地经 **GPU leaf 别名（守 9 GiB）** 读 victim 页首 qword，分类 `magic / zero / PTE-like`（16e Run 193 判据）。
+- 或换载体：Shared→Private 或 IOSurface，观察 `qs` 是否进入 14/wired。
