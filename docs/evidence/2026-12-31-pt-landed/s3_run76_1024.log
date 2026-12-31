@@ -1,0 +1,158 @@
+Launched application with app.coconut3627.rainbow5883 bundle identifier.
+Waiting for the application to terminate…
+2026-12-31 13:13:45.381 DevProbe[553:14503] [JBPROBE] STAGE3_UNPIN32 begin pid=553
+2026-12-31 13:13:45.399 DevProbe[553:14503] [JBPROBE] kernelcache cache present: /var/mobile/Containers/Data/Application/3FDBCC15-E839-427B-A834-36B76AD54FBB/Library/Caches/Kernelcaches/kernelcache.iphone18,4-24A437.im4p (78528512 bytes)
+2026-12-31 13:13:45.438 DevProbe[553:14503] [JBPROBE] krw: SESSION_START id=1B85E8F7-E2A8-4C54-AB07-D7E71E21E282
+2026-12-31 13:13:45.442 DevProbe[553:14503] [JBPROBE] krw: TARGET iphone18,4-24A437
+2026-12-31 13:13:45.447 DevProbe[553:14503] [JBPROBE] krw: HWX_LAYOUT generic_read promoted=0x4798,0x48cc common=0x5608,0x573c symbol=80 common_index=17 capacity=32 source_run=7
+2026-12-31 13:13:45.451 DevProbe[553:14503] [JBPROBE] krw: HWX_LAYOUT zero maps=0x4338/0x446c,0x545c/0x5590
+2026-12-31 13:13:45.454 DevProbe[553:14503] [JBPROBE] krw: templates verified (read/write_max/write_exact/zero64) hwx_subtype=10
+2026-12-31 13:13:45.458 DevProbe[553:14503] [JBPROBE] krw: KASLR CACHE HIT slide=0x0000000033c68000 base=0xfffffe003ac74000
+2026-12-31 13:13:45.473 DevProbe[553:14503] [JBPROBE] krw: KRW POINTERS static=0xfffffe000700c000 slide=0x0000000033c68000 base=0xfffffe003ac74000 top=0xfffffe003f68c000 trace_ring=0xfffffe003f6456f0 scratch=0xfffffe003f689000
+2026-12-31 13:13:45.480 DevProbe[553:14503] [JBPROBE] krw: EXACT_SCRATCH SKIP route=h18_zero_max transient_target_zero=1
+2026-12-31 13:13:45.488 DevProbe[553:14503] [JBPROBE] krw: KASLR PASS slide=0x0000000033c68000 base=0xfffffe003ac74000 scratch=0xfffffe003f689000 qos=21 exact_store=ready fixed_copyout_relay=ready
+2026-12-31 13:13:45.492 DevProbe[553:14503] [JBPROBE] krw: KRW_API INIT ready slide=0x0000000033c68000 base=0xfffffe003ac74000 capabilities=0xbff elapsed_ms=92
+2026-12-31 13:13:45.494 DevProbe[553:14503] [JBPROBE] krw: write64_max begin target=0xfffffe003f3d8150 value=0xffffffffffffffff
+2026-12-31 13:13:45.520 DevProbe[553:14503] [JBPROBE] krw: write64_max issued target=0xfffffe003f3d8150 value=0xffffffffffffffff transport=loaded elapsed_ms=25
+2026-12-31 13:13:45.524 DevProbe[553:14503] [JBPROBE] krw: write64_max begin target=0xfffffe003f3d8158 value=0x0000000000000100
+2026-12-31 13:13:45.547 DevProbe[553:14503] [JBPROBE] krw: write64_max issued target=0xfffffe003f3d8158 value=0x0000000000000100 transport=loaded elapsed_ms=22
+2026-12-31 13:13:45.550 DevProbe[553:14503] [JBPROBE] krw: write64_max begin target=0xfffffe003f68b5d0 value=0xfffffe003f68b620
+2026-12-31 13:13:45.572 DevProbe[553:14503] [JBPROBE] krw: write64_max issued target=0xfffffe003f68b5d0 value=0xfffffe003f68b620 transport=loaded elapsed_ms=21
+2026-12-31 13:13:45.582 DevProbe[553:14503] [JBPROBE] krw: write64_max begin target=0xfffffe003f68b5d8 value=0xfffffe003f68b620
+2026-12-31 13:13:45.618 DevProbe[553:14503] [JBPROBE] krw: write64_max issued target=0xfffffe003f68b5d8 value=0xfffffe003f68b620 transport=loaded elapsed_ms=35
+2026-12-31 13:13:45.623 DevProbe[553:14503] [JBPROBE] krw: write64_max begin target=0xfffffe003f68b5e0 value=0xfffffe003f68b620
+KRW TRANSPORT THROTTLE state=begin pending=4 limit=4 timeout_ms=30000
+KRW TRANSPORT THROTTLE state=done pending=3 limit=4
+2026-12-31 13:13:47.144 DevProbe[553:14503] [JBPROBE] krw: write64_max issued target=0xfffffe003f68b5e0 value=0xfffffe003f68b620 transport=loaded elapsed_ms=1520
+2026-12-31 13:13:47.151 DevProbe[553:14503] [JBPROBE] krw: write64_max begin target=0xfffffe003f68b600 value=0xfffffe003f68b620
+2026-12-31 13:13:47.181 DevProbe[553:14503] [JBPROBE] krw: write64_max issued target=0xfffffe003f68b600 value=0xfffffe003f68b620 transport=loaded elapsed_ms=30
+2026-12-31 13:13:47.189 DevProbe[553:14503] [JBPROBE] krw: write64_max begin target=0xfffffe003f68b608 value=0xfffffe003f68b628
+2026-12-31 13:13:47.216 DevProbe[553:14503] [JBPROBE] krw: write64_max issued target=0xfffffe003f68b608 value=0xfffffe003f68b628 transport=loaded elapsed_ms=27
+2026-12-31 13:13:47.219 DevProbe[553:14503] [JBPROBE] krw: write64_max begin target=0xfffffe003f68b610 value=0xfffffe003f68b628
+2026-12-31 13:13:47.238 DevProbe[553:14503] [JBPROBE] krw: write64_max issued target=0xfffffe003f68b610 value=0xfffffe003f68b628 transport=loaded elapsed_ms=18
+2026-12-31 13:13:47.242 DevProbe[553:14503] [JBPROBE] krw: write64_max begin target=0xfffffe003f68b620 value=0xfffffe003f68b640
+KRW TRANSPORT THROTTLE state=begin pending=4 limit=4 timeout_ms=30000
+KRW TRANSPORT THROTTLE state=done pending=3 limit=4
+2026-12-31 13:13:48.754 DevProbe[553:14503] [JBPROBE] krw: write64_max issued target=0xfffffe003f68b620 value=0xfffffe003f68b640 transport=loaded elapsed_ms=1511
+2026-12-31 13:13:48.762 DevProbe[553:14503] [JBPROBE] krw: write64_max begin target=0xfffffe003f68b670 value=0x00000000000a0000
+2026-12-31 13:13:48.812 DevProbe[553:14503] [JBPROBE] krw: write64_max issued target=0xfffffe003f68b670 value=0x00000000000a0000 transport=loaded elapsed_ms=50
+2026-12-31 13:13:48.821 DevProbe[553:14503] [JBPROBE] krw: H18_ZERO_REDIRECT READY procedure=0xfffffe003f68b500 vector=0xfffffe003f68b620 descriptor=0xfffffe003f68b640
+2026-12-31 13:13:48.828 DevProbe[553:14503] [JBPROBE] krw: zero64 begin target=0xfffffe003f3d8168
+2026-12-31 13:13:48.864 DevProbe[553:14503] [JBPROBE] krw: zero64 issued target=0xfffffe003f3d8168 transport=post-store-reject elapsed_ms=35
+2026-12-31 13:13:48.870 DevProbe[553:14503] [JBPROBE] krw: write64_max begin target=0xfffffe003f3d8168 value=0xfffffe003f3d8230
+2026-12-31 13:13:48.899 DevProbe[553:14503] [JBPROBE] krw: write64_max issued target=0xfffffe003f3d8168 value=0xfffffe003f3d8230 transport=loaded elapsed_ms=28
+2026-12-31 13:13:48.906 DevProbe[553:14503] [JBPROBE] krw: bootstrap_write64 composed disposable=0xfffffe003f3d8168 value=0xfffffe003f3d8230
+2026-12-31 13:13:50.117 DevProbe[553:14503] [JBPROBE] krw: write64_exact settle_ms=1200 route=h18_zero_max
+2026-12-31 13:13:50.122 DevProbe[553:14503] [JBPROBE] krw: write64_exact PASS target=0xfffffe003f3d8168 value=0xfffffe003f3d8230 route=h18_zero_max transient_target_zero=1 total_ms=4572
+2026-12-31 13:13:50.124 DevProbe[553:14503] [JBPROBE] krw: KBULK ADOPT primary=0xfffffdf15f5c8080 expected=0xfffffe003f4d92cc
+2026-12-31 13:13:50.129 DevProbe[553:14503] [JBPROBE] krw: KBULK ACK_READY control=0xfffffe003f3d8150 data=0xfffffe003f4d91d0 observes=0xfffffe003f3d8230 flavor=5 count=12
+2026-12-31 13:13:50.133 DevProbe[553:14503] [JBPROBE] krw: write64_max begin target=0xfffffe003f3d8218 value=0xffffffffffffffff
+2026-12-31 13:13:50.155 DevProbe[553:14503] [JBPROBE] krw: write64_max issued target=0xfffffe003f3d8218 value=0xffffffffffffffff transport=loaded elapsed_ms=22
+2026-12-31 13:13:50.158 DevProbe[553:14503] [JBPROBE] krw: write64_max begin target=0xfffffe003f3d8220 value=0x0000000000000100
+KRW TRANSPORT THROTTLE state=begin pending=4 limit=4 timeout_ms=30000
+KRW TRANSPORT THROTTLE state=done pending=3 limit=4
+2026-12-31 13:13:50.386 DevProbe[553:14503] [JBPROBE] krw: write64_max issued target=0xfffffe003f3d8220 value=0x0000000000000100 transport=loaded elapsed_ms=227
+2026-12-31 13:13:50.395 DevProbe[553:14503] [JBPROBE] krw: KBULK BEGIN control=0xfffffe003f3d8218 data=0xfffffdf15f5c8080 flavor=3 count=4 window=0x10 ack=1
+2026-12-31 13:13:50.402 DevProbe[553:14503] [JBPROBE] krw: KRW_API bulk_session_begin PASS elapsed_ms=4908
+2026-12-31 13:13:50.518 DevProbe[553:14503] [JBPROBE] ROOT delta=0xfffffceff1e9c000 vm_pages=[0x100161c8000,0x102e2104000)
+2026-12-31 13:13:50.522 DevProbe[553:14503] [JBPROBE] APERT[0] va=0xfffffe003bae97a0 ok=1 val=0xfffffdf000000000 minusDelta=0x1000e164000
+2026-12-31 13:13:50.528 DevProbe[553:14503] [JBPROBE] APERT[1] va=0xfffffe003bae8e18 ok=1 val=0xfffffe0012a4c000 minusDelta=0x11020bb0000
+2026-12-31 13:13:50.531 DevProbe[553:14503] [JBPROBE] APERT[2] va=0xfffffe003bb28c70 ok=1 val=0xfffffe005ee04000 minusDelta=0x1106cf68000
+2026-12-31 13:13:50.537 DevProbe[553:14503] [JBPROBE] APERT[3] va=0xfffffe003bae8e10 ok=1 val=0xfffffe005ee04000 minusDelta=0x1106cf68000
+2026-12-31 13:13:50.607 DevProbe[553:14503] [JBPROBE] pre-ramp held=1024MB
+2026-12-31 13:13:50.746 DevProbe[553:14503] [JBPROBE] ATT0 ANCHORED slot=8 root=0x10027934000 beforeD0=000000006d72c000 nowD0=0008010027934001
+2026-12-31 13:13:50.746 DevProbe[553:14503] [JBPROBE]   V0 gva=0x10000080000 pa=0x101ae974000
+2026-12-31 13:13:50.746 DevProbe[553:14503] [JBPROBE]   V1 gva=0x10000088000 pa=0x1002368c000
+2026-12-31 13:13:50.746 DevProbe[553:14503] [JBPROBE]   V2 gva=0x10000090000 pa=0x101679ac000
+2026-12-31 13:13:50.746 DevProbe[553:14503] [JBPROBE]   V3 gva=0x10000098000 pa=0x101679b0000
+2026-12-31 13:13:50.746 DevProbe[553:14503] [JBPROBE] detachBacking responds=1
+2026-12-31 13:13:50.746 DevProbe[553:14503] [JBPROBE] === PHASE4_RECON t0 ===
+2026-12-31 13:13:50.759 DevProbe[553:14503] [JBPROBE] META t0        t=2992 pa=0x101ae974000 qs=14 qsHi=8 wire=1 fl=0x8 ok=1 raw5=1000d100088e0001
+2026-12-31 13:13:50.774 DevProbe[553:14503] [JBPROBE] PG t0       V0 t=2992 pg=0xfffffe0062e11e40 ok=1 q0=0000000000000000 q1=0000000000000000 q2=485880a0485880a0 q3=485880a0018a31d6 q4=0000000000000000 q5=1000d100088e0001 q6=db3ffdf155ceba07 q7=018a390e525210c0
+2026-12-31 13:13:50.789 DevProbe[553:14503] [JBPROBE] META t0        t=2992 pa=0x1002368c000 qs=14 qsHi=8 wire=1 fl=0x8 ok=1 raw5=1000d100088e0001
+2026-12-31 13:13:50.804 DevProbe[553:14503] [JBPROBE] PG t0       V1 t=2993 pg=0xfffffe006155efc0 ok=1 q0=0000000000000000 q1=0000000000000000 q2=485aa5c8485aa5c8 q3=485aa5c801856925 q4=0000000000000000 q5=1000d100088e0001 q6=db3ffdf155ceba0f q7=018830fc070710c0
+2026-12-31 13:13:50.816 DevProbe[553:14503] [JBPROBE] META t0        t=2993 pa=0x101679ac000 qs=14 qsHi=8 wire=1 fl=0x8 ok=1 raw5=1000d100088e0001
+2026-12-31 13:13:50.831 DevProbe[553:14503] [JBPROBE] PG t0       V2 t=2993 pg=0xfffffe00629a21c0 ok=1 q0=0000000000000000 q1=0000000000000000 q2=485aa5f0485aa5f0 q3=485aa5f0018857fb q4=0000000000000000 q5=1000d100088e0001 q6=db3ffdf155ceba17 q7=018658c2191910c0
+2026-12-31 13:13:50.844 DevProbe[553:14503] [JBPROBE] META t0        t=2994 pa=0x101679b0000 qs=14 qsHi=8 wire=1 fl=0x8 ok=1 raw5=1000d100088e0001
+2026-12-31 13:13:50.858 DevProbe[553:14503] [JBPROBE] PG t0       V3 t=2994 pg=0xfffffe00629a2200 ok=1 q0=0000000000000000 q1=0000000000000000 q2=485aa5f4485aa5f4 q3=485aa5f400000000 q4=0000000000000000 q5=1000d100088e0001 q6=db3ffdf155ceba1f q7=0186808f1a1a10c0
+2026-12-31 13:13:50.871 DevProbe[553:14503] [JBPROBE] META w         t=2994 pa=0x101ae974000 qs=14 qsHi=8 wire=1 fl=0x8 ok=1 raw5=1000d100088e0001
+2026-12-31 13:13:50.902 DevProbe[553:14503] [JBPROBE] META w         t=2995 pa=0x101ae974000 qs=14 qsHi=8 wire=1 fl=0x8 ok=1 raw5=1000d100088e0001
+2026-12-31 13:13:50.922 DevProbe[553:14503] [JBPROBE] META w         t=2996 pa=0x101ae974000 qs=14 qsHi=8 wire=1 fl=0x8 ok=1 raw5=1000d100088e0001
+2026-12-31 13:13:50.944 DevProbe[553:14503] [JBPROBE] META w         t=2996 pa=0x101ae974000 qs=14 qsHi=8 wire=1 fl=0x8 ok=1 raw5=1000d100088e0001
+2026-12-31 13:13:50.967 DevProbe[553:14503] [JBPROBE] META w         t=2997 pa=0x101ae974000 qs=14 qsHi=8 wire=1 fl=0x8 ok=1 raw5=1000d100088e0001
+2026-12-31 13:13:50.989 DevProbe[553:14503] [JBPROBE] META w         t=2997 pa=0x101ae974000 qs=14 qsHi=8 wire=1 fl=0x8 ok=1 raw5=1000d100088e0001
+2026-12-31 13:13:51.011 DevProbe[553:14503] [JBPROBE] META w         t=2998 pa=0x101ae974000 qs=14 qsHi=8 wire=1 fl=0x8 ok=1 raw5=1000d100088e0001
+2026-12-31 13:13:51.033 DevProbe[553:14503] [JBPROBE] META w         t=2998 pa=0x101ae974000 qs=14 qsHi=8 wire=1 fl=0x8 ok=1 raw5=1000d100088e0001
+2026-12-31 13:13:51.055 DevProbe[553:14503] [JBPROBE] META w         t=2999 pa=0x101ae974000 qs=14 qsHi=8 wire=1 fl=0x8 ok=1 raw5=1000d100088e0001
+2026-12-31 13:13:51.078 DevProbe[553:14503] [JBPROBE] META w         t=2999 pa=0x101ae974000 qs=14 qsHi=8 wire=1 fl=0x8 ok=1 raw5=1000d100088e0001
+2026-12-31 13:13:51.101 DevProbe[553:14503] [JBPROBE] META w         t=3000 pa=0x101ae974000 qs=14 qsHi=8 wire=1 fl=0x8 ok=1 raw5=1000d100088e0001
+2026-12-31 13:13:51.123 DevProbe[553:14503] [JBPROBE] META w         t=3000 pa=0x101ae974000 qs=14 qsHi=8 wire=1 fl=0x8 ok=1 raw5=1000d100088e0001
+2026-12-31 13:13:51.145 DevProbe[553:14503] [JBPROBE] META w         t=3001 pa=0x101ae974000 qs=14 qsHi=8 wire=1 fl=0x8 ok=1 raw5=1000d100088e0001
+2026-12-31 13:13:51.169 DevProbe[553:14503] [JBPROBE] META w         t=3001 pa=0x101ae974000 qs=14 qsHi=8 wire=1 fl=0x8 ok=1 raw5=1000d100088e0001
+2026-12-31 13:13:51.192 DevProbe[553:14503] [JBPROBE] META w         t=3002 pa=0x101ae974000 qs=14 qsHi=8 wire=1 fl=0x8 ok=1 raw5=1000d100088e0001
+2026-12-31 13:13:51.215 DevProbe[553:14503] [JBPROBE] META w         t=3003 pa=0x101ae974000 qs=14 qsHi=8 wire=1 fl=0x8 ok=1 raw5=1000d100088e0001
+2026-12-31 13:13:51.236 DevProbe[553:14503] [JBPROBE] META w         t=3003 pa=0x101ae974000 qs=14 qsHi=8 wire=1 fl=0x8 ok=1 raw5=1000d100088e0001
+2026-12-31 13:13:51.257 DevProbe[553:14503] [JBPROBE] META w         t=3004 pa=0x101ae974000 qs=14 qsHi=8 wire=1 fl=0x8 ok=1 raw5=1000d100088e0001
+2026-12-31 13:13:51.278 DevProbe[553:14503] [JBPROBE] META w         t=3004 pa=0x101ae974000 qs=14 qsHi=8 wire=1 fl=0x8 ok=1 raw5=1000d100088e0001
+2026-12-31 13:13:51.300 DevProbe[553:14503] [JBPROBE] META w         t=3005 pa=0x101ae974000 qs=14 qsHi=8 wire=1 fl=0x8 ok=1 raw5=1000d100088e0001
+2026-12-31 13:13:51.322 DevProbe[553:14503] [JBPROBE] META w         t=3005 pa=0x101ae974000 qs=14 qsHi=8 wire=1 fl=0x8 ok=1 raw5=1000d100088e0001
+2026-12-31 13:13:51.344 DevProbe[553:14503] [JBPROBE] META w         t=3006 pa=0x101ae974000 qs=14 qsHi=8 wire=1 fl=0x8 ok=1 raw5=1000d100088e0001
+2026-12-31 13:13:51.368 DevProbe[553:14503] [JBPROBE] META w         t=3006 pa=0x101ae974000 qs=14 qsHi=8 wire=1 fl=0x8 ok=1 raw5=1000d100088e0001
+2026-12-31 13:13:51.394 DevProbe[553:14503] [JBPROBE] META w         t=3007 pa=0x101ae974000 qs=14 qsHi=8 wire=1 fl=0x8 ok=1 raw5=1000d100088e0001
+2026-12-31 13:13:51.417 DevProbe[553:14503] [JBPROBE] META w         t=3007 pa=0x101ae974000 qs=14 qsHi=8 wire=1 fl=0x8 ok=1 raw5=1000d100088e0001
+2026-12-31 13:13:51.440 DevProbe[553:14503] [JBPROBE] META w         t=3008 pa=0x101ae974000 qs=14 qsHi=8 wire=1 fl=0x8 ok=1 raw5=1000d100088e0001
+2026-12-31 13:13:51.463 DevProbe[553:14503] [JBPROBE] META w         t=3008 pa=0x101ae974000 qs=14 qsHi=8 wire=1 fl=0x8 ok=1 raw5=1000d100088e0001
+2026-12-31 13:13:51.491 DevProbe[553:14503] [JBPROBE] META w         t=3009 pa=0x101ae974000 qs=14 qsHi=8 wire=1 fl=0x8 ok=1 raw5=1000d100088e0001
+2026-12-31 13:13:51.512 DevProbe[553:14503] [JBPROBE] META w         t=3010 pa=0x101ae974000 qs=14 qsHi=8 wire=1 fl=0x8 ok=1 raw5=1000d100088e0001
+2026-12-31 13:13:51.534 DevProbe[553:14503] [JBPROBE] META w         t=3010 pa=0x101ae974000 qs=14 qsHi=8 wire=1 fl=0x8 ok=1 raw5=1000d100088e0001
+2026-12-31 13:13:51.555 DevProbe[553:14503] [JBPROBE] META w         t=3011 pa=0x101ae974000 qs=14 qsHi=8 wire=1 fl=0x8 ok=1 raw5=1000d100088e0001
+2026-12-31 13:13:51.577 DevProbe[553:14503] [JBPROBE] META w         t=3011 pa=0x101ae974000 qs=14 qsHi=8 wire=1 fl=0x8 ok=1 raw5=1000d100088e0001
+2026-12-31 13:13:51.600 DevProbe[553:14503] [JBPROBE] META w         t=3012 pa=0x101ae974000 qs=14 qsHi=8 wire=1 fl=0x8 ok=1 raw5=1000d100088e0001
+2026-12-31 13:13:51.623 DevProbe[553:14503] [JBPROBE] META w         t=3012 pa=0x101ae974000 qs=14 qsHi=8 wire=1 fl=0x8 ok=1 raw5=1000d100088e0001
+2026-12-31 13:13:51.646 DevProbe[553:14503] [JBPROBE] META w         t=3013 pa=0x101ae974000 qs=14 qsHi=8 wire=1 fl=0x8 ok=1 raw5=1000d100088e0001
+2026-12-31 13:13:51.670 DevProbe[553:14503] [JBPROBE] META w         t=3013 pa=0x101ae974000 qs=14 qsHi=8 wire=1 fl=0x8 ok=1 raw5=1000d100088e0001
+2026-12-31 13:13:51.699 DevProbe[553:14503] [JBPROBE] META w         t=3014 pa=0x101ae974000 qs=14 qsHi=8 wire=1 fl=0x8 ok=1 raw5=1000d100088e0001
+2026-12-31 13:13:51.723 DevProbe[553:14503] [JBPROBE] META w         t=3015 pa=0x101ae974000 qs=14 qsHi=8 wire=1 fl=0x8 ok=1 raw5=1000d100088e0001
+2026-12-31 13:13:51.746 DevProbe[553:14503] [JBPROBE] META w         t=3015 pa=0x101ae974000 qs=14 qsHi=8 wire=1 fl=0x8 ok=1 raw5=1000d100088e0001
+2026-12-31 13:13:51.769 DevProbe[553:14503] [JBPROBE] META w         t=3016 pa=0x101ae974000 qs=14 qsHi=8 wire=1 fl=0x8 ok=1 raw5=1000d100088e0001
+2026-12-31 13:13:51.797 DevProbe[553:14503] [JBPROBE] META w         t=3016 pa=0x101ae974000 qs=14 qsHi=8 wire=1 fl=0x8 ok=1 raw5=1000d100088e0001
+2026-12-31 13:13:51.820 DevProbe[553:14503] [JBPROBE] META w         t=3017 pa=0x101ae974000 qs=14 qsHi=8 wire=1 fl=0x8 ok=1 raw5=1000d100088e0001
+2026-12-31 13:13:51.843 DevProbe[553:14503] [JBPROBE] META w         t=3018 pa=0x101ae974000 qs=14 qsHi=8 wire=1 fl=0x8 ok=1 raw5=1000d100088e0001
+2026-12-31 13:13:51.866 DevProbe[553:14503] [JBPROBE] META w         t=3018 pa=0x101ae974000 qs=14 qsHi=8 wire=1 fl=0x8 ok=1 raw5=1000d100088e0001
+2026-12-31 13:13:51.890 DevProbe[553:14503] [JBPROBE] META w         t=3019 pa=0x101ae974000 qs=14 qsHi=8 wire=1 fl=0x8 ok=1 raw5=1000d100088e0001
+2026-12-31 13:13:51.913 DevProbe[553:14503] [JBPROBE] META w         t=3019 pa=0x101ae974000 qs=14 qsHi=8 wire=1 fl=0x8 ok=1 raw5=1000d100088e0001
+2026-12-31 13:13:51.936 DevProbe[553:14503] [JBPROBE] META w         t=3020 pa=0x101ae974000 qs=14 qsHi=8 wire=1 fl=0x8 ok=1 raw5=1000d100088e0001
+2026-12-31 13:13:51.959 DevProbe[553:14503] [JBPROBE] META w         t=3020 pa=0x101ae974000 qs=14 qsHi=8 wire=1 fl=0x8 ok=1 raw5=1000d100088e0001
+2026-12-31 13:13:51.981 DevProbe[553:14503] [JBPROBE] META w         t=3021 pa=0x101ae974000 qs=11 qsHi=8 wire=0 fl=0 ok=1 raw5=1000d100008b0000
+2026-12-31 13:13:51.981 DevProbe[553:14503] [JBPROBE] ### unpinned=1 at t=3021
+2026-12-31 13:13:51.999 DevProbe[553:14503] [JBPROBE] PG unpin    V0 t=3021 pg=0xfffffe0062e11e40 ok=1 q0=018557bf018587a6 q1=0000000000000000 q2=485880a0485880a0 q3=485880a0018a31d6 q4=0000000000000000 q5=1000d100008b0000 q6=db3ffdf155ceba07 q7=018a390e52521080
+2026-12-31 13:13:52.015 DevProbe[553:14503] [JBPROBE] PG unpin    V1 t=3022 pg=0xfffffe006155efc0 ok=1 q0=018a6887018b8479 q1=0000000000000000 q2=485aa5c8485aa5c8 q3=485aa5c801856925 q4=0000000000000000 q5=1000d100008b0000 q6=db3ffdf155ceba0f q7=018830fc07071080
+2026-12-31 13:13:52.029 DevProbe[553:14503] [JBPROBE] PG unpin    V2 t=3022 pg=0xfffffe00629a21c0 ok=1 q0=018a6888018557bf q1=0000000000000000 q2=485aa5f0485aa5f0 q3=485aa5f0018857fb q4=0000000000000000 q5=1000d100008b0000 q6=db3ffdf155ceba17 q7=018658c219191080
+2026-12-31 13:13:52.042 DevProbe[553:14503] [JBPROBE] PG unpin    V3 t=3022 pg=0xfffffe00629a2200 ok=1 q0=0189b75a018a6887 q1=0000000000000000 q2=485aa5f4485aa5f4 q3=485aa5f400000000 q4=0000000000000000 q5=1000d100008b0000 q6=db3ffdf155ceba1f q7=0186808f1a1a1080
+2026-12-31 13:13:52.057 DevProbe[553:14503] [JBPROBE] META pre       t=3023 pa=0x101ae974000 qs=11 qsHi=8 wire=0 fl=0 ok=1 raw5=1000d100008b0000
+2026-12-31 13:13:52.063 DevProbe[553:14503] [JBPROBE] F29 pre   t=3023 qs=11 wire=0 ok=1 type=11 rd=0 wx=1 w0=c0880000000b0000 w1=0000000100000000
+2026-12-31 13:13:52.066 DevProbe[553:14503] [JBPROBE] F29 CAL rootPA=0x1023a6c1800 rfte=0xfffffdf0008d71d0 ok=1 w0=0000000c00290000 w1=0000000000000000 type=41 rd=0 wx=0
+2026-12-31 13:13:52.223 DevProbe[553:14503] [JBPROBE] F29 zeroRef=0 t=3027
+2026-12-31 13:13:52.225 DevProbe[553:14503] [JBPROBE] F29 purge=2 t=3027
+2026-12-31 13:13:52.266 DevProbe[553:14503] [JBPROBE] META f29       t=3028 pa=0x101ae974000 qs=1 qsHi=8 wire=1 fl=0 ok=1 raw5=1000800400810001
+2026-12-31 13:13:52.282 DevProbe[553:14503] [JBPROBE] F29 hit0  t=3028 qs=1 wire=1 ok=1 type=20 rd=1 wx=0 w0=0001000300140000 w1=0000000000000001
+2026-12-31 13:13:52.303 DevProbe[553:14503] [JBPROBE] F29 CONTENT 006001022eb70e43 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000
+2026-12-31 13:13:52.335 DevProbe[553:14503] [JBPROBE] F29 hit1  t=3029 qs=1 wire=1 ok=1 type=20 rd=1 wx=0 w0=0001000300140000 w1=0000000000000001
+2026-12-31 13:13:52.335 DevProbe[553:14503] [JBPROBE] F29 keep  t=3029 qs=1 wire=1 ok=1 type=20 rd=1 wx=0 w0=0001000300140000 w1=0000000000000001
+2026-12-31 13:13:52.354 DevProbe[553:14503] [JBPROBE] F29 KEEP CONTENT 006001022eb70e43 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000
+2026-12-31 13:13:52.354 DevProbe[553:14503] [JBPROBE] F29 last[0]=0x7000000000 cnt=512
+2026-12-31 13:13:52.354 DevProbe[553:14503] [JBPROBE] F29 last[1]=0x7400000000 cnt=512
+2026-12-31 13:13:52.354 DevProbe[553:14503] [JBPROBE] F29 last[2]=0x7800000000 cnt=512
+2026-12-31 13:13:52.354 DevProbe[553:14503] [JBPROBE] F29 last[3]=0x7c00000000 cnt=512
+2026-12-31 13:13:52.354 DevProbe[553:14503] [JBPROBE] F29 last[4]=0 cnt=0
+2026-12-31 13:13:52.354 DevProbe[553:14503] [JBPROBE] F29 last[5]=0 cnt=0
+2026-12-31 13:13:52.362 DevProbe[553:14503] [JBPROBE] F74 typeNow=20 pte0=006001022eb70e43
+2026-12-31 13:13:52.369 DevProbe[553:14503] [JBPROBE] F74 GPUroot=0x10027934000 fte=0xfffffdf00008bba0 ok=1 type=24 rd=2 wx=0
+2026-12-31 13:13:52.374 DevProbe[553:14503] [JBPROBE] F74 GPU_L3=0x1021009c000 fte=0xfffffdf00082d940 ok=1 type=11 rd=0 wx=0
+2026-12-31 13:13:52.378 DevProbe[553:14503] [JBPROBE] F74 GPUleaf=0x70002000005a0 pa=0x200000000
+2026-12-31 13:13:52.384 DevProbe[553:14503] [JBPROBE] F74 write GPUleaf wh=0 new=00070002000005a1
+2026-12-31 13:13:52.384 DevProbe[553:14503] [JBPROBE] F74 readback GPUleaf=00070002000005a1
+2026-12-31 13:13:52.391 DevProbe[553:14503] [JBPROBE] F29 post  t=3031 qs=1 wire=1 ok=1 type=20 rd=1 wx=0 w0=0001000300140000 w1=0000000000000001
+2026-12-31 13:13:52.391 DevProbe[553:14503] [JBPROBE] FORGE29 done
+2026-12-31 13:13:52.391 DevProbe[553:14503] [JBPROBE] STAGE3_UNPIN32 done
+The app terminated with the exit code 0.
