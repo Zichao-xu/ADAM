@@ -1,0 +1,14 @@
+Launched application with app.coconut3627.rainbow5883 bundle identifier.
+Waiting for the application to terminate…
+2026-12-31 13:46:31.636 DevProbe[597:11038] [JBPROBE] SEL11_ABI begin pid=597
+2026-12-31 13:46:31.647 DevProbe[597:11038] [JBPROBE] IOServiceOpen ct=1 kr=0x0 conn=20499
+2026-12-31 13:46:31.648 DevProbe[597:11038] [JBPROBE] sel8 kr=0x0 gva=0x2000000000 cpu=0x104e98000 rid=1
+2026-12-31 13:46:31.648 DevProbe[597:11038] [JBPROBE] sel11 scalarIn{rid,1} scalarOut1: kr=0x0 out=2 cnt=1  <== ACCEPTED
+2026-12-31 13:46:31.648 DevProbe[597:11038] [JBPROBE] sel11 scalarIn{rid,2} scalarOut1: kr=0x0 out=2 cnt=1  <== ACCEPTED
+2026-12-31 13:46:31.648 DevProbe[597:11038] [JBPROBE] sel11 scalarIn{rid,3} scalarOut1: kr=0x0 out=2 cnt=1  <== ACCEPTED
+2026-12-31 13:46:31.648 DevProbe[597:11038] [JBPROBE] sel11 scalarIn{rid,4} scalarOut1: kr=0x0 out=3 cnt=1  <== ACCEPTED
+2026-12-31 13:46:31.648 DevProbe[597:11038] [JBPROBE] sel11 scalarIn{rid,5} scalarOut1: kr=0x0 out=2 cnt=1  <== ACCEPTED
+2026-12-31 13:46:31.648 DevProbe[597:11038] [JBPROBE] sel11 scalarIn{rid,6} scalarOut1: kr=0x0 out=0 cnt=1  <== ACCEPTED
+2026-12-31 13:46:31.648 DevProbe[597:11038] [JBPROBE] sel11 structIn8{rid,5} scalarOut1: kr=0xe00002c2 out=0 cnt=1
+2026-12-31 13:46:31.648 DevProbe[597:11038] [JBPROBE] SEL11_ABI done
+The app terminated with the exit code 0.
