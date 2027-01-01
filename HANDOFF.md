@@ -1,12 +1,13 @@
 # HANDOFF — ADAM 推进现场（恢复会话先读这个）
 
 > 规则：本文件是"当前现场"唯一权威。**每个会话结束前必须更新本文件**（当前状态 / 下一步 / 新结论 / 新负面结论 / 新文件路径 / 新命令）；恢复会话第一步只读本文件即可直接接手，不要翻源码、不要翻会话历史重建现场。
-> 最后更新：2027-01-01 12:05 JST（v78-v82 / run502-533）
+> 最后更新：2027-01-01 13:20 JST（v83-v84 / run534-540）
 
 ## 1. 当前状态（3 行）
 
 - 7 阶段路线：1/2 ✅、3 GPU unpin ✅、4 伪造页被分配器接受 ✅、5 sptm 重类型化 ✅、6 ✅、7.1/7.2/7.3 ✅。**7.4/7.5 ⬜ 唯一目标：可控 PTE 写入 → 任意物理映射 → 持久化。**
 - **F86 最新进展（v78→v82）**：① 设备重启后 ATT 锚定失败（TTBAT 残留 slot 全 valid，rule=3 fallback 选错 slot）→ **重启设备可恢复**。② v81 首次证明「真实 X 被内核消费」：X（qs=3 + q5 改造）被 anon fault 弹出后 → **SPTM VIOLATION_ILLEGAL_TAG_FRAME: sptm_tag_op(sptm.c:4924) - paddr(XPA), page_fte**（run527）→ 真实页消费路径被 SPTM tag_op 拦。③ v78（qs=4 真实页）→ vm_page_queues_remove panic 0xad42894。④ v79/v80/v82（scratch 或 X + spinner/零间隙）→ 干净退出但 HIT=0（槽被重填，X 被别的线程弹走）。
+- **v83/v84（run534/537/540）**：X = 最高地址 clean tail / 高 PA mmap 页 + q5 改造（保留 bit34/bit61 只清 q_state）→ kzero64(+0x38)+kmax64(+0x38,X)+立即 fault → 6 轮 HIT=0（s1=0 或重填值，X 被别的线程弹走）；run540 在 `pre-round=0 fe=500` 后 app 消失（疑似 KRW 传输 wedge 或 SIGBUS）。
 - 核心矛盾不变：`+0x38` 槽被内核重填极快（~5ms）、`kmax64` 慢（~0.6-1s）且只能升（max 语义），scratch 地址低于任何 vm_page 地址永远输；真实页地址高但消费时被 SPTM tag_op / vm_page_queues_remove 拦。
 
 ## 2. 下一步（按序）
