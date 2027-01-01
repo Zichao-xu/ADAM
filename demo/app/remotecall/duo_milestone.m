@@ -766,7 +766,7 @@ static pid_t RCTargetPIDFromArguments(void) {
     NSUInteger index = [arguments indexOfObject:@"--rc-target-pid"];
     if (index == NSNotFound || index + 1 >= arguments.count) return -1;
     NSInteger value = arguments[index + 1].integerValue;
-    return value > 1 && value <= INT32_MAX ? (pid_t)value : -1;
+    return value >= 1 && value <= INT32_MAX ? (pid_t)value : -1;
 }
 
 static unsigned RCThreadIndexFromArguments(void) {

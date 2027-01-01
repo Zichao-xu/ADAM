@@ -1,26 +1,96 @@
 # HANDOFF — ADAM 推进现场（恢复会话先读这个）
 
 > 规则：本文件是"当前现场"唯一权威。**每个会话结束前必须更新本文件**（当前状态 / 下一步 / 新结论 / 新负面结论 / 新文件路径 / 新命令）；恢复会话第一步只读本文件即可直接接手，不要翻源码、不要翻会话历史重建现场。
-> 最后更新：2027-01-01 14:25 JST（v86-v87 / run546-558）
+> 最后更新：2027-01-01 23:50 JST（离线 27.3 patch diff 完成：24A437 **缺 phystokv_reason 检查**（27.3 新增，CVE-2026-145402/145396 族）+ **缺 TLBI verify/Dekker**（27.3 SPTM 新增但 DT 在 d23ap 上 disarm）→ UAT ep10 无 GMMU TLBI 的表面在本机仍开放；v100-v104 乌龙定性：L3 表页实为 type=20 只读，"直接写 PTE"仍死；传统五线全停 → 转非传统出口 ①-⑤；**未开火剩两条：FTE wx 位 / 总线主控 DMA**）
 
 ## 1. 当前状态
 
 - 7 阶段路线：1/2 ✅、3 GPU unpin ✅、4 伪造页被分配器接受 ✅、5 sptm 重类型化 ✅、6 ✅、7.1/7.2/7.3 ✅。**7.4/7.5 ⬜ 唯一目标：可控 PTE 写入 → 任意物理映射 → 持久化。**
-- **F86（vm_page 注入）已走完**：机制全通（槽位/SPTM 检查/写原语），但被三堵墙夹死：
-  1. `+0x38` 槽被内核重填极快（~5ms），`kmax64` 慢（~0.6-1s）且只能升（max 语义）→ 伪造页（scratch，地址低于 vm_pages）永远输；
-  2. 真实页（vm_pages 数组内）地址高但消费时撞不变量：qs=4 未改 q5 → vm_page_queues_remove panic（0xad42894）；qs=3 → SPTM `sptm_tag_op` panic（run527）；munmap 页 → q2 listq packed 链 panic（0xad61278）；
-  3. 唯一不 panic 的 v80（qs=4 + q5 改 q_state=0）也未命中（X 被别的线程弹走）。
-- **v86（第一性原理转向：直接写 PTE）**：绕过 vm_page 注入，直接 `krw_kmax64(vpa[0]+delta+eidx*8, newPte)` 写 L3 表 PTE → **panic "Unexpected fault in kernel physical aperture"**（pc unslid 0x8c499ac = 内核 max-store 代码，far = 写的地址，x8=x9=newPte）→ **delta 窗口（0xfffffdf...）可读不可写**：kmax64 的 max-store 由内核代码在 aned 上下文执行，做 aperture 校验。
-- **v87**：尝试找 L3 页的内核合法 VA 别名（直映候选 `0xfffffe0000000000 + (PA - pmPaBase)`）→ run555 vpa0 高于 aperture 跳过写；run558 锚定阶段崩（pc 0xb49f178 memcpy，非 v87 逻辑）→ **别名验证尚未拿到干净结果**。
+- **方向 A（写 type=20 页 delta 窗口）确认死路**：run549/550 ESR=`0x9600004f`（WnR=1, DFSC=0xF = L3 写权限故障，far=vpa0+delta+4800），不是 aperture 越界而是 SPTM 把 type=20 页映射成只读。v87 别名验证未完成但已无意义。
+- **方向 2（per-CPU 缓存指针 `S+0x8f8`）已打通到「内核真的 pop 我们的页」**：
+  - 离线 RE 24A437：`0xfffffe000ada6090` = per-CPU PTE 页缓存 pop（`S=[tpidr+0x1b8]`，`S+0x8f8` 缓存页 VA，`S+0x900` 计数）；`0xfffffe000ada5c30` = push/install（把旧缓存页 VA 折算成 PA 填进 `[x1]` 的 PTE bits22..63，新页 x0 成缓存，`+0x900 += w2`）。
+  - **pop 只在 `S+0x900 <= 1` 时触发**（`0xad8fe0c: ldr w8,[S,#0x900]; cmp w8,#1; b.ls 0xad901ec`），调用者 `0xad8fa1c`（13 个调用点，pmap 通用路径）。
+  - **每颗 CPU 的 S 独立**（run570_3：5 颗 CPU 的 S 不同地址，需逐颗 kmax）；`S+0x8f8` 与 `S+0x900` 均可 kmax64 写（`0xfffffe00...` 普通内核数据）；`S+0x900` 用 kzero64+kmax 置 1 成功。
+  - **v88d/v89 实证**（run570_3 / run571_1）：把 `S+0x8f8` 设为自己 mmap 的 type=11 匿名页 P（PVA=P+delta）、`S+0x900` 设 1，多线程 fault 64MB → 内核 pop 真的发生：c2/c3 的 cnt 变成负数（4294967262/4294967171）、P 页被改写（`[0]=00000002b6143a6a [1]=00309da9ec400000`，预填的 2..511 槽保留）、`S+0x8f8` 被内核换成别的值。
+  - **但 P 页 FTE 仍是 `type=11 rd=0 wx=1`**（run571_1），**没有**重类型化为 type=20 → 这条路径是「pmap PTE 页缓存」，不是「L3 页表安装」路径；`0xada5c30(P,P,1)` 只往 P 的第一个 16B 槽写（自指 PTE 形态），不触发 SPTM retype。
+  - 关键前提：**P 必须是可写页（type=11）**——用 type=20 页当 P 会在 pop 的 `str x9,[P,#8]` 处触发 ESR `0x9600004f` 写权限 panic（run565，pc unslid 0xada6104，far=PVA+8）。
+  - P 的 `[+8]`（链指针）必须为 0（否则 pop 会把链算成垃圾值，cnt 变负）；v89 已改为只预填 2..511 槽、0/1 留 0。
 
 ## 2. 下一步（按序）
 
-1. **v87 续：找 L3 页的内核合法 VA 别名**（`0xfffffe00...` 直接映射区）：
-   - 别名成立 → `krw_kmax64(alias + eidx*8, newPte)` 直接写 PTE → **7.4 一步到位**（无竞态、无 SPTM 拦截）。
-   - 需要干净跑一轮（避开 run558 那种锚定阶段崩溃）。
-2. **若别名不成立 → 改打 per-CPU 缓存 PTE 指针**：`S=[tpidr+0x1b8]`，`S+0x8f8` 缓存 PTE 指针、`S+0x900` 计数（F85 发现）。这是 `0xfffffe00...` 正常内核数据，**kmax64 可写** → 改这个指针让内核自己的缺页路径把 PTE 写到我们选的位置（不跟任何线程竞速）。
-3. F86 成功后：同法写任意 PTE → 阶段 7.4/7.5。
-4. rootshell 旁线（积压，独立）：RemoteCall 借 launchd(PID 1) spawn dev 签 sh → 写 ucred → `id`。
+> **⭐ 2027-01-01 17:55 战略 B 判决（v94 / run583_7）**
+>
+> **战略 B 失败**：`thread_policy_set(THREAD_AFFINITY_POLICY, tag=0x101)` rc=0，但 `kzero64(pcpu+0x38)` 后槽 **7~9µs 就被重填**（首轮 3.33ms；40/40 轮，zeroRounds=0；`mach_absolute_time()` 是 24MHz tick，1 tick≈41.7ns，旧稿 150~220ns 是 ticks 误当 ns）。重填是内核全局页分配活动（vm_page 指针来自 vm_pages 数组，非本线程 fault、与绑核无关），窗口从 5ms 实测缩到 ~7-9µs——**kmax（23-35ms 快档）必输**。
+>
+> **当前所有已知路径均被堵**：
+> 1. delta 窗口写（type=20 页表 / type=24 GPU 页表）→ 只读，ESR 0x9600004f。
+> 2. per-CPU 缓存 pop（S+0x8f8）→ 内核真 pop 我们的页，但**不 retype 成 type=20、不安装为 L3 表**（v90/v93）。
+> 3. F86 vm_page 注入 → `+0x38` 槽 7~9µs 重填，max 语义必输；真实页注入撞不变量（qs/tag_op/listq）。
+> 4. 别名候选（0xfffffe0000000000+…）→ 未映射 VA 读即 panic（v92）。
+> 5. GPU 页表 type=24 → 同样只读（run577_6）。
+>
+> **⭐ 2027-01-01 18:40（v95c 实测）**：5 个 per-CPU 页槽全部是热槽（2~8ms 重填，stayedZero=0），无冷槽可注入；战略 B 彻底关闭。
+>
+> **⭐ 2027-01-01（用户：「不要想着用传统路径」）→ 转非传统出口**：四条传统线（delta 直写 / per-CPU 缓存 / F86 注入 / 别名）全停，不再调参。新候选：① 借内核批量建表路径（`0xada652c` + 全局 `[0xfffffe000b89f3e0]` 链，让内核替我们写 PTE，离线先查）；② 数据面（ucred→root、cs_flags/trustcache，不碰 PTE）；③ 改 FTE 的 wx（kmax 只能升正好 0→1）；④ 换总线主控（ISP/USB/Wi-Fi/SEP）；⑤ rootshell 旁线（RemoteCall→launchd→ucred）。
+>
+> **新的第一性原理出口（待评估）**：
+>
+> **A. 找「能写 PTE」的内核代码路径**：`0xada5c30` 是「把页 VA 折算成 PA 填进 PTE 槽」的函数（w2 条）；它的调用者 `0xada652c`（w2=0x3ff）是 L3 表批量初始化。若能让内核在**正常分配 L3 表**时把我们的页当新表（不是走 pop，而是走「pmap_alloc_pt 拿页 → 填 0x3ff 槽 → 挂父表」），SPTM 会 retype 它。关键：找到 pmap_alloc_pt 从哪个槽拿页（vm_page_alloc 的 +0x38 槽 7~9µs 重填 → 唯一可能是别的槽/别的路径）。
+>
+> **B. 已判决（战略 B 失败，不再投入）**：v94 的 refill 值是 `0xfffffe007b68f480` 等 vm_page 指针。**谁在 7~9µs 内重填？** v94 期间已无任何 worker/fault，仍 40/40 轮被重填 → 内核全局 per-CPU 页缓存活动，不可控。
+>
+> **C. rootshell 旁线（独立，不依赖以上）**：RemoteCall 借 launchd(PID 1) spawn dev 签 sh → 写 ucred → `id`。
+>
+> **D. 回到 PT_LANDED 的 retype 条件**：vpa[0] 变 type=20 的路径是「vm_page_alloc → pmap 分配 L3 表 → sptm_retype」。若找到 sptm_retype 的 XNU 调用点（sys #0,c9 之外），也许能直接调用它把我们的页 retype 成 type=20。
+
+1. ~~B（静机实验）~~：已由 v94 判决（无 worker 仍 7~9µs 重填，内核全局活动，不可控）→ **放弃**。
+2. ~~A：离线找 pmap_alloc_pt 的页来源~~：已由 v97/v98/v99 离线+真机闭环 —— 0xad90814（新 L3 分配）→ 0xada59a4（thread->0xc8|=4 → vm_page_alloc 弹 +0x38 单槽）→ 0xb47b460 sptm_retype(pa,0xb,0x14/0x15/0x22)。**+0x38 槽 2~8ms 重填（v95c），kmax 23-35ms 必输** → 此路关闭。
+3. ~~C：rootshell 旁线~~：v105（run604/605）已试 —— launchd(PID 1) 对 EXC_GUARD 注入 60s 无响应（MACH_SEND_TIMED_OUT）→ launchd 路线关闭；dtdeviceinfod spawn 被 Sandbox execve hook SIGKILL（旧结论）。
+4. ~~D：sptm_retype 调用点~~：v97 已找到（`0xb47b460`，x16=1 包装；pmap 调用点 `0xad90dc0`）；但调用它需要内核代码执行，非 app 可达。
+5. **剩余未开火（只有两条，其余全关）**：
+   - **FTE wx 位**：type=20 页 FTE `wx=0`（run70: w1=0x0000000000000001）。FTE 表本身在 `0xfffffdf...`（delta 窗口）→ KRW 写会撞 aperture（v86 已证）→ 只能靠 kmax 语义或内核自己写。**未验证：FTE 表是否有内核合法 VA 别名（0xfffffe00…）可 kmax**（v87 只试了 L3 页，没试 FTE 表页；v92 试了 6 个候选全 panic）。
+   - **总线主控 DMA**：ISP/USB/Wi-Fi/SEP 中找不走 EL1 页表、能写任意 PA 的主控（按 OkemoVail 教训：先查 AGX/RTKit 命令路径有没有"写页表槽位"的 GPU writer —— GPU 侧写不受 SPTM EL1 写保护约束，run527 tag_op 是否拦 GPU 写未验证）。
+
+> **⭐⭐ 2027-01-01 18:47 外部情报综合（用户指令，权重同战略三条）——历史成功 SPTM bypass 的共性公式**
+>
+> 泛化核实（多源交叉：The Apple Wiki PPL/SPTM Bypasses 索引、onejailbreak.com、iphoneplay.cn、OkemoVail/slop27 `research/public-sptm-disclosures.md`）确认：**全世界公开的完整 SPTM bypass 只有三个，全部走 GPU/侧翼路径，没有一个是正面攻 CPU 侧 SPTM 的**：
+> 1. **Rocket/Titan**（CVE-2024-23296，A14-A17，iOS 16.1-17.4b3）：GPU 协处理器（RTKit）信任边界失败——借 GPU 侧内存操作绕过应用处理器页保护。
+> 2. **Momentarius**（A12/A13，iOS 17-27 公开完整链 Slopamine = Terminus+Momentarius，Revealer 团队 2026-12-16 演示）：**GPU 物理内存通路改写页表映射**。A14+ 官方明确无解（@0xjohnny 原话），T8150 属无解区——我们的战场就是公开前沿。
+> 3. CVE-2026-145396/145402（Secure Exclaves，27.3 修复）：内核代码执行后绕过内存保护，归因未公开，同属 post-kernel 保护边界类。
+>
+> **共性公式（三条，全部与我们的既有资产吻合）**：
+> a. **入场全走 GPU/UAT 侧**——SPTM 管两套页表（CPU 侧 L3 + GPU 侧 type=24 XNU_IOMMU），成功者都从 GPU 侧进入，借 RTKit 独立 trust domain。我们已有：Phase 3 GPU unpin ✅、run527 tag_op 坐标（sptm.c:4924）、type=24 页 rd=wx=0（=recycle 合格）。
+> b. **让 SPTM 自己犯错，不伪造合法状态**——6 条死路的共同死因正是"伪造合法 vm_page/PTE 全被不变量拦"。改问法：不造 SPTM 愿意收的页，而是**让 GPU 侧的写入者在 SPTM 校验缺口里替我们写**（OkemoVail 教训：只扫不写不行，他自己提过 "an in-flight GPU writer we dropped"）。
+> c. **骑页类型转换的天然窗口**——Rocket 用 hibernate/resume 切换窗；OkemoVail 标定 **FTE+6 lifetime across MTLBuffer dealloc**（GPU buffer 释放期页类型转换窗口，参数已实测：free 可压到 69-105MB 不触发 jetsam）。我们可复用：GPU unpin 已通 = 我们能制造页的 GPU→CPU 转换事件。
+>
+> **落到行动**：路线 A（pmap_alloc_pt）升级为「GPU 侧写入者」主攻——离线逆向优先级：① AGX/RTKit 命令路径中**写页表槽位的指令**（GPU writer 在哪、写哪个 PA）；② type=24 页在 MTLBuffer dealloc 期的 FTE 状态机（+6 窗口在 T8150 是否存在）；③ run527 的 tag_op 校验在 GPU writer 写入时是否同样触发（若 GPU 写绕过 tag_op，即是缺口）。外部参考仓库：`OkemoVail/slop27`（research/ 目录 20+ 份文档，p438 攻击方案全稿、p439 压力参数）、`OkemoVail` 引用的 `dunkeyyfong/ios27-sptm-agx-uat-race`。注意：OkemoVail 未见成功实机写入，其 F26 "PT_LANDED never receipted on T8150" 是二手推断（RECONSTRUCTION-FROM-PUBLIC-PATCH，无实机证据链），不得据此修改我们已实测的结论。
+
+> **⭐⭐⭐ 2027-01-01 21:45 战略转向（用户决策：轰击取代狙击）+ CVE-2026-145396/145402 精确核实**
+>
+> **A. 实验模式改造（第一优先）**：用户判定 583 轮的"一轮一假设"串行模式效率过低，改为**轰击模式**：
+> 1. **sweep 化探针**：F86 增加 sweep 参数化模式（env 传参数组），一次 app 启动跑完「槽位 × 注入页型 × 时序 × 压力」参数网格（参照 v95 一次扫 4 槽的先例，目标单轮 30-60 组合），日志按矩阵行输出。**这是最大提速点，583 轮的量 sweep 化后约 30 轮可覆盖。**
+> 2. **离线并行轰击**：pmap_alloc_pt 页来源 / GPU writer 位置 / sptm_retype 调用点三个静态逆向问题，改用 5-10 个并行子代理各领一条函数链同时分析，产出汇成地图。
+> 3. **硬件层（用户已口头同意考虑购买）**：第二台 iPhone Air（¥8999 起）作 panic 专用机，消除每 panic 5-10 分钟的重启停机；理想配置加一台纯压力机（持续制造 69-105MB band 而不干扰主实验）。
+>
+> **B. CVE-2026-145396/145402 精确核实（重要新情报）**：多源（阿里云 AVD、VulDB、Apple 官方 150186）确认：
+> - **受影响版本明确包含 iOS 27.0-27.2.x（即我们的 24A437）**，27.3/26.7.4 修复。**我们的设备在受影响窗口内**。
+> - CVE-2026-145396 = **整数溢出**（CWE-190，Secure Exclaves 组件输入未校验）——溢出计算进入内核内存保护逻辑前未拦截 → **破坏内存保护边界**。
+> - CVE-2026-145402 = **内存越界**（Secure Exclaves 访问 buffer 边界错误）。
+> - 利用前提 = 已有内核代码执行（✅ 我们有 KRW）→ **这两个 CVE 就是"KRW 之后如何绕过内核内存保护"的官方确认答案，且打的就是我们 7.4 卡住的那堵墙**。
+> - **行动**：离线逆向新增最高优先级——在 24A437 内核cache/SPTM 二进制里定位 Secure Exclaves 组件的整数溢出点（CVE-2026-145396）与越界点（CVE-2026-145402）。27.3 修复 patch 已可 diff（公开版本对照），静态可定位。若复现成功，7.4 不需要找 L3 表来源——直接用官方承认的保护边界缺陷。Apple 官方文档（support.apple.com/150186）确认两 CVE 均在 Secure Exclaves 组件、由改进输入验证/内存处理修复。
+> - 另注意同批 CVE-2026-145421（Secure Exclaves 权限提升，CVSS 8.5）同样在我们设备受影响窗口内。
+>
+> **⭐⭐ 2027-01-01 23:50 离线 27.3 patch diff 结果（CVE patch diff 这条未开火已打完，结论如下）**
+>
+> 方法：CDN range-fetch 27.3 (24C69) IPSW 的 zip64 目录 → 远程抽 `kernelcache.release.d23`（LZFSE 解码）+ `Firmware/sptm.t8150.release.im4p`（SPTM-820.60.12，1,327,136 B）+ `DeviceTree.d23ap.im4p`；与本地 24A437（kernelcache / SPTM-820.0.22 / DeviceTree.d23ap）做字符串+函数级 diff。产物在 `/tmp/kc273/`（`k273/com.apple.kernel`、`sptm273.bin`、`dt273.bin`）。
+>
+> 1. **kernel 24A437→27.3**：新增 784 条字符串。核心新检查 = **`phystokv_reason` 强制**（`phystokv_reason: illegal phys->kv translation of pa=0x%llx (reasons=0x%b)` / `invalid reasons` / boot arg `phystokv_reason_enforce` / `REASON_PMAP_MEMORY, REASON_EXCLAVES_MEMORY, REASON_DEVICE_MEMORY, REASON_EARLY_BOOT, REASON_KASAN_SHADOW, REASON_KDP, REASON_HIBERNATE, REASON_BOOT_OBJECT, REASON_RO_ZONE, REASON_DEBUG_ONLY`）。函数 `0xfffffe000ae394c8`（27.3，142 个调用者；强制级别全局 `0xfffffe0007e14f8c` 初值=2），**24A437 完全没有这些字符串/函数** → 27.3 才加的 phys→kv 翻译理由校验（CVE-2026-145402/145396 族的 kernel 侧修复）。其余：`exclaves_ctx.c`、xnuproxy scid 16 位化（`c->scid <= UINT16_MAX`）、`ctx->scid == scid`、IOExclaveLPW 等（与 duper-cves AI 报告一致）。
+> 2. **SPTM 27.0→27.3**：+54/-19 字符串。27.3 新增 **UAT Dekker gate**（`uat_dekkerlock_lock`/`uat_dekker_gate_lock`，timeout 日志）、**`verify-gmmu-tlbis-at-sync` + `gmmu-tlbi-verification-reg/bit`**（TLBI 完成校验）、**`iommu_read_refcnt > read_refcnt` 检查**（`xnu_generic_retype_out` 新增 `iommu_read_refcnt` 字段）、`sptm_remap_region_rnx`/`sptm_prepare_region_for_remapping`/`SPTM_FUNCTIONID_REMAP_REGION_RNX`、`enforce_no_hib_latch`、`sptm_is_iuou_or_iuos_device`。**`sptm_uat_set_ctx_id` (ep10) 在 27.3 仍无任何 GMMU TLBI/Dekker**（与 slop27 对 27.3.1 的结论一致）。
+> 3. **DeviceTree 24A437 vs 27.3（d23ap）**：两版都 **有** `issue-gmmu-tlbis-at-retype=1`、`agx-address-space-mgmt-mode=1`、`uat-enforce-gpu-carveout`；两版都 **没有** `verify-gmmu-tlbis-at-sync` / `gmmu-tlbi-verification-*` → 27.2/27.3 的 TLBI 校验修复在本机 DT 上 disarm；ep11 的 fire-and-forget TLBI（F4 broken oracle）在本机仍是未校验的。
+> 4. **对本机的直接含义**：24A437 同时缺 ①phystokv_reason 强制 ②TLBI verify/Dekker → 官方 27.3 修的这两块在 24A437 都是敞开的；但两者都是 kernel/SPTM 内部调用面（phystokv 的 142 个调用者全是 pmap/物理映射内部），**没有一个是 app 可达入口**，与 duper-cves 的 "no app-reachable entry" 结论一致。→ CVE patch diff 这条线索**到此结案：可解释 27.3 修了什么，但不能直接变成 7.4 的可控 PTE 写入**。剩余未开火：**FTE wx 位 / 总线主控 DMA**。
+> 5. **顺带核清**：`docs/evidence/2026-12-30-ctx-race` 的 GMMU 页表 walk/PT_LANDED 路线（RETYPE27-32）已全部判死（unmap-first-then-reclaim、+9GiB 孔径、detachBacking bytesNoCopy 落 +10.2GiB），不要回头重做。
+
+> **⚠️ 说明**：HANDOFF 此前的 `v100-v104` 块（§6 尾部）已定性：XNU 是 3 级页表，lvl1 的 L2 表页才是 L3 表页（type=20），v100-v102 的"突破"是 walk 层级误判已撤回；v104 证实 L3 表页 type=20 delta 只读。
 
 ## 3. 构建 / 签名 / 安装 / 运行 流水线（已验证）
 
@@ -110,6 +180,76 @@ guard:     DEVICECTL_CHILD_ALIAS_MAX_PA=10300000000
 - **+0x38 槽被内核重填极快（~5ms）**：kzero64(+0x38) 后紧接着 RawRead 读到的 s0 已非 0（run448 s0=0xfffffe005fbc5240）。kmax64 是慢事务（~0.6-1s），期间槽值会被重填成 vm_page 指针（通常高于 scratch 与多数页），max 语义下写不进去；run463 s1=0 但 PTE PA≠bestPA。
 - **kmax64 后若在 fault 前插入 PLog/RawRead，槽会被重填**（run442 s1==scratch 但 PTE 指向普通页）→ fault 必须紧跟 kmax 返回。
 - **aned 延迟 unload panic**：不调 krw_transport_quiesce 时，kmax 后 ~24s aned 在 memcpy(0x3fe0, bad MTE-tagged ptr) 处内核 data abort（pc unslid 0xb49f11c，run435/436）；调用 quiesce(5000) 后干净退出（run442/448）。
+- **type=20 页的 delta 窗口只能读不能写**：run549/550 ESR `0x9600004f` = 写权限故障（不是 aperture）；run565 用 type=20 页作 per-CPU 缓存 P 也在 pop 清链 `str x9,[P,#8]` 处 panic（pc unslid 0xada6104）。
+- **per-CPU 缓存 pop（0xada6090）/push（0xada5c30）不是 L3 页表安装路径**：run571_1 实证 P 被 pop 后 FTE 仍 `type=11 rd=0 wx=1`，未 retype 成 type=20；页内只被写 `[0]/[1]`（packed 值），不是 512 条 PTE。
+- **`S+0x900 <= 1` 才走 pop**（0xad8fe0c）；cnt 正常是 100~1800，不先清零不会触发。
+- **v89 的 P 页 FTE 观察**：pop 后 wx 变 1（rd=0），说明内核把它当「可写缓存页」引用，但没登记为页表。
+- **F84 的 l3type 实际是 24（XNU_IOMMU），不是 11**（run562_1 日志 `l3type=24 rd=5 wx=0`）；F84 本身 gpuWrote=0 未成功。
+
+- **v88/v89 完整判决（run563-571）**：
+  - F85PTE（run563）：per-CPU 缓存页（`S+0x8f8` 指向的页）FTE 全是 `type=11 rd=0 wx=0`（空闲数据页），不是页表页。
+  - v88b（run565）：把 type=20 页（vpa[0]）设为缓存 P → panic（pc unslid 0xada6104 = pop 里 `str x9,[P,#8]` 清链，ESR 0x9600004f 写权限，far=PVA+8）。**P 必须是可写页（type=11）**。
+  - v88c（run566_2/3）：P=自映射匿名页（type=11），仅设 1 颗 CPU 的 `S+0x8f8` + cnt=1 → fault 后 `changed=0`（fault 线程不在那颗 CPU 上，或 pop 条件未满足）。
+  - v88d（run570_3）：对全部 5 颗 CPU 的 `S+0x8f8` kmax 到 PVA、`S+0x900` kzero+kmax 到 1，多线程 fault 64MB → **内核真的 pop 了**：c2/c3 的 cnt 变负（4294967262/4294967171，说明 pop 循环把链走穿）、P 页被改写、`S+0x8f8` 被内核换成别的值。
+  - v89（run571_1）：P 槽 0/1 留 0、预填 2..511 为 PTE 模板（指向 vpa[0] PA）；fault 后 P 内容 `[0]=00000002b6143a6a [1]=00309da9ec400000`（预填 2..511 保留），**P FTE = type=11 rd=0 wx=1**（未 retype 为 type=20）→ **per-CPU 缓存 pop/push（0xada6090/0xada5c30）不是 L3 页表安装路径，不调 sptm_retype**。
+  - 每颗 CPU 的 S 独立（run570_3 五颗 S 地址不同）；`S+0x900` 是 u32 计数（`ldr w8,[S,#0x900]`），pop 时 `-1`，push 时 `+w2`。
+  - pop 触发条件：`0xad8fe0c: ldr w8,[S,#0x900]; cmp w8,#1; b.ls 0xad901ec`（cnt<=1 才走 pop 循环）。
+  - SPTM 调用通过 `sys #0,c9,cX,#n` 指令（如 `0xad8f15c` 等，共 101 处）；sptm_retype 的调用点尚未定位。
+
+- **pop 返回值语义（v89 离线）**：`0xada6090` 返回 x21 = 1 或 2（`0xada6358: and w0,w21,#1; bl 0xada66c4; cmp w0,#0; mov w8,#1; cinc w8,w8,ne`）→ 1=重试，2=成功。`0xad90234` 在 pop 返回 2 且 w20==1 时调 `0xada5c30(P,P,1)` 后走 `0xad904e4`（w8=6 存 sp+0x44）→ `0xad9052c: bl 0xad914dc`（锁/引用管理）结束——**pop 返回 2 后没有「安装进父表」的动作**。
+- **`0xada5c30` 的另一个调用点 `0xada652c`（x1=x19, w2=0x3ff）是 L3 表批量初始化路径**（`0xada64a4..0xada6544`：从全局 `[0xfffffe000b89f3e0]` 取页、沿链走 0x3ff 步、`0xada5c30(x0=next, x1=x19, w2=0x3ff)` 填 1023 槽）——说明 `0xada5c30` 确实是「往 L3 表填 PTE」的函数，但 v89 的 `0xada5c30(P,P,1)` 并未让 SPTM retype P。
+- **SPTM 调用约定**：内核通过 `sys #0,c9,cX,#n` 调 SPTM（共 10 处：`0xad8f15c/1ac/1c4/1d0/1e8/1fc/20c/220/230` + `0xada37d0`）；无 hvc/smc。`sptm_retype` 的 XNU 调用点尚未定位（可能通过 SPTM 函数表间接调用，不在 __TEXT_EXEC 的直接 sys 序列里）。
+- **v89 的 P 页 FTE 变化**：pop 前（mmap 写入后）到 pop 后 FTE 为 `type=11 rd=0 wx=1`（w1=0x0000000100000000）——**wx=1 说明 SPTM 记录了写引用**；PT_LANDED 的 type=20 页是从 `rd=0 wx=0` 的空闲页（如 per-CPU 缓存页原状态）被内核分配为页表时 retype 的。**假设：只有 rd=0 wx=0 的干净页才能被 SPTM retype 成 type=20**（未验证）。
+- **v90（已写好并编译通过，待设备恢复后运行）**：`DEVICECTL_CHILD_F86=1 DEVICECTL_CHILD_F86V90=1`。用「另一颗 CPU 的原始缓存页」（FTE type=11 rd=0 wx=0，干净）作 P：读各 CPU 的 S+0x8f8 缓存页 VA 及其 FTE，选 X=cva[0]，找一颗 cva[c] < X 的 CPU 设 `S+0x8f8=X` + `S+0x900=1`，多线程 fault 64MB → 观察 X 的 FTE 是否变成 type=20。若仍不 retype，则 per-CPU 缓存路径彻底关闭。
+- **设备当前 unavailable**（2027-01-01 16:33 起，无线断开/休眠）：`devicectl list devices` 显示 unavailable，需等设备恢复或用户唤醒。
+
+- **v90（run572_2）**：用另一颗 CPU 的原始缓存页（FTE type=11 rd=0 wx=0）作 P 设到 c3 → fault 后 X 的 FTE 仍 type=11 rd=0 wx=0（不 retype），X 内容被改写（非 PTE 形态）。**per-CPU 缓存路径不产生 type=20**。
+- **v91（run573/574/575）**：16GB mmap 失败（NORESERVE 被拒，mp=-1），改 4GB；kzero(S+0x8f8)+kmax 后 back != X（S+0x8f8 被内核 5ms 重填，kmax 慢输）；run574 崩在 aned 延迟卸载（unslid 0xb497178）。v91c（run575_5）fault 128 页后 X 内容被改写但仍 type=11。
+- **GPU 页表（type=24）delta 写也失败**：run577_6（F84_ALLOW24=1）→ F84 走到 `krw_kwrite64_observed(p2+delta+l2b*8, newLeaf)` → panic ESR 0x9600004f（写权限），pc unslid 0x8c418f4，far=0xfffffdf21deac228（delta 窗口）。**type=24 页表页在 delta 窗口同样只读**（与 type=20 一样）。F84 的 `l3type=24` 是 XNU_IOMMU。
+- **v92 别名验证崩溃**：cand=0xfffffe0000000000+(vpa0-pmPaBase) 等 6 个候选，RawRead 读未映射内核 VA → 内核 data abort（aned memcpy，unslid 0xb497178，run579_6/580_7）。**读未映射的候选别名地址会崩，别名思路无法安全验证**；且 physmap 本身就是 delta 窗口（0xfffffdf...），未见第二个内核合法别名。
+- **v93（run581_1）**：v89 的 P 被 pop 后，读 `mp+2*16KB` = 0x7777（fault 写入值），不是预填 PTE 指向的 vpa[0] 内容（006001...）→ **P 没有被安装为 L3 表**（per-CPU 缓存路径彻底证伪：pop 但不 retype、不安装）。
+
+- **v94（run583_7，战略 B 判决）**：`thread_policy_set(THREAD_AFFINITY_POLICY, tag=0x101)` 返回 0（rc=0），但 **`kzero64(pcpu+0x38)` 后槽在 7~9µs 内就被重填**（40 轮: 第一轮 3.33ms，其余 144~223 ticks ≈ 6~9.3µs；zeroRounds=0 refill=40）。**`mach_absolute_time()` 单位是 24MHz tick（1 tick≈41.7ns），旧稿把 ticks 当 ns 报成了 150~220ns**。**与绑核/CPU 无关**（重填来自内核全局页分配活动 vm_pages 数组，非本线程 fault、本轮已无 worker）。**战略 B（空闲核拉宽 +0x38 窗口）失败**——窗口不存在，kmax（23-35ms 快档）在 7~9µs 窗口下数学必输。
+  - 实测 hold_ns 序列（run583_7，单位是 24MHz ticks 不是 ns）：round0=79879 ticks≈3.33ms, round1=223, round2=188, round3=194, ... round39=161 ticks≈6.7µs。
+  - `pinCpu=-1 okpin=0` 的误读澄清：`okpin=0` 是 KERN_SUCCESS（成功），不是失败；历史上 F86CPU=0 时也 rc=0。但 affinity tag 只是调度偏好，不保证绑到指定 CPU，且不影响 +0x38 重填。
+- **战略 B 判决后剩余出口**：方向 2（per-CPU 缓存）已证 pop 可触发但不 retype/不安装（v90/v93）；F86 vm_page 注入三堵墙（+0x38 槽 7~9µs 重填使 max 语义必输）；delta 窗口只读（type=20/24 均只读）；别名不可验证（未映射 VA 读即 panic）。**当前所有已知路径均被堵，需要新的第一性原理出口**（见 §2）。
+
+- **v95（run584-586，五槽重填实测）**：修正 v94 只测 +0x38 的局限，测了全部 5 槽（+0x20/+0x28/+0x30/+0x38/+0x40）的 `kzero64` 后保持时间。v95c（run586_2，3 reps，带 stayedZero 标志）**全部 5 槽稳定在 2~8ms 被重填**（0x20=6.1/8.4/7.7ms，0x28=2.6/2.1/2.1ms，0x30=5.4/6.0/5.5ms，0x38=1.9/2.5/2.3ms，0x40=6.1/5.2/6.0ms；stayedZero 全 0）。v95b（run585_1）曾见 0x38=904ms、0x28=927ms、0x40=320ms 等长保持，但该版有计时 bug（2s 上限按 ticks 算成 83s），不可信；v95c 修正后复测无长保持。
+  - 结论：**5 个 per-CPU 页槽全是热槽，2~8ms 级重填，无冷槽可用**。kmax 快档 23-35ms 仍必输。v94 的「7~9µs」与 v95c 的「2~8ms」差异源于 v94 采样循环在 kzero 后立即读（可能读到异步清零前/后的不同状态），以 v95c 的 stayedZero 口径为准。
+  - 副产物：v95c 的 v0 值（kzero 后立即读到的值）全部非 0（`0xfffffe00698666c0` 等 vm_page 指针），说明 kzero 落地前槽已被内核重填。
+- **SPTM retype 的 XNU 调用点找到了（v97 离线，2027-01-01 晚）**：不是 `sys #0,c9`，而是一套 SPTM 专用调用序列 `0x00201420`（+ `0xd4e00000`），入口在 `0xb47b430..0xb47dc70` 共 50 个包装函数（`mov x16,#0..0x32`，随后 `bl 0xaba8018`（等 SPTM 空闲：`mrs x14,s3_6_c15_c8_0; cmp x14,#0; b.ne 自旋`）→ 特殊指令 → `bl 0xaba8084`）。其中 **`0xb47b460`（x16=1）= sptm_retype(pa, from=0xb, to, flags)**：pmap 调用点 `0xad90dc0`（w1=0xb=11=XNU_DEFAULT，w2=0x14/0x15/0x22=20/21/34，x0=PA）。
+  - 含义：**SPTM 页表页类型（type=20/21/34）的登记确实由 XNU 在「分配新 L3 表」时显式调用完成**；这正是 v89 的 pop 路径（`0xada5c30(P,P,1)`）不 retype 的原因——它没走这条调用。
+- **`0xad90814` = pmap「分配新 L3 表」函数**：`0xada59a4(&out_pa, flag)` → `vm_page_alloc(flag<<1)`（w0=0 或 2 → bit4=0）→ **从 `+0x40` 链（x27）弹 vm_page**（不是 anon fault 用的 `+0x38` 单槽）→ 取 `vm_page->pnum<<14` 得 PA → `0xb47b460(pa,0xb,0x14/0x15,flags)` 调 SPTM retype → 后续挂父表。
+  - **新入口**：注入 `+0x40` 链（F86 v51/v56 run355 曾成功）即可让「新 L3 表分配」拿到我们的页并被 SPTM retype 成 type=20 —— 与 F86 的 `+0x38` 注入不同槽；但 `+0x40` 也是热槽（v95c 2~6ms 重填），max 语义仍需挑更高地址页。
+- **Aperture 校验全局都在 `__DATA_CONST`（maxprot=1，只读）**：`0x7e817a0`/`0x7e80e10`/`0x7e80e18`/`0x7ec0c70` 的 Mach-O 段 `initprot=maxprot=1` → **v96（kmax 抬高 0x7e817a0）必然 panic，未执行已判定不可行**（设备磁盘满也装不上新包，未跑）。
+- **全局 L3 页池 ring（`0xfffffe000b89f3e0` 链头 / `0xfffffe000b89e3d0` 头尾 / `+0x3e8` 计数）在 `__DATA`（`0xfffffe000b718000`，可写）**——与 `__DATA_CONST` 不同，kmax 可写；批量建表路径 `0xada6498..0xada6544` 会沿该链走 0x3ff 步后 `0xada5c30(x0, x19, 0x3ff)` 填 1023 槽。利用它需要构造合法 packed 链（`[页+8]` 高位 = (nextVA-base)>>22 编码），成本高、未验证。
+
+- **v97（run590_5，2027-01-01 19:47）**：读 `pcpu+0x40` 链头 vm_page=`0xfffffe0069502980`（q7=`0x00000000292910c0`，pnum=0），把 q7 高32改成自 mmap 页 P（`0x1013df68000`）的 pnum=`67434458` → `kz=0 kmax=0 back=0404f7da292910c0 match=1`（写成功）→ 64MB fault（4104 页）后 `P FTE type=11 rd=0 wx=1`（**没 retype**）。**原因（离线确认）**：vm_page 在 vm_pages 数组内时 `pnum` 是「算出来的」（`firstPnum + (vp−pagesPtr)>>6`，见 `0xada5a80..0xada5ad4` 分支），**不读 `+0x3c`** → 改 q7 无效；只有数组外（伪造）vm_page 才读 `+0x3c`，但那是 F86 的 max 语义墙。`pagesPtr/pagesEnd/firstPnum` 全局在 `__DATA_CONST`（只读）改不了。
+- **v98（run591_1，2027-01-01 19:57）**：读 `+0x40` 链头 vm_page 的 pnum 对应 PA（`0x1025c3a0000`）FTE：fault 前 `type=11 rd=0 wx=1` → 64MB fault（4104 页）后**仍 `type=11 rd=0 wx=1`** → **链头 vm_page 没被弹/没走 `0xad90814`**。原因：`0xad8fa1c` 两条路——`cnt<=1` → pop per-CPU 缓存（v88d 走这条）；`cnt>1` 正常路径 → `w22==7`（批量 pmap_enter flags）才走 `0xad90814`（新 L3 分配 → `0xada59a4` → `vm_page_alloc(0/2)` → `+0x40` 链 → `0xb47b460` retype）。普通 anon fault 不触发 `0xad90814`。
+- **SPTM retype 调用链（v97/v98 离线补充）**：`0xad90814`（pmap 新 L3 分配，调用者 0xad904c8/0xad95380/0xad9efc0/0xad9f464/0xada1d68）→ `0xada59a4(&pa, flag)` → `vm_page_alloc(flag<<1)`（w0=0/2 → bit4=0 → 弹 `+0x40` 链 x27）→ `ldr w8,[x22+0x3c]`（或数组内算）得 pnum → PA=`pnum<<14` → `0xb47b460(pa, w1=0xb, w2=0x14/0x15/0x22, x3)` = sptm_retype(→type=20/21/34)。
+
+- **v98 验证对象修正（2027-01-01 21:05 离线）**：`0xada59a4`（分配页表页）里 `thread->0xc8 |= 4`（0xada5a14-0xada5a1c），使 `vm_page_alloc` 的 `w19 = w0 | (thread->0xc8 & 4)` **bit4=1** → **弹的是 `+0x38` 单槽（x28），不是 `+0x40` 链（x27）**。所以 v98 读 `+0x40` 链头是错的验证对象；「新 L3 表分配」与 anon fault 数据页**共用同一个 +0x38 单槽**。
+- **`0xad91654`（pmap walk）里也有 `0xb47b460` 调用**（0xad91914-0xad91924）：`x1=w0`（0xad93674 返回的当前 type），`x2=w27`（目标 type）；`if (w27 != w0)` → sptm_retype(pa=x19, from=w0, to=w27)。即 walk 校验页表页 type 时也会调 retype 修正。
+- **`0xad8fa1c` 触发 `0xad90814` 的条件**：`cnt>1` 正常路径 → `0xad91654` walk 返回 `w25==7`（0xad8ff84: cmp w25,#5/b.le；cmp w25,#7/b.ne；→ 0xad904b4 → `0xad90814`）。`w25==7` = 「L3 表缺失需新建」。`0xad90814(x0=pmap, x1=va, w2=flags&1, w3=count)`，w2 bit0 → `vm_page_alloc(0/2)`。
+
+- **v99 系列（run592-596，2027-01-01 20:19-20:30）**：
+  - v99b（run593_1）：读 `+0x38` 槽 vm_page=`0xfffffe005fcefac0`（PA `0x1009be34000`，FTE type=11 rd=0 wx=1），64MB fault 后 **`slot38_after=0 changed=1`**（+0x38 被弹）但 **FTE 仍 type=11** → fault 走的是「anon 数据页分配」路径，不是「新 L3 表分配」。
+  - v99e（run596_2）：`slot38=0` 空 → 回退用 `+0x40` 链头 `0xfffffe006020c2c0`（PA `0x100edab4000`，FTE type=11 rd=0 wx=1）；**mmap 1GB（fm=0x7600000000，l1=768）+ 每 2MB touch（512 页）** 后 **`slot40_after=0xfffffe0061ca4d80 changed=1`**（+0x40 链头被弹）但 **FTE 仍 type=11** → 1GB touch 的 fault 同样走「数据页分配」，没走 `0xad90814`。
+  - **结论**：`0xad91654` walk 没返回 `w25==7` → `0xad90814`（新 L3 分配 + retype + 挂父表）没被触发；普通 fault（无论 64MB 还是 1GB 新区域）走的都是「数据页分配」。
+- **0xad90814 完整流程（v99 离线）**：`0xada59a4(&pa, flag)`（`thread->0xc8 |= 4` → vm_page_alloc w19 bit4=1 → 弹 `+0x38` 单槽；空则弹 `+0x40` 链）→ `0xb47b460(pa, 0xb, 0x14/0x15)` retype → `0xb47b4d8(...)`（x16=3，0xad90f00）挂父表（SPTM 设置页表项）。
+- **`0xad91654`（pmap walk）**：返回值 w25 来自 `0xad936d8`；`w25==7` → `0xad904b4` → `0xad90814`。普通 fault 的 walk 返回值不是 7（v99 系列实证）。
+
+- **v100-v104（2027-01-01 21:05-21:19）—— 一次 walk 层级误判与修正（重要，勿再犯）**：
+  - v100/v101/v102 用「3 级 walk（va>>36, >>25, >>14）」把 lvl=2 的 `e&mask` 当 L3 表页 → 实际那是**叶子 PTE 指向的数据页**（v103 实证：`l3[0]=0x41` 是我们 touch 写的值）。**XNU 是 3 级页表：lvl2 是叶子 PTE**；**真正的 L3 表页 = lvl=1 的 `e&mask`（L2 表页）**。
+  - 因此 v100/v101 的「L3 FTE type=11」= 数据页 FTE（type=11 正常）；v102 的「delta 写成功（kmax=0 after=ffffffffffffffff）」= **数据页（type=11）delta 可写**（无价值，用户态本来可写）。
+  - **v104（run603_1）修正 walk 后**：`l2ent=00000100ef7e8003 l3tab=0x100ef7e8000`；**`L3TAB FTE type=20 rd=1 wx=0 w0=0001000300140000 w1=0000000000000001`**；`l3tab[0..3]=00600101d5ce4a43 0 0 0`（有效 PTE）。→ **普通 anon fault 建的 L3 表页确实是 type=20（SPTM 已登记）**；随后 `kmax64(l3tab+delta+2047*8, ...)` **panic**（try1 EXIT=1，无 v104 done）→ **type=20 页 delta 只读（与 v86 一致）**。
+  - 结论：**7.4「直接写 PTE」仍被 SPTM type=20 只读拦住**；v100-v102 的「突破」是误判，已撤回。
+
+- **v105（run604-605，2027-01-01 21:37-21:47）：rootshell 旁线 —— RemoteCall 到 launchd（PID 1）失败**
+  - 先把 `duo_milestone.m` 的 `RCTargetPIDFromArguments` 从 `value > 1` 改成 `value >= 1`（允许 --rc-target-pid 1）；但 `RCRunDuoRemoteCall` 里 `if (springBoardPID > 1)` 仍是 >1 → `--rc-target-pid 1` 会被当「没指定」→ 默认到 SpringBoard（run604_1: `remote getpid passed=1 remotePID=37`，pid=37=SpringBoard）。
+  - 改走 `--rc-target-name launchd`（RCResolveProcByName 路径）→ 目标确实是 pid=1（`RC DUO TARGET pid=1 proc=0xf5fffe29dc0b2380 task=0xf5fffe29dc0b2ae8 thread=0xfbfffe29dc3b58a0 tro=0xfffffe1775fe6780 ctid=0x9dde0`），注入 AST 已发出（`RC DUO INJECT ast=0x1000 code=0x200001000000f503 state=issued`），但 **60s 内 launchd 没有触发 EXC_GUARD 异常** → `RC DUO FAIL error=SpringBoard EXC_GUARD exception wait failed: 0x10004003`（MACH_SEND_TIMED_OUT）→ `remote getpid passed=0`。
+  - 结论：**launchd 不响应 EXC_GUARD 注入**（task_exc_guard 状态/线程 park 条件不满足）→ 「RemoteCall 到 launchd spawn」这条路堵了；root 守护进程（dtdeviceinfod）spawn 又被 Sandbox execve hook 杀（SIGKILL，旧结论）。
+
 - **app 侧堆损坏风险**：ANE 载体 churn 会损坏 app heap（krw.m 注释 + run371-373 的 SIGABRT/PAC/SIGKILL），长循环/大量 PLog 会加剧；热路径尽量少分配、少日志。
 
 ## 7. 运维备忘
