@@ -1,7 +1,7 @@
 # HANDOFF — ADAM 推进现场（恢复会话先读这个）
 
 > 规则：本文件是"当前现场"唯一权威。**每个会话结束前必须更新本文件**（当前状态 / 下一步 / 新结论 / 新负面结论 / 新文件路径 / 新命令）；恢复会话第一步只读本文件即可直接接手，不要翻源码、不要翻会话历史重建现场。
-> 最后更新：2027-01-02 03:45 JST（v122–v126：GPU stale-GVA 写 type=20 物理闭环否定——GMMU 叶子 PTE=0/TLB 已刷、±256MB 无任何 GVA 映射 type=20 页；获稳定"锁存已知 PA 的 type=20 L3 表页"原语；ucred/label 在 SPTM RO zone 不可写）
+> 最后更新：2027-01-02 04:20 JST（非 GPU DMA 侦察：SPTM 接管全部 IOMMU，普通 DART 查 FTE type 写不进 type=20；MACF policy_list 在 __DATA_CONST 只读段，槽位写原值也 panic ESR 0x9600004f。已启动 3 路离线并行逆向：Exclaves 可达入口 / phystokv 调用链 / DART bypass）
 
 ## 1. 当前状态
 
@@ -92,6 +92,13 @@
      - **KRW 读指针教训**：`proc`/`label` 等指针带 MTE/PAC 高位 tag（如 `0xf6fffe...`），用 `Canon47` 保留 bits59:56 传给 `RawRead` 会导致 KRW 物理窗口地址换算错误并触发 `Unexpected fault in kernel physical aperture` panic（`panic_ucred1.ips`）；读内核指针必须用 `KReadPtr`（内部 `XPACD Strip`）得到干净 `0xfffffe...` VA。
    - 证据归档：`docs/evidence/2027-01-02-gpu-writer/v122_r*.log, v123_*.log, v124_scan.log, v125_pool.log, v126_poolkeep.log, ucred_spawn*.log, panic_ucred1/2.ips`。
    - **下一步可选出口**：① 非 GPU 总线主控 DMA（ISP/USB/Wi-Fi/SEP，找不依赖 GMMU VA 或 DART 映射检查缝隙的物理 DMA 写；现在可用锁存的已知 PA type=20 页直接做靶页验证）；② UAT（User Address Translation）层页表独立验证（`sptm_uat_set_ctx_id` 切换 context 不发 GMMU TLBI；需读 UAT 页表本身而非 GMMU root）；③ 27.3 `phystokv_reason` 142 个调用点做真实可达性/调用链反推（CVE-2026-145402/145396 修的就是物理页转内核 VA 绕过保护，旧"无 app 可达入口"未做调用链验证）。
+
+12. **非 GPU DMA 侦察 + MACF 策略表数据面（2027-01-02 03:45–04:20，离线静态 + 真机验证）**：
+   - **SPTM 统一接管全部 IOMMU**：24A437 SPTM 二进制字符串含 `IOMMU_ID_SHART/SART/NVME/UAT/DART_T8020/DART_T8110/DART_T6000/CPUTRACE/DART_GEN3` 与 `register_sptm_iommu_dispatch_table`、`register_sptm_iommu`（`iommu_init_driver`）——SART、NVMe、DART、UAT 全部在 SPTM 内注册 XNU dispatch table。T8110 DART 映射时有 SPTM 违规检查 **`VIOLATION_T8110_DART_INVALID_FTE_TYPE`** → 普通 DMA 映射不能把 `type=20` 页映射给 DMA 写，IOVA 也经 DART 页表翻译（USB XDCI 的 TRB 地址来自 `IODMACommand` 生成的 IOVM segment，不是裸物理地址）。
+   - **DART `bypass` 属性初步排查**：DT（24A437）`dart-ane` 有 `bypass-10`、`bypass-13`，`dart-isp` 有 `bypass-15`，`dart-apcie0/1` 有 `bypass-16`、`bypass-18`（属性值均为空 `null`）。`AppleT8110DART` 中属性存在置 SID init 结构（步长 `0x70`）`+0x28` byte=1，长度==8 才把值存入 `+0x18`（bypass 地址）。硬件自检 `0x9792fc4` 报 `"full bypass mode not supported and bypass-%d property does not specify a bypass address"`，空值 bypass 非直接可用物理直通窗口。`PCIe PIODMA`（`apcie-piodma-sid=17`）不在 bypass 列表内。
+   - **MACF `policy_list` 数据面关闭**：`mac_policy_register`（unslid `0xfffffe000b450d2c`）使用 `__DATA_CONST` 中的全局数组（指针全局 `0xfffffe0007efced0+slide`，计数 `+0xec0`），元素为深拷贝的 `mac_policy` 结构（`+0` 名称字符串、`+0x20` ops 表、`+0x38` flags/active bit0），当前 4 项 `[0]AppleImage4 [1]AKSAnalytics [2]AMFI [3]Sandbox`。真机把 Sandbox 槽位（`arrPtr+0x18`）用 `krw_kwrite64_exact` **写原值**即 panic：`esr=0x9600004f`（写权限 fault）、`far=slotAddr`（`docs/evidence/2027-01-02-gpu-writer/panic_macoff.ips`）—— **`policy_list` 数组在 `__DATA_CONST` 只读段（boot 后 SPTM 锁 RO）**，改 MACF 策略表路线关闭。
+   - **27.3 Exclaves patch 线索再核**：`exclaves_xnuproxy.c` 核心函数 24A437 `0xac03d78` vs 27.3 `0xac8cce8`：27.3 把多处 `ldr x1`（64 位读 `scid`）改为 `ldrh w1`（16 位读），说明 `scid` 字段在 27.3 被收窄为 `uint16_t` 并在 bootinfo/ctx 边界新增 `<= UINT16_MAX` / `ctx->scid == scid` 断言（对应 CVE-2026-145396 整数截断族）。27.3 `exclaves` boot 初始化函数（`0xac8cf40`）调 `phystokv_reason`（`reason=2` = EXCLAVES_MEMORY）。
+   - **进行中（离线并行子代理）**：① Exclaves/xnuproxy 用户态可达入口穷举（报告 `/tmp/rep_entry_map.md`）；② 24A437 `phystokv` 调用链外部输入可达性（报告 `/tmp/rep_phystokv.md`）；③ DART bypass 硬件地址语义与 ANE bypass SID 10/13 用途（报告 `/tmp/rep_dart.md`）。
 
 > **⭐⭐ 2027-01-01 18:47 外部情报综合（用户指令，权重同战略三条）——历史成功 SPTM bypass 的共性公式**
 >
