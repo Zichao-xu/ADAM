@@ -1,0 +1,93 @@
+Launched application with app.coconut3627.rainbow5883 bundle identifier.
+Waiting for the application to terminate…
+2027-01-02 02:35:26.182 DevProbe[567:11005] [JBPROBE] V122 begin pid=567
+2027-01-02 02:35:26.210 DevProbe[567:11005] [JBPROBE] kernelcache cache present: /var/mobile/Containers/Data/Application/9B078794-707A-46F2-96C9-319E1B3F663A/Library/Caches/Kernelcaches/kernelcache.iphone18,4-24A437.im4p (78528512 bytes)
+2027-01-02 02:35:26.275 DevProbe[567:11005] [JBPROBE] krw: SESSION_START id=C5CAA3F4-7FD0-48E5-B151-4AF1CD892028
+2027-01-02 02:35:26.282 DevProbe[567:11005] [JBPROBE] krw: TARGET iphone18,4-24A437
+2027-01-02 02:35:26.292 DevProbe[567:11005] [JBPROBE] krw: HWX_LAYOUT generic_read promoted=0x4798,0x48cc common=0x5608,0x573c symbol=80 common_index=17 capacity=32 source_run=7
+2027-01-02 02:35:26.301 DevProbe[567:11005] [JBPROBE] krw: HWX_LAYOUT zero maps=0x4338/0x446c,0x545c/0x5590
+2027-01-02 02:35:26.310 DevProbe[567:11005] [JBPROBE] krw: templates verified (read/write_max/write_exact/zero64) hwx_subtype=10
+2027-01-02 02:35:26.334 DevProbe[567:11005] [JBPROBE] krw: KASLR CACHE MISS
+2027-01-02 02:35:26.343 DevProbe[567:11005] [JBPROBE] krw: KASLR KERNELCACHE cache HIT path=/var/mobile/Containers/Data/Application/9B078794-707A-46F2-96C9-319E1B3F663A/Library/Caches/Kernelcaches/kernelcache.iphone18,4-24A437.im4p
+2027-01-02 02:35:26.350 DevProbe[567:11005] [JBPROBE] krw: KASLR DISCLOSURE starting (profile=iphone18,4-24A437, timeout=60s)
+[*] iOS 27.0 (24A437), uid 501
+2027-01-02 02:35:26.357 DevProbe[567:11005] [JBPROBE] krw: KASLR DISCLOSURE [*] iOS 27.0 (24A437), uid 501
+[*] kernelcache /var/mobile/Containers/Data/Application/9B078794-707A-46F2-96C9-319E1B3F663A/Library/Caches/Kernelcaches/kernelcache.iphone18,4-24A437.im4p
+    com.apple.kernel A5A62616-FA9C-337E-9C97-41BB2D427C63 (kern.uuid), 875601 candidate return addresses
+2027-01-02 02:35:26.413 DevProbe[567:11005] [JBPROBE] krw: KASLR DISCLOSURE [*] kernelcache /var/mobile/Containers/Data/Application/9B078794-707A-46F2-96C9-319E1B3F663A/Library/Caches/Kernelcaches/kernelcache.iphone18,4-24A437.im4p
+2027-01-02 02:35:26.417 DevProbe[567:11005] [JBPROBE] krw: KASLR DISCLOSURE com.apple.kernel A5A62616-FA9C-337E-9C97-41BB2D427C63 (kern.uuid), 875601 candidate return addresses
+[1] LZFSE stream: one "bvxn" block for 698 bytes, last 22 bytes dropped -> 42 bytes
+2027-01-02 02:35:26.421 DevProbe[567:11005] [JBPROBE] krw: KASLR DISCLOSURE [1] LZFSE stream: one "bvxn" block for 698 bytes, last 22 bytes dropped -> 42 bytes
+2027-01-02 02:35:26.425 DevProbe[567:11005] [JBPROBE] krw: KASLR DISCLOSURE [2] /var/mobile/Containers/Data/Application/9B078794-707A-46F2-96C9-319E1B3F663A/Documents/lzfse_short_block.567: uncompressed_size=65536, type 11, UF_COMPRESSED, mapped shared
+[2] /var/mobile/Containers/Data/Application/9B078794-707A-46F2-96C9-319E1B3F663A/Documents/lzfse_short_block.567: uncompressed_size=65536, type 11, UF_COMPRESSED, mapped shared
+[*] tick source: getloadavg
+2027-01-02 02:35:26.429 DevProbe[567:11005] [JBPROBE] krw: KASLR DISCLOSURE [*] tick source: getloadavg
+[*] memory: 11734 MB RAM, 6112 MB available to this app before jetsam
+2027-01-02 02:35:26.467 DevProbe[567:11005] [JBPROBE] krw: KASLR DISCLOSURE [*] memory: 11734 MB RAM, 6112 MB available to this app before jetsam
+[*] groom: 1.20s: 800 stacks parked for 7 ms, 5712 MB held
+2027-01-02 02:35:27.631 DevProbe[567:11005] [JBPROBE] krw: KASLR DISCLOSURE [*] groom: 1.20s: 800 stacks parked for 7 ms, 5712 MB held
+       1.4s  11013 reads  41395 pages  36 with a frame chain  best 0x362a4000, 42 votes to 10  (1 ticks, 1 parks)
+2027-01-02 02:35:27.796 DevProbe[567:11005] [JBPROBE] krw: KASLR DISCLOSURE 1.4s  11013 reads  41395 pages  36 with a frame chain  best 0x362a4000, 42 votes to 10  (1 ticks, 1 parks)
+
+[+] KASLR slide          0x362a4000
+2027-01-02 02:35:28.006 DevProbe[567:11005] [JBPROBE] krw: KASLR DISCLOSURE [+] KASLR slide          0x362a4000
+2027-01-02 02:35:28.010 DevProbe[567:11005] [JBPROBE] krw: KASLR DISCLOSURE kernel load address  0xfffffe003d2b0000 (com.apple.kernel)
+    kernel load address  0xfffffe003d2b0000 (com.apple.kernel)
+2027-01-02 02:35:28.020 DevProbe[567:11005] [JBPROBE] krw: KASLR DISCLOSURE result=0 total_ms=1662 reason=slide recovered
+2027-01-02 02:35:28.026 DevProbe[567:11005] [JBPROBE] krw: KASLR CACHE STORE PASS path=/var/mobile/Containers/Data/Application/9B078794-707A-46F2-96C9-319E1B3F663A/Documents/krw-slide-cache.plist
+2027-01-02 02:35:28.029 DevProbe[567:11005] [JBPROBE] krw: KASLR RESOLVED slide=0x00000000362a4000 base=0xfffffe003d2b0000; continuing into KRW setup
+2027-01-02 02:35:28.057 DevProbe[567:11005] [JBPROBE] krw: KRW POINTERS static=0xfffffe000700c000 slide=0x00000000362a4000 base=0xfffffe003d2b0000 top=0xfffffe0041cc8000 trace_ring=0xfffffe0041c816f0 scratch=0xfffffe0041cc5000
+2027-01-02 02:35:28.063 DevProbe[567:11005] [JBPROBE] krw: EXACT_SCRATCH SKIP route=h18_zero_max transient_target_zero=1
+2027-01-02 02:35:28.067 DevProbe[567:11005] [JBPROBE] krw: KASLR PASS slide=0x00000000362a4000 base=0xfffffe003d2b0000 scratch=0xfffffe0041cc5000 qos=21 exact_store=ready fixed_copyout_relay=ready
+2027-01-02 02:35:28.070 DevProbe[567:11005] [JBPROBE] krw: KRW_API INIT ready slide=0x00000000362a4000 base=0xfffffe003d2b0000 capabilities=0xbff elapsed_ms=1859
+2027-01-02 02:35:28.077 DevProbe[567:11005] [JBPROBE] krw: write64_max begin target=0xfffffe0041a14150 value=0xffffffffffffffff
+2027-01-02 02:35:28.119 DevProbe[567:11005] [JBPROBE] krw: write64_max issued target=0xfffffe0041a14150 value=0xffffffffffffffff transport=loaded elapsed_ms=41
+2027-01-02 02:35:28.124 DevProbe[567:11005] [JBPROBE] krw: write64_max begin target=0xfffffe0041a14158 value=0x0000000000000100
+2027-01-02 02:35:28.160 DevProbe[567:11005] [JBPROBE] krw: write64_max issued target=0xfffffe0041a14158 value=0x0000000000000100 transport=loaded elapsed_ms=36
+2027-01-02 02:35:28.164 DevProbe[567:11005] [JBPROBE] krw: write64_max begin target=0xfffffe0041cc75d0 value=0xfffffe0041cc7620
+2027-01-02 02:35:28.187 DevProbe[567:11005] [JBPROBE] krw: write64_max issued target=0xfffffe0041cc75d0 value=0xfffffe0041cc7620 transport=loaded elapsed_ms=22
+2027-01-02 02:35:28.195 DevProbe[567:11005] [JBPROBE] krw: write64_max begin target=0xfffffe0041cc75d8 value=0xfffffe0041cc7620
+2027-01-02 02:35:28.221 DevProbe[567:11005] [JBPROBE] krw: write64_max issued target=0xfffffe0041cc75d8 value=0xfffffe0041cc7620 transport=loaded elapsed_ms=26
+2027-01-02 02:35:28.225 DevProbe[567:11005] [JBPROBE] krw: write64_max begin target=0xfffffe0041cc75e0 value=0xfffffe0041cc7620
+KRW TRANSPORT THROTTLE state=begin pending=4 limit=4 timeout_ms=30000
+KRW TRANSPORT THROTTLE state=done pending=3 limit=4
+2027-01-02 02:35:29.747 DevProbe[567:11005] [JBPROBE] krw: write64_max issued target=0xfffffe0041cc75e0 value=0xfffffe0041cc7620 transport=loaded elapsed_ms=1522
+2027-01-02 02:35:29.755 DevProbe[567:11005] [JBPROBE] krw: write64_max begin target=0xfffffe0041cc7600 value=0xfffffe0041cc7620
+2027-01-02 02:35:29.794 DevProbe[567:11005] [JBPROBE] krw: write64_max issued target=0xfffffe0041cc7600 value=0xfffffe0041cc7620 transport=loaded elapsed_ms=39
+2027-01-02 02:35:29.802 DevProbe[567:11005] [JBPROBE] krw: write64_max begin target=0xfffffe0041cc7608 value=0xfffffe0041cc7628
+2027-01-02 02:35:29.832 DevProbe[567:11005] [JBPROBE] krw: write64_max issued target=0xfffffe0041cc7608 value=0xfffffe0041cc7628 transport=loaded elapsed_ms=30
+2027-01-02 02:35:29.837 DevProbe[567:11005] [JBPROBE] krw: write64_max begin target=0xfffffe0041cc7610 value=0xfffffe0041cc7628
+2027-01-02 02:35:29.870 DevProbe[567:11005] [JBPROBE] krw: write64_max issued target=0xfffffe0041cc7610 value=0xfffffe0041cc7628 transport=loaded elapsed_ms=33
+2027-01-02 02:35:29.879 DevProbe[567:11005] [JBPROBE] krw: write64_max begin target=0xfffffe0041cc7620 value=0xfffffe0041cc7640
+KRW TRANSPORT THROTTLE state=begin pending=4 limit=4 timeout_ms=30000
+KRW TRANSPORT THROTTLE state=done pending=3 limit=4
+2027-01-02 02:35:31.367 DevProbe[567:11005] [JBPROBE] krw: write64_max issued target=0xfffffe0041cc7620 value=0xfffffe0041cc7640 transport=loaded elapsed_ms=1488
+2027-01-02 02:35:31.374 DevProbe[567:11005] [JBPROBE] krw: write64_max begin target=0xfffffe0041cc7670 value=0x00000000000a0000
+2027-01-02 02:35:31.412 DevProbe[567:11005] [JBPROBE] krw: write64_max issued target=0xfffffe0041cc7670 value=0x00000000000a0000 transport=loaded elapsed_ms=37
+2027-01-02 02:35:31.419 DevProbe[567:11005] [JBPROBE] krw: H18_ZERO_REDIRECT READY procedure=0xfffffe0041cc7500 vector=0xfffffe0041cc7620 descriptor=0xfffffe0041cc7640
+2027-01-02 02:35:31.425 DevProbe[567:11005] [JBPROBE] krw: zero64 begin target=0xfffffe0041a14168
+2027-01-02 02:35:31.453 DevProbe[567:11005] [JBPROBE] krw: zero64 issued target=0xfffffe0041a14168 transport=post-store-reject elapsed_ms=27
+2027-01-02 02:35:31.457 DevProbe[567:11005] [JBPROBE] krw: write64_max begin target=0xfffffe0041a14168 value=0xfffffe0041a14230
+2027-01-02 02:35:31.481 DevProbe[567:11005] [JBPROBE] krw: write64_max issued target=0xfffffe0041a14168 value=0xfffffe0041a14230 transport=loaded elapsed_ms=23
+2027-01-02 02:35:31.485 DevProbe[567:11005] [JBPROBE] krw: bootstrap_write64 composed disposable=0xfffffe0041a14168 value=0xfffffe0041a14230
+2027-01-02 02:35:32.695 DevProbe[567:11005] [JBPROBE] krw: write64_exact settle_ms=1200 route=h18_zero_max
+2027-01-02 02:35:32.704 DevProbe[567:11005] [JBPROBE] krw: write64_exact PASS target=0xfffffe0041a14168 value=0xfffffe0041a14230 route=h18_zero_max transient_target_zero=1 total_ms=4539
+2027-01-02 02:35:32.713 DevProbe[567:11005] [JBPROBE] krw: KBULK ACK_READY control=0xfffffe0041a14150 data=0xfffffe0041b151d0 observes=0xfffffe0041a14230 flavor=5 count=12
+2027-01-02 02:35:32.717 DevProbe[567:11005] [JBPROBE] krw: write64_max begin target=0xfffffe0041a14218 value=0xffffffffffffffff
+2027-01-02 02:35:32.746 DevProbe[567:11005] [JBPROBE] krw: write64_max issued target=0xfffffe0041a14218 value=0xffffffffffffffff transport=loaded elapsed_ms=29
+2027-01-02 02:35:32.749 DevProbe[567:11005] [JBPROBE] krw: write64_max begin target=0xfffffe0041a14220 value=0x0000000000000100
+KRW TRANSPORT THROTTLE state=begin pending=4 limit=4 timeout_ms=30000
+KRW TRANSPORT THROTTLE state=done pending=3 limit=4
+2027-01-02 02:35:32.999 DevProbe[567:11005] [JBPROBE] krw: write64_max issued target=0xfffffe0041a14220 value=0x0000000000000100 transport=loaded elapsed_ms=249
+2027-01-02 02:35:33.001 DevProbe[567:11005] [JBPROBE] krw: KBULK BEGIN control=0xfffffe0041a14218 data=0xfffffe0041b152cc flavor=3 count=4 window=0x10 ack=1
+2027-01-02 02:35:33.009 DevProbe[567:11005] [JBPROBE] krw: KRW_API bulk_session_begin PASS elapsed_ms=4931
+2027-01-02 02:35:33.190 DevProbe[567:11005] [JBPROBE] V122 delta=0xfffffceff1860000 firstPnum=67131952 pagesPtr=0xfffffe006348ae00
+2027-01-02 02:35:33.355 DevProbe[567:11005] [JBPROBE] V122 wrLong 1 cb ticks=665438 dummyMarker=0
+2027-01-02 02:35:33.360 DevProbe[567:11005] [JBPROBE] V122 setup pre-ramp=1536MB len0=8 psoD=0x1016593b0 psoL=0x108eb0380 err=-
+2027-01-02 02:35:51.637 DevProbe[567:11005] [JBPROBE] V122 G3 R0 DROP wx=2 q14 pa=0x102a6948000 -> next fresh
+2027-01-02 02:36:09.941 DevProbe[567:11005] [JBPROBE] V122 G3 R0 DROP wx=2 q14 pa=0x102254c0000 -> next fresh
+2027-01-02 02:36:28.217 DevProbe[567:11005] [JBPROBE] V122 G3 R0 DROP wx=2 q14 pa=0x101ec418000 -> next fresh
+2027-01-02 02:36:46.305 DevProbe[567:11005] [JBPROBE] V122 G3 R0 DROP wx=2 q14 pa=0x101e38c0000 -> next fresh
+2027-01-02 02:37:04.376 DevProbe[567:11005] [JBPROBE] V122 G3 R0 DROP wx=2 q14 pa=0x101fc89c000 -> next fresh
+2027-01-02 02:37:22.642 DevProbe[567:11005] [JBPROBE] V122 G3 R0 DROP wx=2 q14 pa=0x100b7a44000 -> next fresh
+App terminated due to signal 15.

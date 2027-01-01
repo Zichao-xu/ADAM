@@ -1,7 +1,7 @@
 # HANDOFF — ADAM 推进现场（恢复会话先读这个）
 
 > 规则：本文件是"当前现场"唯一权威。**每个会话结束前必须更新本文件**（当前状态 / 下一步 / 新结论 / 新负面结论 / 新文件路径 / 新命令）；恢复会话第一步只读本文件即可直接接手，不要翻源码、不要翻会话历史重建现场。
-> 最后更新：2027-01-02 01:15 JST（v108–v112：GPU writer 撞 arena/size 错配关闭——MTL4 裸地址写只对小 arena（≤12KB）生效，而能 retype 的 16KB victim 在大 arena 裸写不到；小 buffer 又不被 unpin。**剩余唯一 = 总线主控 DMA（非 GPU 主控）**）
+> 最后更新：2027-01-02 03:45 JST（v122–v126：GPU stale-GVA 写 type=20 物理闭环否定——GMMU 叶子 PTE=0/TLB 已刷、±256MB 无任何 GVA 映射 type=20 页；获稳定"锁存已知 PA 的 type=20 L3 表页"原语；ucred/label 在 SPTM RO zone 不可写）
 
 ## 1. 当前状态
 
@@ -67,14 +67,31 @@
    - **发现绕过 arena 限制的办法**：用 **argument-buffer `.pointer` 槽**（`MTLArgumentDescriptor` dataType=Pointer，encodedLength=8，槽内=裸 GPU VA）做 GPU store——不受 MTL4 setAddress 小 arena 限制。**但需要 `useResource:victim usage:Write`** 设 SAPT 写权限（不加则 marker=0，加了 marker=2048/2048，v113 control run616_3）。
    - 该写权限 **sticky**（v114 run617_1：control 后 writer 线程不用 useResource 仍 2048/2048）。
    - **副作用**：useResource:Write 造成 residency pin，victim 不再被 unpin（qs=14 全程，run618/619/620_1/3–6）；**释放 command buffer 后（v116 run620_2）unpin 恢复（qs=11 wire=0）**，但 6 轮都没命中 type=20（时序）。
-   - **新 panic 证据**：v113 运行期间 3 次 Kernel data abort（PosterBoard/WeChat/cloudd，host 02:07/02:11/02:22）——疑似 argbuf 指针写落到被复用页（stale GPU 写真的能打到别的进程的页）。
+   - ~~新 panic 证据~~（已纠正误判）：v113/v110 期间 WeChat/cloudd/PosterBoard 的 Kernel data abort 经精确 unslid 反汇编证实发生在 `0xada60dc`（per-CPU 页缓存 pop 函数内 `ldr x9,[x8,#8]`，`x8=[S+0x8f8]`）和 `0xada6ff0`（页表链遍历），`far=0xffffff59696969...` —— 根因是 **F86 命中 type=20 后仍继续跑后半段 v88 `S+0x8f8` 注入污染了 per-CPU 缓存链，延迟在其他进程触发 UAF**，不是 GPU stale 写打到别的进程。
    - 结论：**可继续攻**——把 writer 线程改成「每次 useResource:Write 后再释放 cb」或用别的方式设 SAPT 写权限而不 pin；先解决 type=20 命中率（FORGE29 基线约 50%，v113 流程下 0/6）。
 10. **v118–v121（2027-01-02 01:33–01:50，run621–626）进展与结论**：
    - v118（purge 后立刻起 argbuf writer）：qs=14 全程（writer 一写就把页重新 pin 住，unpin 失败）。
    - v119（purge 后延迟 30ms 起 writer）：仍 qs=14。
    - **v121（关键）**：**不用 `useResource:Write`**，改用**经典 compute encoder `setBuffer:vics[0]` 写一次**设 SAPT 写权限（marker=2048/2048，且不产生 residency pin）→ 之后 argbuf writer 不用 useResource 也写得到（v121 轮 control 后 marker=2048/2048）。**unpin 可以成功**（run626_2/6：qs=11 wire=0）。
-   - 但 **11 轮 v121 均未命中 type=20**：9 轮 qs=14（unpin 没发生），2 轮 qs=11（unpin 了但页进了 inactive 队列、没被 fault 抢去当 L3 表）。基线 FORGE29 的命中是 qs=1 wire=1（free 队列）→ **写过的页似乎不会进 free 队列**（dirty 页只到 inactive）。
-   - 下一步方向：让写过的页回到 free 队列（或让 fault 抢 qs=11 页）；或改用 detachBacking 异步拆除窗口。
+   - ~~11 轮未命中归因~~（v122 复查修正）：① v121 的 `c13=2048` 在统计前跑了经典写 cb121 把整页写满 marker，是控制污染读数；② v113/v121 的 `cb13/en13/ae13`（`ae13 setBuffer:vics[0]`）是同一大作用域的 strong 局部变量且带 autorelease，`vics[0]=nil` 时根本没释放对象；③ 基线 unpin 是驱动在 purge 前异步 unwire（`qs` 14→10/11、`wire` 1→0），需等 ~1–15s，v121 没等够就 purge。
+
+11. **v122–v126（2027-01-02 03:00–03:40，探针代码在 jb_probe.m 尾部 `V122*` 与 `UCredSpawn*`）硬结论与可靠原语**：
+   - **argbuf `.pointer` 写无需 `useResource`**：严格独立作用域正控制（prime 在独立函数+独立 queue、统计完再清 victim），不带 `useResource` 的 argbuf 写 16KB victim marker=**2048/2048（全部轮 `cA=2048`）**。kernel 必须 `struct Args{device ulong* p;}` 间接解引用（`a.p[g]`），写 `o[g]` 是直接写 argb 自己（曾因此误判 cA=0）。
+   - **稳定 type=20 L3 表页制造与锁存原语已建立**：
+     1. purge **前**死等驱动自动 unwire（`vm_page.q5` 的 `qs=(q5>>16)&0xf != 14` 即 `wire=0`，最长 20s；此时 FTE `wx` 从 2 变 1——`wx=2` 是 CPU+GMMU 两个写映射，`wx=1` 表示 GMMU 写映射已拆）；
+     2. `setPurgeableState:Empty` + `vics[0]=nil` + 6 线程 32MB stride L3 fault；满足 `wire=0` 前提的轮次 type=20 命中率接近 100%（多轮 4/4）；
+     3. 采样一旦读到 FTE `type==20`，**第一行立即 `g_f15run=0` 并 join fault 线程**（fault 线程必须检查 `!run` 保留最后一轮 mapping 不 munmap！v122d 曾因先 `usleep(30ms)` 再停 fault 导致 L3 表被 munmap 释放、页被重分配成 type=11 数据页 `pte=0x41+tid`，造成"假未命中"）。锁存后页稳定保持 `type=20`（`finType=20`）且知道精确 PA=`vpa0`。
+   - **stale-GVA GPU 写进 type=20 被物理封死（闭环铁证）**：
+     - 锁表 `type=20` 后，argbuf writer 持续写旧 GVA（短 cb 100µs 间隔 + 命中后再写 30ms；以及 G2 purge 前已启动的 `wrLong` 88ms 长 cb ×4 在飞积压流水线），marker 全为 **0/2048**（页完好，`pte0=006001...` 是内核合法 PTE）。
+     - HIT 后 GMMU walk 旧 GVA：`ne0/ne1` 非 0（L0/L1 表还在）但 **`ne2=0`（GMMU L3 叶子 PTE 已清零）**；`MTL4 rd4` 裸读旧 GVA 返回 **全 0**；`AGX recoveryCount` 全程 0。
+     - **MTL4 并行裸读扫描 `gva0` ±256MB（256 cb × 256 线程，步长 16KB 共 32,768 个页槽）**：扫描范围内**没有任何一个 GVA 映射到这张 type=20 页**（`foundGva=0`）。
+     - 结论：IOGPU 的 GMMU unmap 在物理页回收/retype 之前已同步清零 GMMU PTE 并失效 GPU 翻译，retype 成 type=20 后不存在任何指向它的 GPU 虚拟地址映射或残留 TLB 命中。**"靠旧 GVA/stale TLB 在 retype 后写同一物理页"路线在 24A437 结案（不是调参问题，是物理映射不变量）**。
+   - **数据面 `ucred` 篡改被 SPTM 只读 zone 封死（新负面结论）**：
+     - 24A437 zone map **`.RO` 区间 = `0xfffffe15d0000000 – 0xfffffe186a000000`**；`ucred`（`p_ucred` 在 `proc_ro + layout.procROCredOffset(=0x30)` 处，`credLabelOffset=0x78`）、MAC `label`（`labelSandboxOffset=0x10`）**都分配在 `.RO` zone 内**（launchd `label` 的 sandbox slot 为 `0xffffffffffffffff` 特殊值）。
+     - 实测 KRW `krw_kwrite64_exact` 写 `cred+0x18`（`cr_uid`）**即使写原值也立即 panic**：`esr=0x9600004f`（WnR=1 写权限 fault L3），`far=cred+0x18`（见 `docs/evidence/2027-01-02-gpu-writer/panic_ucred2.ips`）。改 uid/root 或换 `cr_label`/清 sandbox slot 提权去沙盒路线**物理不可行**。`proc` 本体在 GEN 可写 zone（v107 写 proc 成功）。
+     - **KRW 读指针教训**：`proc`/`label` 等指针带 MTE/PAC 高位 tag（如 `0xf6fffe...`），用 `Canon47` 保留 bits59:56 传给 `RawRead` 会导致 KRW 物理窗口地址换算错误并触发 `Unexpected fault in kernel physical aperture` panic（`panic_ucred1.ips`）；读内核指针必须用 `KReadPtr`（内部 `XPACD Strip`）得到干净 `0xfffffe...` VA。
+   - 证据归档：`docs/evidence/2027-01-02-gpu-writer/v122_r*.log, v123_*.log, v124_scan.log, v125_pool.log, v126_poolkeep.log, ucred_spawn*.log, panic_ucred1/2.ips`。
+   - **下一步可选出口**：① 非 GPU 总线主控 DMA（ISP/USB/Wi-Fi/SEP，找不依赖 GMMU VA 或 DART 映射检查缝隙的物理 DMA 写；现在可用锁存的已知 PA type=20 页直接做靶页验证）；② UAT（User Address Translation）层页表独立验证（`sptm_uat_set_ctx_id` 切换 context 不发 GMMU TLBI；需读 UAT 页表本身而非 GMMU root）；③ 27.3 `phystokv_reason` 142 个调用点做真实可达性/调用链反推（CVE-2026-145402/145396 修的就是物理页转内核 VA 绕过保护，旧"无 app 可达入口"未做调用链验证）。
 
 > **⭐⭐ 2027-01-01 18:47 外部情报综合（用户指令，权重同战略三条）——历史成功 SPTM bypass 的共性公式**
 >
