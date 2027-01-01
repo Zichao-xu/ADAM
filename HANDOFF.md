@@ -1,7 +1,7 @@
 # HANDOFF — ADAM 推进现场（恢复会话先读这个）
 
 > 规则：本文件是"当前现场"唯一权威。**每个会话结束前必须更新本文件**（当前状态 / 下一步 / 新结论 / 新负面结论 / 新文件路径 / 新命令）；恢复会话第一步只读本文件即可直接接手，不要翻源码、不要翻会话历史重建现场。
-> 最后更新：2027-01-02 00:35 JST（v107：ppid=1 绕过 Sandbox execve 门禁假设**被否**——本 app getppid 本=1、posix_spawn rc=1 EPERM 直接拒；hook 不靠 ppid。v106：FTE 表页自身 FTE=type 2 SPTM_DEFAULT 只读 → FTE wx 路关闭。**剩余唯一 = 总线主控 DMA / GPU writer**）
+> 最后更新：2027-01-02 01:15 JST（v108–v112：GPU writer 撞 arena/size 错配关闭——MTL4 裸地址写只对小 arena（≤12KB）生效，而能 retype 的 16KB victim 在大 arena 裸写不到；小 buffer 又不被 unpin。**剩余唯一 = 总线主控 DMA（非 GPU 主控）**）
 
 ## 1. 当前状态
 
@@ -55,7 +55,14 @@
    - 假设：sandbox execve hook 的 "only launchd is allowed to spawn untrusted binaries" 检查读父进程 proc 的 ppid 字段（可写）→ 把我们的 proc ppid 改成 1 即可。
    - 实测：**本 app 的 getppid() 本来就是 1**（launchd），scan 到 2 个 u32==1 的候选（proc+0x20 / +0x48），写入 1 后 `posix_spawn` **rc=1 (EPERM)**，子进程根本没创建（pid=-1）→ 我们的 app 被 sandbox 直接拒 spawn，到不了 execve hook。且此前 dtdeviceinfod（ppid 也是 1）spawn 子进程仍被 hook SIGKILL → **hook 不靠 ppid 判定**（靠父 proc 身份/launch type），假设已否。**此路关闭**。
    - 附带发现：本 app 的 proc 有 2 个 u32==1 字段（+0x20/+0x48）——不是 ppid（因为 getppid 本就 1，无法区分）；proc 结构在可写区（kwrite64_exact rc=0，回读 1 成功）。
-7. **唯一剩余路径：总线主控 DMA**：ISP/USB/Wi-Fi/SEP 中找不走 EL1 页表、能写任意 PA 的主控；或 AGX/RTKit 命令路径里的 GPU writer（GPU 侧写不受 SPTM EL1 写保护约束，run527 tag_op 是否拦 GPU 写未验证；F76/F84 的 GPU 写 PTE 实验 hit=0 是 TLB 旧映射问题，不是权限问题）。
+7. ~~GPU writer（MTL4 裸地址写）~~（v108–v112，run608–615，2027-01-02 00:20–01:12）：
+   - **写原语已证**：MTL4 `MTL4ArgumentTable setAddress` 裸 GPU VA 写（rd/wr kernel）对 **4KB/8KB/12KB Shared buffer 全部生效**（controlF：512/512、1024/1024、1536/1536；4KB victim 的 controlE：2048/2048）。
+   - **但 16KB buffer（=整页，唯一能被 unpin→retype 成 type=20 的尺寸）裸地址写 0/2048**：16KB 落在 **大 arena**（`0x10000080000`/`0x100001f8000`），MTL4 setAddress 只对 **小 arena**（`0x1000001c000..0x10000020000`，≤12KB）生效。
+   - **小 buffer 不能 retype**：4KB/12KB victim 的 `qs=14 wire=1` 全程不变（页非独占，unpin 不释放）→ 永远到不了 type=20（run615_14/16）。
+   - v108（经典 encoder 写 16KB victim）：写生效但 8/8 轮 type=20 不命中（command buffer 持有 buffer 引用 → 页不释放）；v109（32 个 MTL4 写排队）命中 1 次 type=20 但 marker=0（写全在 retype 前完成，页被 kernel 清零）。
+   - **结论**：GPU writer 撞「arena/size 错配」——可裸写的 buffer 太小不能 retype，能 retype 的 16KB buffer 裸写不到。**此路关闭**（除非找到让小 arena buffer 独占整页的办法）。
+   - 附：期间 3 次 panic（00:30:25 WeChat、00:32:30 cloudd、00:37:50 WeChat，Kernel data abort）出现在 v109/v110 写队列运行期间，属未明（可能是 raw 写落到被复用页；已归档 panic_v110.ips）。
+8. **唯一剩余路径：总线主控 DMA**：ISP/USB/Wi-Fi/SEP 中找不走 EL1 页表、能写任意 PA 的主控（除 GPU writer 外的新主控）。
 
 > **⭐⭐ 2027-01-01 18:47 外部情报综合（用户指令，权重同战略三条）——历史成功 SPTM bypass 的共性公式**
 >
