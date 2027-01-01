@@ -1,7 +1,7 @@
 # HANDOFF — ADAM 推进现场（恢复会话先读这个）
 
 > 规则：本文件是"当前现场"唯一权威。**每个会话结束前必须更新本文件**（当前状态 / 下一步 / 新结论 / 新负面结论 / 新文件路径 / 新命令）；恢复会话第一步只读本文件即可直接接手，不要翻源码、不要翻会话历史重建现场。
-> 最后更新：2027-01-01 23:50 JST（离线 27.3 patch diff 完成：24A437 **缺 phystokv_reason 检查**（27.3 新增，CVE-2026-145402/145396 族）+ **缺 TLBI verify/Dekker**（27.3 SPTM 新增但 DT 在 d23ap 上 disarm）→ UAT ep10 无 GMMU TLBI 的表面在本机仍开放；v100-v104 乌龙定性：L3 表页实为 type=20 只读，"直接写 PTE"仍死；传统五线全停 → 转非传统出口 ①-⑤；**未开火剩两条：FTE wx 位 / 总线主控 DMA**）
+> 最后更新：2027-01-02 00:05 JST（v106 实测：**FTE 表页自身 FTE=type 2 SPTM_DEFAULT 只读 → FTE wx 路关闭**；剩余唯一未开火 = 总线主控 DMA / GPU writer。之前：离线 27.3 patch diff 完成：24A437 缺 phystokv_reason 检查 + 缺 TLBI verify/Dekker（DT disarm）；v100-v104 乌龙定性；传统五线全停）
 
 ## 1. 当前状态
 
@@ -47,9 +47,11 @@
 2. ~~A：离线找 pmap_alloc_pt 的页来源~~：已由 v97/v98/v99 离线+真机闭环 —— 0xad90814（新 L3 分配）→ 0xada59a4（thread->0xc8|=4 → vm_page_alloc 弹 +0x38 单槽）→ 0xb47b460 sptm_retype(pa,0xb,0x14/0x15/0x22)。**+0x38 槽 2~8ms 重填（v95c），kmax 23-35ms 必输** → 此路关闭。
 3. ~~C：rootshell 旁线~~：v105（run604/605）已试 —— launchd(PID 1) 对 EXC_GUARD 注入 60s 无响应（MACH_SEND_TIMED_OUT）→ launchd 路线关闭；dtdeviceinfod spawn 被 Sandbox execve hook SIGKILL（旧结论）。
 4. ~~D：sptm_retype 调用点~~：v97 已找到（`0xb47b460`，x16=1 包装；pmap 调用点 `0xad90dc0`）；但调用它需要内核代码执行，非 app 可达。
-5. **剩余未开火（只有两条，其余全关）**：
-   - **FTE wx 位**：type=20 页 FTE `wx=0`（run70: w1=0x0000000000000001）。FTE 表本身在 `0xfffffdf...`（delta 窗口）→ KRW 写会撞 aperture（v86 已证）→ 只能靠 kmax 语义或内核自己写。**未验证：FTE 表是否有内核合法 VA 别名（0xfffffe00…）可 kmax**（v87 只试了 L3 页，没试 FTE 表页；v92 试了 6 个候选全 panic）。
-   - **总线主控 DMA**：ISP/USB/Wi-Fi/SEP 中找不走 EL1 页表、能写任意 PA 的主控（按 OkemoVail 教训：先查 AGX/RTKit 命令路径有没有"写页表槽位"的 GPU writer —— GPU 侧写不受 SPTM EL1 写保护约束，run527 tag_op 是否拦 GPU 写未验证）。
+5. ~~FTE wx 位~~（v106，run606_2，2027-01-01 23:02）：
+   - **FTE 表页自身的 FTE = type=2（SPTM_DEFAULT，SPTM 自有页，只读）**。`FTE_BASE=0xfffffdf000000000`，`ftePA=FTE_BASE-delta=0x1000ebd8000`，selfEntry=`0xfffffdf000028630`，w0=`0x0000000000020000`（type=2）w1=0 → **写 FTE 表会像 type=20 一样被 SPTM 写保护拦**，FTE wx 路关闭。
+   - 教训重申：**RawRead 未映射 VA 候选（别名公式）会 panic**（run606_2 在 APERT[23] 之后的 4 个 cand 读处 panic，pc `0xfffffe0047b7b178`，esr `0x96000006`，far `0xfffffe000ebd8000`，Panicked task = DevProbe，说明是 app 侧 RawRead 走的 KRW 读路径）。v106 代码已移除那 4 个 cand 读。
+   - 页类型名表（24A437 SPTM）：0=SPTM_UNTYPED,1=SPTM_UNUSED,2=SPTM_DEFAULT,3=SPTM_RO,4=SPTM_CODE,…,11=XNU_DEFAULT,20=XNU_PAGE_TABLE,24=XNU_IOMMU,35=XNU_KERNEL_RESTRICTED。
+6. **唯一剩余路径：总线主控 DMA**：ISP/USB/Wi-Fi/SEP 中找不走 EL1 页表、能写任意 PA 的主控；或 AGX/RTKit 命令路径里的 GPU writer（GPU 侧写不受 SPTM EL1 写保护约束，run527 tag_op 是否拦 GPU 写未验证；F76/F84 的 GPU 写 PTE 实验 hit=0 是 TLB 旧映射问题，不是权限问题）。
 
 > **⭐⭐ 2027-01-01 18:47 外部情报综合（用户指令，权重同战略三条）——历史成功 SPTM bypass 的共性公式**
 >

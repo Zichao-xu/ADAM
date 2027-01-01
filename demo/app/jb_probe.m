@@ -8023,6 +8023,43 @@ static void Stage3Unpin32Entry(void)
                         // "l3pa" was a DATA page, not the L3 table.  The real L3
                         // table page is the L2 table (lvl=1 entry & mask).  Check its
                         // FTE type and whether its delta window is writable.
+                        // v106 (read-only): is the SPTM FTE table page itself
+                        // protected, and does it have a second (kernel) VA?
+                        // FTE table base 0xfffffdf000000000 is a delta-window
+                        // address: its PA = base - delta. Read the FTE entry
+                        // that describes the FTE table page itself (FTE-of-FTE)
+                        // -> type tells whether SPTM protects its own table.
+                        // Also dump the physical-aperture range table the fault
+                        // handler uses (0xfffffe0007044850, 24 entries of
+                        // {u64 start, u64 end, u32 flags}) so we know whether
+                        // the FTE table PA is inside a legal aperture range.
+                        if (getenv("F86V106") != NULL) {
+                            krw_transport_quiesce(2000);
+                            const uint64_t FTE_BASE = 0xfffffdf000000000ULL;
+                            uint64_t ftePA = FTE_BASE - delta;
+                            uint64_t fpn = ftePA >> 14;
+                            uint64_t selfEntry = FTE_BASE + (fpn - 0x4001293ULL) * 16ULL;
+                            uint64_t sw[2]; memset(sw, 0, sizeof sw);
+                            BOOL okS = RawRead(selfEntry, sw, 16);
+                            PLog(@"F86 v106 FTE_BASE=%#llx ftePA=%#llx fpn=%#llx selfEntry=%#llx ok=%d w0=%016llx w1=%016llx type=%u rd=%u wx=%u",
+                                 FTE_BASE, ftePA, fpn, selfEntry, okS, sw[0], sw[1],
+                                 (unsigned)((sw[0] >> 16) & 0xff),
+                                 (unsigned)(sw[1] & 0xffffffff), (unsigned)((sw[1] >> 32) & 0xffffffff));
+                            // dump the aperture range table (24 x 24B)
+                            for (int k = 0; k < 24; ++k) {
+                                uint64_t ent = 0xfffffe0007044850ULL + slide + (uint64_t)k * 24ULL;
+                                uint64_t a0 = 0, a1 = 0, a2 = 0;
+                                BOOL okA = RawRead(ent, &a0, 8) && RawRead(ent + 8, &a1, 8) && RawRead(ent + 16, &a2, 8);
+                                if (okA && (a0 || a1)) PLog(@"F86 v106 APERT[%d] %#llx..%#llx fl=%#llx", k, a0, a1, a2);
+                            }
+                            // NOTE (run606_2): reading an unmapped alias candidate
+                            // panics the device (same lesson as v92).  Do NOT probe
+                            // candidate aliases with RawRead; the FTE table page
+                            // is SPTM_DEFAULT (type=2) => SPTM-owned, read-only.
+                            PLog(@"F86 v106 done");
+                            UATWriteReport(@"stage3_unpin32.log");
+                            exit(0);
+                        }
                         if (getenv("F86V104") != NULL) {
                             krw_transport_quiesce(2000);
                             size_t span = (size_t)16 << 30;
