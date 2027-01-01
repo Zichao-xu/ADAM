@@ -1,7 +1,7 @@
 # HANDOFF — ADAM 推进现场（恢复会话先读这个）
 
 > 规则：本文件是"当前现场"唯一权威。**每个会话结束前必须更新本文件**（当前状态 / 下一步 / 新结论 / 新负面结论 / 新文件路径 / 新命令）；恢复会话第一步只读本文件即可直接接手，不要翻源码、不要翻会话历史重建现场。
-> 最后更新：2027-01-02 00:05 JST（v106 实测：**FTE 表页自身 FTE=type 2 SPTM_DEFAULT 只读 → FTE wx 路关闭**；剩余唯一未开火 = 总线主控 DMA / GPU writer。之前：离线 27.3 patch diff 完成：24A437 缺 phystokv_reason 检查 + 缺 TLBI verify/Dekker（DT disarm）；v100-v104 乌龙定性；传统五线全停）
+> 最后更新：2027-01-02 00:35 JST（v107：ppid=1 绕过 Sandbox execve 门禁假设**被否**——本 app getppid 本=1、posix_spawn rc=1 EPERM 直接拒；hook 不靠 ppid。v106：FTE 表页自身 FTE=type 2 SPTM_DEFAULT 只读 → FTE wx 路关闭。**剩余唯一 = 总线主控 DMA / GPU writer**）
 
 ## 1. 当前状态
 
@@ -51,7 +51,11 @@
    - **FTE 表页自身的 FTE = type=2（SPTM_DEFAULT，SPTM 自有页，只读）**。`FTE_BASE=0xfffffdf000000000`，`ftePA=FTE_BASE-delta=0x1000ebd8000`，selfEntry=`0xfffffdf000028630`，w0=`0x0000000000020000`（type=2）w1=0 → **写 FTE 表会像 type=20 一样被 SPTM 写保护拦**，FTE wx 路关闭。
    - 教训重申：**RawRead 未映射 VA 候选（别名公式）会 panic**（run606_2 在 APERT[23] 之后的 4 个 cand 读处 panic，pc `0xfffffe0047b7b178`，esr `0x96000006`，far `0xfffffe000ebd8000`，Panicked task = DevProbe，说明是 app 侧 RawRead 走的 KRW 读路径）。v106 代码已移除那 4 个 cand 读。
    - 页类型名表（24A437 SPTM）：0=SPTM_UNTYPED,1=SPTM_UNUSED,2=SPTM_DEFAULT,3=SPTM_RO,4=SPTM_CODE,…,11=XNU_DEFAULT,20=XNU_PAGE_TABLE,24=XNU_IOMMU,35=XNU_KERNEL_RESTRICTED。
-6. **唯一剩余路径：总线主控 DMA**：ISP/USB/Wi-Fi/SEP 中找不走 EL1 页表、能写任意 PA 的主控；或 AGX/RTKit 命令路径里的 GPU writer（GPU 侧写不受 SPTM EL1 写保护约束，run527 tag_op 是否拦 GPU 写未验证；F76/F84 的 GPU 写 PTE 实验 hit=0 是 TLB 旧映射问题，不是权限问题）。
+6. ~~ppid=1 绕过 Sandbox execve 门禁~~（v107，run607_1/607_2，2027-01-02 00:31）：
+   - 假设：sandbox execve hook 的 "only launchd is allowed to spawn untrusted binaries" 检查读父进程 proc 的 ppid 字段（可写）→ 把我们的 proc ppid 改成 1 即可。
+   - 实测：**本 app 的 getppid() 本来就是 1**（launchd），scan 到 2 个 u32==1 的候选（proc+0x20 / +0x48），写入 1 后 `posix_spawn` **rc=1 (EPERM)**，子进程根本没创建（pid=-1）→ 我们的 app 被 sandbox 直接拒 spawn，到不了 execve hook。且此前 dtdeviceinfod（ppid 也是 1）spawn 子进程仍被 hook SIGKILL → **hook 不靠 ppid 判定**（靠父 proc 身份/launch type），假设已否。**此路关闭**。
+   - 附带发现：本 app 的 proc 有 2 个 u32==1 字段（+0x20/+0x48）——不是 ppid（因为 getppid 本就 1，无法区分）；proc 结构在可写区（kwrite64_exact rc=0，回读 1 成功）。
+7. **唯一剩余路径：总线主控 DMA**：ISP/USB/Wi-Fi/SEP 中找不走 EL1 页表、能写任意 PA 的主控；或 AGX/RTKit 命令路径里的 GPU writer（GPU 侧写不受 SPTM EL1 写保护约束，run527 tag_op 是否拦 GPU 写未验证；F76/F84 的 GPU 写 PTE 实验 hit=0 是 TLB 旧映射问题，不是权限问题）。
 
 > **⭐⭐ 2027-01-01 18:47 外部情报综合（用户指令，权重同战略三条）——历史成功 SPTM bypass 的共性公式**
 >
