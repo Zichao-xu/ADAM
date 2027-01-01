@@ -1,7 +1,7 @@
 # HANDOFF — ADAM 推进现场（恢复会话先读这个）
 
 > 规则：本文件是"当前现场"唯一权威。**每个会话结束前必须更新本文件**（当前状态 / 下一步 / 新结论 / 新负面结论 / 新文件路径 / 新命令）；恢复会话第一步只读本文件即可直接接手，不要翻源码、不要翻会话历史重建现场。
-> 最后更新：2027-01-01 13:45 JST（v85 / run543-545）
+> 最后更新：2027-01-01 14:10 JST（v86 / run546-550）
 
 ## 1. 当前状态（3 行）
 
@@ -10,6 +10,7 @@
 - **v83/v84（run534/537/540）**：X = 最高地址 clean tail / 高 PA mmap 页 + q5 改造（保留 bit34/bit61 只清 q_state）→ kzero64(+0x38)+kmax64(+0x38,X)+立即 fault → 6 轮 HIT=0（s1=0 或重填值，X 被别的线程弹走）；run540 在 `pre-round=0 fe=500` 后 app 消失（疑似 KRW 传输 wedge 或 SIGBUS）。
 - **run542（v84b，最高 PA mmap 页 X）**：X 的 q2（vmp_listq）残留 packed 链 0x30000 → 内核队列操作走 packed 链 → panic 0xad61278（`ldg x24,[x24]`，x24=0xfffffe0000000000|(0x30000<<6)）—— mmap/munmap 页的 q2/q3 非 0，注入前必须清掉。
 - **run545（v85）**：X 的 q0=q1=q2=q3=0、q4=0xffffffffffffffff、q7=0x191900c0（clean free 页）；清除 q0/q2/q3 后注入 → `vm_page_queues_remove` panic 0xad42894（x0=0xfffffe00656cc67a）→ 说明 q4=-1 或 q7 残留或 q_state 清除本身破坏队列语义。
+- **v86（run549/550，第一性原理转向：直接写 PTE）**：绕过 vm_page 注入，直接 `krw_kmax64(vpa[0]+delta+eidx*8, newPte)` 写 L3 表 PTE → **panic "Unexpected fault in kernel physical aperture"**（pc unslid 0x8c499ac = 内核 max-store 代码，far = vpa[0]+delta+4800 正好是我们写的地址；x8=x9=newPte）。→ **delta 窗口（physmap 别名）可读不可写**：kmax64 的 store 由内核代码在 aned 上下文执行并做 aperture 校验，写 physmap 窗口地址被拒（此前只对 0xfffffe00... 直接映射地址写过）。
 - 核心矛盾不变：`+0x38` 槽被内核重填极快（~5ms）、`kmax64` 慢（~0.6-1s）且只能升（max 语义），scratch 地址低于任何 vm_page 地址永远输；真实页地址高但消费时被 SPTM tag_op / vm_page_queues_remove 拦。
 
 ## 2. 下一步（按序）
@@ -102,6 +103,7 @@ guard:     DEVICECTL_CHILD_ALIAS_MAX_PA=10300000000
 - **v78（qs=4 真实页 + 零间隙 fault）**：X 被消费后 vm_page_queues_remove packed 链断 panic（0xad42894，x19=X），与 run386/run467 同类。
 - **设备重启后 GPU ctx slot 残留**：TTBAT ctx[4..15] 全 valid → ATT 锚定 rule=3 fallback 选错 slot → e0=0 → `no anchored victim` exit 7（run502-513）。**重启设备后恢复**（run515 起正常）。
 - **注入真实页必须同时处理 q0/q2/q3**：v78（qs=4, q0=q2=q3=0, 未改 q5）→ vm_page_queues_remove panic 0xad42894；v81（qs=3, 改 q5）→ SPTM tag_op panic；v84（munmap 页, q2=0x30000 残留）→ panic 0xad61278（packed listq 走断）。**唯一不 panic 的是 v80（qs=4 + q5 改 q_state=0）**，但也未命中 PTE（s1=0 每轮，X 被别的线程弹走）。
+- **delta 窗口（0xfffffdf0...）只能读不能写**：v86 run549/550 用 krw_kmax64 写 vpa[0]+delta+4800 → 内核 aperture 校验 panic（far=该地址，pc 0x8c499ac）。kmax64 的 max-store 是内核代码（aned 上下文）做的，会校验地址是否在合法范围。→ 直接写 PTE 这条路被 aperture 挡住（除非能拿到 0xfffffe00... 直接映射的别名）。
 - **`pagesEnd` 之上不可读**：v74a run455 RawRead pagesEnd+0x0/0x4000 等 → 内核 panic（unmapped），不要探测/写入 pagesEnd 之上。
 - **+0x38 槽被内核重填极快（~5ms）**：kzero64(+0x38) 后紧接着 RawRead 读到的 s0 已非 0（run448 s0=0xfffffe005fbc5240）。kmax64 是慢事务（~0.6-1s），期间槽值会被重填成 vm_page 指针（通常高于 scratch 与多数页），max 语义下写不进去；run463 s1=0 但 PTE PA≠bestPA。
 - **kmax64 后若在 fault 前插入 PLog/RawRead，槽会被重填**（run442 s1==scratch 但 PTE 指向普通页）→ fault 必须紧跟 kmax 返回。
