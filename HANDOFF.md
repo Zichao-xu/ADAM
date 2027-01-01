@@ -69,6 +69,12 @@
    - **副作用**：useResource:Write 造成 residency pin，victim 不再被 unpin（qs=14 全程，run618/619/620_1/3–6）；**释放 command buffer 后（v116 run620_2）unpin 恢复（qs=11 wire=0）**，但 6 轮都没命中 type=20（时序）。
    - **新 panic 证据**：v113 运行期间 3 次 Kernel data abort（PosterBoard/WeChat/cloudd，host 02:07/02:11/02:22）——疑似 argbuf 指针写落到被复用页（stale GPU 写真的能打到别的进程的页）。
    - 结论：**可继续攻**——把 writer 线程改成「每次 useResource:Write 后再释放 cb」或用别的方式设 SAPT 写权限而不 pin；先解决 type=20 命中率（FORGE29 基线约 50%，v113 流程下 0/6）。
+10. **v118–v121（2027-01-02 01:33–01:50，run621–626）进展与结论**：
+   - v118（purge 后立刻起 argbuf writer）：qs=14 全程（writer 一写就把页重新 pin 住，unpin 失败）。
+   - v119（purge 后延迟 30ms 起 writer）：仍 qs=14。
+   - **v121（关键）**：**不用 `useResource:Write`**，改用**经典 compute encoder `setBuffer:vics[0]` 写一次**设 SAPT 写权限（marker=2048/2048，且不产生 residency pin）→ 之后 argbuf writer 不用 useResource 也写得到（v121 轮 control 后 marker=2048/2048）。**unpin 可以成功**（run626_2/6：qs=11 wire=0）。
+   - 但 **11 轮 v121 均未命中 type=20**：9 轮 qs=14（unpin 没发生），2 轮 qs=11（unpin 了但页进了 inactive 队列、没被 fault 抢去当 L3 表）。基线 FORGE29 的命中是 qs=1 wire=1（free 队列）→ **写过的页似乎不会进 free 队列**（dirty 页只到 inactive）。
+   - 下一步方向：让写过的页回到 free 队列（或让 fault 抢 qs=11 页）；或改用 detachBacking 异步拆除窗口。
 
 > **⭐⭐ 2027-01-01 18:47 外部情报综合（用户指令，权重同战略三条）——历史成功 SPTM bypass 的共性公式**
 >
