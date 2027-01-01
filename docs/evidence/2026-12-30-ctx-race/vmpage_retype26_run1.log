@@ -1,0 +1,109 @@
+Launched application with app.coconut3627.rainbow5883 bundle identifier.
+Waiting for the application to terminate…
+2026-12-31 00:19:56.586 DevProbe[681:46623] [JBPROBE] VMPAGE_RETYPE26 begin pid=681
+2026-12-31 00:19:56.597 DevProbe[681:46623] [JBPROBE] kernelcache cache present: /var/mobile/Containers/Data/Application/FCCB8A40-209E-4F0A-B288-7A90B4677F93/Library/Caches/Kernelcaches/kernelcache.iphone18,4-24A437.im4p (78528512 bytes)
+2026-12-31 00:19:56.648 DevProbe[681:46623] [JBPROBE] krw: SESSION_START id=80EE818D-40E5-46FC-81E2-13B735C14B70
+2026-12-31 00:19:56.655 DevProbe[681:46623] [JBPROBE] krw: TARGET iphone18,4-24A437
+2026-12-31 00:19:56.659 DevProbe[681:46623] [JBPROBE] krw: HWX_LAYOUT generic_read promoted=0x4798,0x48cc common=0x5608,0x573c symbol=80 common_index=17 capacity=32 source_run=7
+2026-12-31 00:19:56.665 DevProbe[681:46623] [JBPROBE] krw: HWX_LAYOUT zero maps=0x4338/0x446c,0x545c/0x5590
+2026-12-31 00:19:56.672 DevProbe[681:46623] [JBPROBE] krw: templates verified (read/write_max/write_exact/zero64) hwx_subtype=10
+2026-12-31 00:19:56.679 DevProbe[681:46623] [JBPROBE] krw: KASLR CACHE HIT slide=0x000000003b4e4000 base=0xfffffe00424f0000
+2026-12-31 00:19:56.694 DevProbe[681:46623] [JBPROBE] krw: KRW POINTERS static=0xfffffe000700c000 slide=0x000000003b4e4000 base=0xfffffe00424f0000 top=0xfffffe0046f08000 trace_ring=0xfffffe0046ec16f0 scratch=0xfffffe0046f05000
+2026-12-31 00:19:56.698 DevProbe[681:46623] [JBPROBE] krw: EXACT_SCRATCH SKIP route=h18_zero_max transient_target_zero=1
+2026-12-31 00:19:56.702 DevProbe[681:46623] [JBPROBE] krw: KASLR PASS slide=0x000000003b4e4000 base=0xfffffe00424f0000 scratch=0xfffffe0046f05000 qos=21 exact_store=ready fixed_copyout_relay=ready
+2026-12-31 00:19:56.705 DevProbe[681:46623] [JBPROBE] krw: KRW_API INIT ready slide=0x000000003b4e4000 base=0xfffffe00424f0000 capabilities=0xbff elapsed_ms=107
+2026-12-31 00:19:56.709 DevProbe[681:46623] [JBPROBE] krw: write64_max begin target=0xfffffe0046c54150 value=0xffffffffffffffff
+2026-12-31 00:19:56.749 DevProbe[681:46623] [JBPROBE] krw: write64_max issued target=0xfffffe0046c54150 value=0xffffffffffffffff transport=loaded elapsed_ms=40
+2026-12-31 00:19:56.753 DevProbe[681:46623] [JBPROBE] krw: write64_max begin target=0xfffffe0046c54158 value=0x0000000000000100
+2026-12-31 00:19:56.777 DevProbe[681:46623] [JBPROBE] krw: write64_max issued target=0xfffffe0046c54158 value=0x0000000000000100 transport=loaded elapsed_ms=24
+2026-12-31 00:19:56.783 DevProbe[681:46623] [JBPROBE] krw: write64_max begin target=0xfffffe0046f075d0 value=0xfffffe0046f07620
+2026-12-31 00:19:56.804 DevProbe[681:46623] [JBPROBE] krw: write64_max issued target=0xfffffe0046f075d0 value=0xfffffe0046f07620 transport=loaded elapsed_ms=21
+2026-12-31 00:19:56.807 DevProbe[681:46623] [JBPROBE] krw: write64_max begin target=0xfffffe0046f075d8 value=0xfffffe0046f07620
+2026-12-31 00:19:56.827 DevProbe[681:46623] [JBPROBE] krw: write64_max issued target=0xfffffe0046f075d8 value=0xfffffe0046f07620 transport=loaded elapsed_ms=19
+2026-12-31 00:19:56.835 DevProbe[681:46623] [JBPROBE] krw: write64_max begin target=0xfffffe0046f075e0 value=0xfffffe0046f07620
+KRW TRANSPORT THROTTLE state=begin pending=4 limit=4 timeout_ms=30000
+KRW TRANSPORT THROTTLE state=done pending=3 limit=4
+2026-12-31 00:19:58.381 DevProbe[681:46623] [JBPROBE] krw: write64_max issued target=0xfffffe0046f075e0 value=0xfffffe0046f07620 transport=loaded elapsed_ms=1545
+2026-12-31 00:19:58.389 DevProbe[681:46623] [JBPROBE] krw: write64_max begin target=0xfffffe0046f07600 value=0xfffffe0046f07620
+2026-12-31 00:19:58.438 DevProbe[681:46623] [JBPROBE] krw: write64_max issued target=0xfffffe0046f07600 value=0xfffffe0046f07620 transport=loaded elapsed_ms=49
+2026-12-31 00:19:58.444 DevProbe[681:46623] [JBPROBE] krw: write64_max begin target=0xfffffe0046f07608 value=0xfffffe0046f07628
+2026-12-31 00:19:58.471 DevProbe[681:46623] [JBPROBE] krw: write64_max issued target=0xfffffe0046f07608 value=0xfffffe0046f07628 transport=loaded elapsed_ms=26
+2026-12-31 00:19:58.474 DevProbe[681:46623] [JBPROBE] krw: write64_max begin target=0xfffffe0046f07610 value=0xfffffe0046f07628
+2026-12-31 00:19:58.497 DevProbe[681:46623] [JBPROBE] krw: write64_max issued target=0xfffffe0046f07610 value=0xfffffe0046f07628 transport=loaded elapsed_ms=23
+2026-12-31 00:19:58.500 DevProbe[681:46623] [JBPROBE] krw: write64_max begin target=0xfffffe0046f07620 value=0xfffffe0046f07640
+KRW TRANSPORT THROTTLE state=begin pending=4 limit=4 timeout_ms=30000
+KRW TRANSPORT THROTTLE state=done pending=3 limit=4
+2026-12-31 00:19:59.950 DevProbe[681:46623] [JBPROBE] krw: write64_max issued target=0xfffffe0046f07620 value=0xfffffe0046f07640 transport=loaded elapsed_ms=1450
+2026-12-31 00:19:59.958 DevProbe[681:46623] [JBPROBE] krw: write64_max begin target=0xfffffe0046f07670 value=0x00000000000a0000
+2026-12-31 00:20:00.003 DevProbe[681:46623] [JBPROBE] krw: write64_max issued target=0xfffffe0046f07670 value=0x00000000000a0000 transport=loaded elapsed_ms=44
+2026-12-31 00:20:00.010 DevProbe[681:46623] [JBPROBE] krw: H18_ZERO_REDIRECT READY procedure=0xfffffe0046f07500 vector=0xfffffe0046f07620 descriptor=0xfffffe0046f07640
+2026-12-31 00:20:00.016 DevProbe[681:46623] [JBPROBE] krw: zero64 begin target=0xfffffe0046c54168
+2026-12-31 00:20:00.052 DevProbe[681:46623] [JBPROBE] krw: zero64 issued target=0xfffffe0046c54168 transport=post-store-reject elapsed_ms=35
+2026-12-31 00:20:00.056 DevProbe[681:46623] [JBPROBE] krw: write64_max begin target=0xfffffe0046c54168 value=0xfffffe0046c54230
+2026-12-31 00:20:00.081 DevProbe[681:46623] [JBPROBE] krw: write64_max issued target=0xfffffe0046c54168 value=0xfffffe0046c54230 transport=loaded elapsed_ms=25
+2026-12-31 00:20:00.084 DevProbe[681:46623] [JBPROBE] krw: bootstrap_write64 composed disposable=0xfffffe0046c54168 value=0xfffffe0046c54230
+2026-12-31 00:20:01.289 DevProbe[681:46623] [JBPROBE] krw: write64_exact settle_ms=1200 route=h18_zero_max
+2026-12-31 00:20:01.295 DevProbe[681:46623] [JBPROBE] krw: write64_exact PASS target=0xfffffe0046c54168 value=0xfffffe0046c54230 route=h18_zero_max transient_target_zero=1 total_ms=4512
+2026-12-31 00:20:01.299 DevProbe[681:46623] [JBPROBE] krw: KBULK ADOPT primary=0xfffffe00433a4c90 expected=0xfffffe0046d552cc
+2026-12-31 00:20:01.303 DevProbe[681:46623] [JBPROBE] krw: KBULK ACK_READY control=0xfffffe0046c54150 data=0xfffffe0046d551d0 observes=0xfffffe0046c54230 flavor=5 count=12
+2026-12-31 00:20:01.307 DevProbe[681:46623] [JBPROBE] krw: write64_max begin target=0xfffffe0046c54218 value=0xffffffffffffffff
+2026-12-31 00:20:01.335 DevProbe[681:46623] [JBPROBE] krw: write64_max issued target=0xfffffe0046c54218 value=0xffffffffffffffff transport=loaded elapsed_ms=28
+2026-12-31 00:20:01.339 DevProbe[681:46623] [JBPROBE] krw: write64_max begin target=0xfffffe0046c54220 value=0x0000000000000100
+KRW TRANSPORT THROTTLE state=begin pending=4 limit=4 timeout_ms=30000
+KRW TRANSPORT THROTTLE state=done pending=3 limit=4
+2026-12-31 00:20:01.546 DevProbe[681:46623] [JBPROBE] krw: write64_max issued target=0xfffffe0046c54220 value=0x0000000000000100 transport=loaded elapsed_ms=206
+2026-12-31 00:20:01.555 DevProbe[681:46623] [JBPROBE] krw: KBULK BEGIN control=0xfffffe0046c54218 data=0xfffffe00433a4c90 flavor=3 count=4 window=0x10 ack=1
+2026-12-31 00:20:01.566 DevProbe[681:46623] [JBPROBE] krw: KRW_API bulk_session_begin PASS elapsed_ms=4857
+2026-12-31 00:20:01.668 DevProbe[681:46623] [JBPROBE] ROOT rootVA=0xfffffdf1b9a79c00 rootPA=0x101c7459c00 delta=0xfffffceff2620000
+2026-12-31 00:20:01.668 DevProbe[681:46623] [JBPROBE] VMGLOB firstPnum=0x40056b3 count=733582 pagesPtr=0xfffffe0069489900
+2026-12-31 00:20:01.668 DevProbe[681:46623] [JBPROBE] GUARD alias PA ceiling = 0x10240000000 (1033.000 GiB)
+2026-12-31 00:20:01.689 DevProbe[681:46623] [JBPROBE] ATT0 L1 tbl PA=0x10278a44000 out of guard (skip)
+2026-12-31 00:20:01.690 DevProbe[681:46623] [JBPROBE] ATT1 L1 tbl PA=0x10278a44000 out of guard (skip)
+2026-12-31 00:20:01.691 DevProbe[681:46623] [JBPROBE] ATT2 L1 tbl PA=0x10278a44000 out of guard (skip)
+2026-12-31 00:20:01.691 DevProbe[681:46623] [JBPROBE] ATT3 L1 tbl PA=0x10278a44000 out of guard (skip)
+2026-12-31 00:20:01.692 DevProbe[681:46623] [JBPROBE] ATT4 L1 tbl PA=0x10278a44000 out of guard (skip)
+2026-12-31 00:20:01.692 DevProbe[681:46623] [JBPROBE] ATT5 L1 tbl PA=0x10278a44000 out of guard (skip)
+2026-12-31 00:20:01.693 DevProbe[681:46623] [JBPROBE] ATT6 L1 tbl PA=0x10278a44000 out of guard (skip)
+2026-12-31 00:20:01.694 DevProbe[681:46623] [JBPROBE] ATT7 L1 tbl PA=0x10278a44000 out of guard (skip)
+2026-12-31 00:20:01.695 DevProbe[681:46623] [JBPROBE] ATT8 L1 tbl PA=0x10278a44000 out of guard (skip)
+2026-12-31 00:20:01.695 DevProbe[681:46623] [JBPROBE] ATT9 L1 tbl PA=0x10278a44000 out of guard (skip)
+2026-12-31 00:20:01.696 DevProbe[681:46623] [JBPROBE] ATT10 L1 tbl PA=0x10278a44000 out of guard (skip)
+2026-12-31 00:20:01.697 DevProbe[681:46623] [JBPROBE] ATT11 L1 tbl PA=0x10278a44000 out of guard (skip)
+2026-12-31 00:20:01.697 DevProbe[681:46623] [JBPROBE] ATT12 L1 tbl PA=0x10278a44000 out of guard (skip)
+2026-12-31 00:20:01.698 DevProbe[681:46623] [JBPROBE] ATT13 L1 tbl PA=0x10278a44000 out of guard (skip)
+2026-12-31 00:20:01.699 DevProbe[681:46623] [JBPROBE] ATT14 L1 tbl PA=0x10278a44000 out of guard (skip)
+2026-12-31 00:20:01.699 DevProbe[681:46623] [JBPROBE] ATT15 L1 tbl PA=0x10278a44000 out of guard (skip)
+2026-12-31 00:20:01.699 DevProbe[681:46623] [JBPROBE] ATT16 L1 tbl PA=0x10278a44000 out of guard (skip)
+2026-12-31 00:20:01.700 DevProbe[681:46623] [JBPROBE] ATT17 L1 tbl PA=0x10278a44000 out of guard (skip)
+2026-12-31 00:20:01.700 DevProbe[681:46623] [JBPROBE] ATT18 L1 tbl PA=0x10278a44000 out of guard (skip)
+2026-12-31 00:20:01.700 DevProbe[681:46623] [JBPROBE] ATT19 L1 tbl PA=0x10278a44000 out of guard (skip)
+2026-12-31 00:20:01.700 DevProbe[681:46623] [JBPROBE] ATT20 L1 tbl PA=0x10278a44000 out of guard (skip)
+2026-12-31 00:20:01.700 DevProbe[681:46623] [JBPROBE] ATT21 L1 tbl PA=0x10278a44000 out of guard (skip)
+2026-12-31 00:20:01.701 DevProbe[681:46623] [JBPROBE] ATT22 L1 tbl PA=0x10278a44000 out of guard (skip)
+2026-12-31 00:20:01.702 DevProbe[681:46623] [JBPROBE] ATT23 L1 tbl PA=0x10278a44000 out of guard (skip)
+2026-12-31 00:20:01.703 DevProbe[681:46623] [JBPROBE] ATT24 L1 tbl PA=0x10278a44000 out of guard (skip)
+2026-12-31 00:20:01.703 DevProbe[681:46623] [JBPROBE] ATT25 L1 tbl PA=0x10278a44000 out of guard (skip)
+2026-12-31 00:20:01.704 DevProbe[681:46623] [JBPROBE] ATT26 L1 tbl PA=0x10278a44000 out of guard (skip)
+2026-12-31 00:20:01.705 DevProbe[681:46623] [JBPROBE] ATT27 L1 tbl PA=0x10278a44000 out of guard (skip)
+2026-12-31 00:20:01.706 DevProbe[681:46623] [JBPROBE] ATT28 L1 tbl PA=0x10278a44000 out of guard (skip)
+2026-12-31 00:20:01.706 DevProbe[681:46623] [JBPROBE] ATT29 L1 tbl PA=0x10278a44000 out of guard (skip)
+2026-12-31 00:20:01.706 DevProbe[681:46623] [JBPROBE] ATT30 L1 tbl PA=0x10278a44000 out of guard (skip)
+2026-12-31 00:20:01.706 DevProbe[681:46623] [JBPROBE] ATT31 L1 tbl PA=0x10278a44000 out of guard (skip)
+2026-12-31 00:20:01.707 DevProbe[681:46623] [JBPROBE] ATT32 L1 tbl PA=0x10278a44000 out of guard (skip)
+2026-12-31 00:20:01.707 DevProbe[681:46623] [JBPROBE] ATT33 L1 tbl PA=0x10278a44000 out of guard (skip)
+2026-12-31 00:20:01.707 DevProbe[681:46623] [JBPROBE] ATT34 L1 tbl PA=0x10278a44000 out of guard (skip)
+2026-12-31 00:20:01.707 DevProbe[681:46623] [JBPROBE] ATT35 L1 tbl PA=0x10278a44000 out of guard (skip)
+2026-12-31 00:20:01.708 DevProbe[681:46623] [JBPROBE] ATT36 L1 tbl PA=0x10278a44000 out of guard (skip)
+2026-12-31 00:20:01.708 DevProbe[681:46623] [JBPROBE] ATT37 L1 tbl PA=0x10278a44000 out of guard (skip)
+2026-12-31 00:20:01.708 DevProbe[681:46623] [JBPROBE] ATT38 L1 tbl PA=0x10278a44000 out of guard (skip)
+2026-12-31 00:20:01.709 DevProbe[681:46623] [JBPROBE] ATT39 L1 tbl PA=0x10278a44000 out of guard (skip)
+2026-12-31 00:20:01.709 DevProbe[681:46623] [JBPROBE] ATT40 L1 tbl PA=0x10278a44000 out of guard (skip)
+2026-12-31 00:20:01.709 DevProbe[681:46623] [JBPROBE] ATT41 L1 tbl PA=0x10278a44000 out of guard (skip)
+2026-12-31 00:20:01.709 DevProbe[681:46623] [JBPROBE] ATT42 L1 tbl PA=0x10278a44000 out of guard (skip)
+2026-12-31 00:20:01.710 DevProbe[681:46623] [JBPROBE] ATT43 L1 tbl PA=0x10278a44000 out of guard (skip)
+2026-12-31 00:20:01.710 DevProbe[681:46623] [JBPROBE] ATT44 L1 tbl PA=0x10278a44000 out of guard (skip)
+2026-12-31 00:20:01.710 DevProbe[681:46623] [JBPROBE] ATT45 L1 tbl PA=0x10278a44000 out of guard (skip)
+2026-12-31 00:20:01.710 DevProbe[681:46623] [JBPROBE] ATT46 L1 tbl PA=0x10278a44000 out of guard (skip)
+2026-12-31 00:20:01.711 DevProbe[681:46623] [JBPROBE] ATT47 L1 tbl PA=0x10278a44000 out of guard (skip)
+2026-12-31 00:20:01.711 DevProbe[681:46623] [JBPROBE] no in-guard victim after 48 attempts
+The app terminated with the exit code 6.

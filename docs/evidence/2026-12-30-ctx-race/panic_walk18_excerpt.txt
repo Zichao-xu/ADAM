@@ -1,0 +1,5 @@
+GMMU_WALK18 panic (2026-12-30 22:24:36 +0800 / 23:24 JST) — device auto-rebooted to 27.0 24A437
+panic(cpu 5 caller 0xfffffe0052ef91f8): Unexpected fault in kernel physical aperture at pc 0xfffffe0052f03178, lr 0x02f7fe0052685fc4 (saved state: 0xfffffe370716b740)
+cause: scanning ctx[0..63] GPU root aliases with a single physmap delta; ctx[0] root PA 0x102e1740000 alias 0xfffffdf2d37e0000 fell outside the physical aperture (physmap is segmented; delta only valid within one segment).
+fix: GMMU_WALK19 walks the current process page table only (same-segment PA) — succeeded: l0=0 e0=0x1017fcc4003 l1=133 e1=0x10149464003 l2=1391 e2=0x60010207a80e43 PA=0x10207a80000, alias read word=canary match=1.
+artifacts: /private/tmp/crash_walk18/Retired/panic-full-2026-12-30-222436.0002.ips

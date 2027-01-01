@@ -1,0 +1,9 @@
+CTX_RACE12 begin pid=1085
+KRW ready slide=0x42260000 sess=1 TTBAT=0xfffffe4d3042c000
+prev state gen=0 va=0 canary=0 slot=-1 present=0
+GEN metal gva=0x1000001cd00 canary=0xc12c006b350c11a5
+slot after create: -1
+gen GPU read status=4
+gen GPU read verify 64/64 first=350c11a5
+slot after submit: 16 d0=001001021608c001
+CTX_RACE12 done
