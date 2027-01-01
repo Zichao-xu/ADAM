@@ -8009,10 +8009,10 @@ static void Stage3Unpin32Entry(void)
                             PLog(@"F86 v84 q5 old=%016llx want=%016llx m=%d new=%016llx", q5o, q5n, m5, q5v);
                             int hits = 0;
                             for (int round = 0; round < 6 && !hits; ++round) {
-                                static uint64_t t3[512];
+                                static uint64_t t3[2048];
                                 int fe = -1;
                                 if (RawRead(vpa[0] + delta, t3, sizeof t3))
-                                    for (int i = 500; i < 2040; ++i) if (t3[i] == 0) { fe = i; break; }
+                                    for (int i = 8; i < 2040; ++i) if (t3[i] == 0) { fe = i; break; }
                                 if (fe < 0) break;
                                 int z = krw_kzero64(pb + 0x38);
                                 int sok = krw_kmax64(pb + 0x38, X);
