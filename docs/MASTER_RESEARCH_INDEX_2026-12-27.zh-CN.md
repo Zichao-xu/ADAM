@@ -80,3 +80,13 @@
 > - **2026-12-31 下午（公式校准 + 病根定位）**：① FTE 基址偏移由 `0x4000000` **校准为 `0x4001293`**（源码三处统一），早期非 20 的 type 读数（14/41）可能条目错位，不作枚举结论；新增 `F29 CAL` 以 rootPA 自身 FTE 作已知页表基准自检。② **`qs=3` 属 laundry 队列**，向其 `0x30` head push 会破坏队列结构 —— 此前 FORGE3/7/28 多次中断的定性结论；FORGE29 起移除 push，改纯抢占。③ **walk 全零病根 = pmap 指针带 MTE tag**（`F90` 实测 `pmap=0xf2fffe1e3a8e6530`），去 tag 式 `0xffff000000000000 | (pmap & 0xffffffffffff)`；同轮 `F77 root[1]` 直接索引有值，自证换算错误而非页表空。④ F80 改 TTBAT root 描述符三轮 `newRoot == oldRoot`（未生效），同受 tag 影响。⑤ sel 11 ABI 测绘：`scalarIn{rid,N}` 全 ACCEPTED，`structIn8` 不支持。证据 27 份见 `docs/evidence/2026-12-31-pt-landed/`。
 
 > - **2027-01-01 凌晨（q0 编码破译 + tag-storage 防线现身 + Phase 7 修正）**：① **vm_page q0 = 双 32 位压缩指针**（run300 四页互链实锤，疑似 addr>>6 打包）——v3→v19 全部写入失败的总根因（64 位指针写入 32 位压缩链表必然破坏队列），FORGE3 failIdx=0 / run282 ldg panic / cons=1 却 match=0 一并结案。② run287 触发 **[SPTM] VIOLATION_INVALID_TAG_STORAGE_FRAME**（sptm_types.c:2856）——分配器消费伪造页后 SPTM 以 tag-storage FTE 类型不符拒绝，即 cons=1 与 match=0 之间的缺口；这是 FTE 之下更深的一道闸。③ **Phase 7 修正：7.1-7.3 已打通**（run73_2_1536 内核缺页路径写 entry2047 PTE），7-phase 达 **6.5/7**，唯一剩余 7.4/7.5 可控 PTE 写入→任意映射→持久化；两条歧路封死（GPU 写页表页 type=24 保护；pmap 跨 granule MTE panic）。④ 外部：Blu3Jay74 五人组（+jaf5174/jones_cbers 等）公开 Neonyx bootstrap 演示，细节未公开。详见 `docs/evidence/2027-01-01-v18-v19/README.md`（25 份日志）。
+
+## 2027-01-01 晚（v88–v104）：宽窗口竞速、match=1 首证、消费路径定性、walk 乌龙修正
+
+- **v97（run590_5）**：宽窗口（+0x28 保持 927ms）kzero→kmax→fault 全序列 **match=1 首次出现**——写入→内核消费→回读闭环打通（583 轮以来第一次）。
+- **v98/v99**：链头页、+0x38 槽页注入均被内核消费但 FTE 停在 type=11——三条消费路径全部不触发 SPTM retype；L3 表页必来自独立来源（pmap_alloc_pt）。
+- **v104（run603_1）**：修正 walk 后确认**所有 L3 表页（含普通 anon fault 建的）FTE=type=20 rd=1 wx=0（只读）**，kmax64 直接写 panic——"直接写 PTE"双重确认死刑。v100–v102 的"type=11 突破"系 walk 层级误判（lvl2 是叶子 PTE 数据页），已撤回（XNU 3 级页表：L3 表页 = lvl1 的 e&mask）。
+- **战略 B 关闭**：v94 实测绑核后槽 7–9µs 被重填（内核全局页分配活动）；v95 曾测得 +0x28 槽 927ms 宽窗口（后被 v95c 全热复测覆盖）。
+- **转向非传统出口**：①内核批量建表链（0xada652c）②数据面 ucred ③FTE wx 位 0→1 ④总线主控 DMA ⑤rootshell；轰击模式（sweep 30–60 组合/轮 + 并行子代理）取代狙击。
+- **CVE-2026-145396/145402/145421（Secure Exclaves）确认在 24A437 受影响窗口内**（27.3 修复）——官方承认的"内核执行后绕过内存保护"缺陷，diff patch 可静态定位，未开火。
+- 归档：docs/evidence/2027-01-01-v88-v104-strategic/（8 份判决日志 + README）。
