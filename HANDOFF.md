@@ -63,6 +63,12 @@
    - **结论**：GPU writer 撞「arena/size 错配」——可裸写的 buffer 太小不能 retype，能 retype 的 16KB buffer 裸写不到。**此路关闭**（除非找到让小 arena buffer 独占整页的办法）。
    - 附：期间 3 次 panic（00:30:25 WeChat、00:32:30 cloudd、00:37:50 WeChat，Kernel data abort）出现在 v109/v110 写队列运行期间，属未明（可能是 raw 写落到被复用页；已归档 panic_v110.ips）。
 8. **唯一剩余路径：总线主控 DMA**：ISP/USB/Wi-Fi/SEP 中找不走 EL1 页表、能写任意 PA 的主控（除 GPU writer 外的新主控）。
+9. **⚠️ v113–v116（2027-01-02 01:17–01:30，run616–620）GPU writer 部分复活，仍未命中 type=20**：
+   - **发现绕过 arena 限制的办法**：用 **argument-buffer `.pointer` 槽**（`MTLArgumentDescriptor` dataType=Pointer，encodedLength=8，槽内=裸 GPU VA）做 GPU store——不受 MTL4 setAddress 小 arena 限制。**但需要 `useResource:victim usage:Write`** 设 SAPT 写权限（不加则 marker=0，加了 marker=2048/2048，v113 control run616_3）。
+   - 该写权限 **sticky**（v114 run617_1：control 后 writer 线程不用 useResource 仍 2048/2048）。
+   - **副作用**：useResource:Write 造成 residency pin，victim 不再被 unpin（qs=14 全程，run618/619/620_1/3–6）；**释放 command buffer 后（v116 run620_2）unpin 恢复（qs=11 wire=0）**，但 6 轮都没命中 type=20（时序）。
+   - **新 panic 证据**：v113 运行期间 3 次 Kernel data abort（PosterBoard/WeChat/cloudd，host 02:07/02:11/02:22）——疑似 argbuf 指针写落到被复用页（stale GPU 写真的能打到别的进程的页）。
+   - 结论：**可继续攻**——把 writer 线程改成「每次 useResource:Write 后再释放 cb」或用别的方式设 SAPT 写权限而不 pin；先解决 type=20 命中率（FORGE29 基线约 50%，v113 流程下 0/6）。
 
 > **⭐⭐ 2027-01-01 18:47 外部情报综合（用户指令，权重同战略三条）——历史成功 SPTM bypass 的共性公式**
 >
