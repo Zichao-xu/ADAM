@@ -1,25 +1,20 @@
 # HANDOFF — ADAM 推进现场（恢复会话先读这个）
 
 > 规则：本文件是"当前现场"唯一权威。**每个会话结束前必须更新本文件**（当前状态 / 下一步 / 新结论 / 新负面结论 / 新文件路径 / 新命令）；恢复会话第一步只读本文件即可直接接手，不要翻源码、不要翻会话历史重建现场。
-> 最后更新：2027-01-01 10:50 JST（v76/v77 / run468-501）
+> 最后更新：2027-01-01 12:05 JST（v78-v82 / run502-533）
 
 ## 1. 当前状态（3 行）
 
 - 7 阶段路线：1/2 ✅、3 GPU unpin ✅、4 伪造页被分配器接受 ✅、5 sptm 重类型化 ✅、6 ✅、7.1/7.2/7.3 ✅。**7.4/7.5 ⬜ 唯一目标：可控 PTE 写入 → 任意物理映射 → 持久化。**
-- **v76（run469/474/481）**：并发 fault spinner + kmax64(+0x38,X) 验证了竞态模型——round0 曾出现 `s1 == X`（kmax 的 store 落地且 spinner 结束后槽仍是 X，run469），但随后直接 fault 时槽已被别的 anon fault 重填；spinner 480 个 entry 在 kmax 完成前就烧完，kmax 完成时槽被重填成 >X 的 vm_page（run481 s1=0xfffffe006f45cd40 > X=0xfffffe006d88f980）。
-- **v77**：扫数组顶部 512 页找最高地址 clean free 页（q0/q2/q3==0、qs=3/4、FTE rd=wx=0）→ 全部没有（顶部页 q2/q3 都是 packed 链，qs=1/2），`X=0`。
-- **F86 注入链路已跑通**：v69c 证明 anon fault 弹 `pcpu+0x38` 单槽（清 0）；v73 run442 完整成功一次（kzero64(+0x38)+kmax64(+0x38,scratch) → s1==scratch → fault=1 → UREAD=0x7777，但 PTE 指向普通页，因 PLog 间隙槽被内核重填）；run448/463/467 进一步定位到**槽在 ~5ms 内就被内核重填**（kzero 后 s0 立刻非 0），且 **kmax 事务期间（~0.6-1s）槽值会被重填**，max 语义下 scratch(低于 pagesPtr) 或普通高 PA 页的 vg 都很难赢。
-- 关键约束已解：SPTM `pmap_recycle_page` 检查 = FTE 表 `entry[8]|entry[0xc]`（rd|wx）==0；**munmap 后的 anon 页 FTE rd=wx=0 且停在 inactive 队列（qs=9→11，稳定不被再分配）**，是理想目标页。
+- **F86 最新进展（v78→v82）**：① 设备重启后 ATT 锚定失败（TTBAT 残留 slot 全 valid，rule=3 fallback 选错 slot）→ **重启设备可恢复**。② v81 首次证明「真实 X 被内核消费」：X（qs=3 + q5 改造）被 anon fault 弹出后 → **SPTM VIOLATION_ILLEGAL_TAG_FRAME: sptm_tag_op(sptm.c:4924) - paddr(XPA), page_fte**（run527）→ 真实页消费路径被 SPTM tag_op 拦。③ v78（qs=4 真实页）→ vm_page_queues_remove panic 0xad42894。④ v79/v80/v82（scratch 或 X + spinner/零间隙）→ 干净退出但 HIT=0（槽被重填，X 被别的线程弹走）。
+- 核心矛盾不变：`+0x38` 槽被内核重填极快（~5ms）、`kmax64` 慢（~0.6-1s）且只能升（max 语义），scratch 地址低于任何 vm_page 地址永远输；真实页地址高但消费时被 SPTM tag_op / vm_page_queues_remove 拦。
 
 ## 2. 下一步（按序）
 
-1. **F86 收尾：解决 +0x38 槽被重填的竞态（当前代码 v75，`jb_probe.m` :7930-8020）**：
-   - 已证实：anon fault 弹 +0x38 单槽并清 0；kzero64 有效但槽 ~5ms 内被内核重填；kmax64 慢(~0.6-1s)且 max 语义；scratch(pcpu+0x3000) 与真实 vm_page 地址都低于重填值或存在重填竞态。
-   - 待验证路线（按优先级）：
-     a. **kzero64(+0x38) 紧接 kmax64(+0x38,scratch)（中间不要 RawRead/PLog）**：run448 里 s0 读取(4ms) 导致重填；去掉 s0 读取后窗口可能 <1ms，若 kmax 事务快(~12ms 情况)可赢。
-     b. **用真实 in-array vm_page_t（高 PA，bestVG 逼近 pagesEnd）+ 每次新空 L3 entry**：run463 已 s1=0 说明 fault 弹了槽，但 PTE 得到别的 PA（重填或 kmax 未写）；需先跑通并抓 run467 panic 日志确认（/tmp/s3_run467.log 后设备 4016，重启后取 panic-full）。
-     c. 若 +0x38 永远被重填：考虑改用 +0x40 链表（pop=head->q0）或从另一路径（如 kzero64 后让内核自己 refill 进我们的页）。
-   - 注意：**fault 后必须先用户态读 fv[0]**（UREAD）再 KRW；每次实验结束必须 `krw_transport_quiesce(5000)`（否则 24s 后 aned panic，pc unslid 0xb49f11c）。
+1. **F86 收尾：两条新线索（v81 panic 之后）**：
+   - **线索 A：SPTM tag_op 检查**（run527：`VIOLATION_ILLEGAL_TAG_FRAME: sptm_tag_op(sptm.c:4924) - paddr(0x101daf30000), page_fte(0xfffffdf000759390)`）—— X 的 q5 被改造（清掉了 bit61/bit34）后消费触发。需确认：tag_op 期望 page_fte 的什么类型/状态？是否与 q5 的 bit61/bit34（被我们清掉）有关？若是，**保留原始位只清 q_state 4 位**（需要位操作，kzero 全清做不到，或许可尝试 kzero 后 kmax 加回原高位）。
+   - **线索 B：X 被别的线程弹走**（v80 s1=0 但 PTE 非 XPA；v81 panic 在 aned 线程）—— X 写入 +0x38 后任何 anon fault（aned 等）都会弹它。要赢竞争：① 让系统更空闲；② 用我们自己的 spinner 占住（spinner fault 弹到 X 也会写进我们的 L3 表，v79 扫表未命中因弹的是重填页）；③ 接受偶发 panic 前抢到 PTE。
+   - **线索 C：设备重启后 ATT 锚定失败**：TTBAT 残留 slot 全 valid（ctx[4..15] 全 valid）→ `rule=3` fallback 选到非本进程 slot → e0=0 walk 失败 → `no anchored victim` exit 7。**解决：重启设备（devicectl device reboot）**。
 2. F86 成功后：同法写任意 PTE → 阶段 7.4/7.5（可控 PTE → 任意物理映射 → 持久化原语）。
 3. rootshell 旁线（积压，独立）：RemoteCall 借 launchd(PID 1) spawn dev 签 sh → 写 ucred → `id`。
 
@@ -100,6 +95,9 @@ guard:     DEVICECTL_CHILD_ALIAS_MAX_PA=10300000000
 - **不要注入真实 in-array vm_page_t（除非 q0/q2 已为 0）**：run467 注入 inactive 队列上的真实 vm_page（q0/q2 为 packed 链接），fn_0xad44750 清 q0 后破坏 inactive 队列 → 32s 后 panic 0xad42894（vm_page_queues_remove）。
 - **数组顶部没有 clean free 页**：run491/501 扫 pagesEnd 向下 512 页：q5 多为 0x1000d00000810001 等（qs=1/2, wire），q2/q3 为 packed 链；q0==0 但 qs 不是 3/4。干净 free 页只在 per-CPU 槽里（+0x20/+0x30）。
 - **+0x38 槽被重填的值 > +0x20/+0x30 槽的页**：run481 s1=0xfffffe006f45cd40 > X=0xfffffe006d88f980（X 来自 +0x20 槽），kmax 输。
+- **真实页消费被 SPTM tag_op 拦（v81 run527）**：X（qs=3 clean free + q5 改造为 canonical+busy/q_state=0）被 anon fault 弹出后，aned 线程消费它时触发 `[SPTM] VIOLATION_ILLEGAL_TAG_FRAME: sptm_tag_op(sptm.c:4924) - paddr(0x101daf30000), page_fte(0xfffffdf000759390)`。X 原 q5=0x2000000400840000（含 bit61/bit34），改造后 0x0000000100800000 清掉了这些位 → 疑似 tag_op 检查与这些位有关。
+- **v78（qs=4 真实页 + 零间隙 fault）**：X 被消费后 vm_page_queues_remove packed 链断 panic（0xad42894，x19=X），与 run386/run467 同类。
+- **设备重启后 GPU ctx slot 残留**：TTBAT ctx[4..15] 全 valid → ATT 锚定 rule=3 fallback 选错 slot → e0=0 → `no anchored victim` exit 7（run502-513）。**重启设备后恢复**（run515 起正常）。
 - **`pagesEnd` 之上不可读**：v74a run455 RawRead pagesEnd+0x0/0x4000 等 → 内核 panic（unmapped），不要探测/写入 pagesEnd 之上。
 - **+0x38 槽被内核重填极快（~5ms）**：kzero64(+0x38) 后紧接着 RawRead 读到的 s0 已非 0（run448 s0=0xfffffe005fbc5240）。kmax64 是慢事务（~0.6-1s），期间槽值会被重填成 vm_page 指针（通常高于 scratch 与多数页），max 语义下写不进去；run463 s1=0 但 PTE PA≠bestPA。
 - **kmax64 后若在 fault 前插入 PLog/RawRead，槽会被重填**（run442 s1==scratch 但 PTE 指向普通页）→ fault 必须紧跟 kmax 返回。
