@@ -8001,7 +8001,13 @@ static void Stage3Unpin32Entry(void)
                         }
                         PLog(@"F86 v84 X=%#llx XPA=%#llx pagesEnd=%#llx", X, XPA, pagesEnd);
                         if (X) {
-                            uint64_t q5o = 0; RawRead(X + 0x28, &q5o, 8);
+                            uint64_t qo[8]; memset(qo, 0, sizeof qo); RawRead(X, qo, 64);
+                            PLog(@"F86 v85 pre q0=%016llx q1=%016llx q2=%016llx q3=%016llx q4=%016llx q5=%016llx q6=%016llx q7=%016llx",
+                                 qo[0], qo[1], qo[2], qo[3], qo[4], qo[5], qo[6], qo[7]);
+                            // v85: do NOT clear q0/q2/q3 blindly (that broke the
+                            // free queue in run545); only clear q0 if it is 0
+                            // (already clean) -- leave links intact otherwise.
+                            uint64_t q5o = qo[5];
                             uint64_t q5n = (q5o & ~0x00000000000f0000ULL) | 0x0000000100000000ULL | 0x0000000000800000ULL;
                             krw_kzero64(X + 0x28);
                             int m5 = krw_kmax64(X + 0x28, q5n);
