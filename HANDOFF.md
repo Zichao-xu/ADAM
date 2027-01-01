@@ -1,7 +1,7 @@
 # HANDOFF — ADAM 推进现场（恢复会话先读这个）
 
 > 规则：本文件是"当前现场"唯一权威。**每个会话结束前必须更新本文件**（当前状态 / 下一步 / 新结论 / 新负面结论 / 新文件路径 / 新命令）；恢复会话第一步只读本文件即可直接接手，不要翻源码、不要翻会话历史重建现场。
-> 最后更新：2027-01-02 04:20 JST（非 GPU DMA 侦察：SPTM 接管全部 IOMMU，普通 DART 查 FTE type 写不进 type=20；MACF policy_list 在 __DATA_CONST 只读段，槽位写原值也 panic ESR 0x9600004f。已启动 3 路离线并行逆向：Exclaves 可达入口 / phystokv 调用链 / DART bypass）
+> 最后更新：2027-01-02 04:30 JST（重大突破线索：`dart-ane` SID 10/13 为 Full Bypass——SID_CONFIG bypass=1、TTBR=0，DMA 地址直接作为物理地址透传，不查 DART 页表！DART 普通映射 type=20 因 SPTM allowed_iommu_mask=0 被拒。Session 35 正式报告已归档，离线子代理正分析 SID 10/13 通道触发与 DAPF 限制）
 
 ## 1. 当前状态
 
@@ -99,6 +99,14 @@
    - **MACF `policy_list` 数据面关闭**：`mac_policy_register`（unslid `0xfffffe000b450d2c`）使用 `__DATA_CONST` 中的全局数组（指针全局 `0xfffffe0007efced0+slide`，计数 `+0xec0`），元素为深拷贝的 `mac_policy` 结构（`+0` 名称字符串、`+0x20` ops 表、`+0x38` flags/active bit0），当前 4 项 `[0]AppleImage4 [1]AKSAnalytics [2]AMFI [3]Sandbox`。真机把 Sandbox 槽位（`arrPtr+0x18`）用 `krw_kwrite64_exact` **写原值**即 panic：`esr=0x9600004f`（写权限 fault）、`far=slotAddr`（`docs/evidence/2027-01-02-gpu-writer/panic_macoff.ips`）—— **`policy_list` 数组在 `__DATA_CONST` 只读段（boot 后 SPTM 锁 RO）**，改 MACF 策略表路线关闭。
    - **27.3 Exclaves patch 线索再核**：`exclaves_xnuproxy.c` 核心函数 24A437 `0xac03d78` vs 27.3 `0xac8cce8`：27.3 把多处 `ldr x1`（64 位读 `scid`）改为 `ldrh w1`（16 位读），说明 `scid` 字段在 27.3 被收窄为 `uint16_t` 并在 bootinfo/ctx 边界新增 `<= UINT16_MAX` / `ctx->scid == scid` 断言（对应 CVE-2026-145396 整数截断族）。27.3 `exclaves` boot 初始化函数（`0xac8cf40`）调 `phystokv_reason`（`reason=2` = EXCLAVES_MEMORY）。
    - **进行中（离线并行子代理）**：① Exclaves/xnuproxy 用户态可达入口穷举（报告 `/tmp/rep_entry_map.md`）；② 24A437 `phystokv` 调用链外部输入可达性（报告 `/tmp/rep_phystokv.md`）；③ DART bypass 硬件地址语义与 ANE bypass SID 10/13 用途（报告 `/tmp/rep_dart.md`）。
+
+13. **DART bypass 硬件结论与 ANE Full-Bypass SID 10/13（2027-01-02 04:25，子代理 `/tmp/rep_dart.md`，已归档仓库）**：
+   - **bypass SID 硬件语义（精确反汇编）**：`SID_CONFIG`（MMIO `0x1000+4*sid`）写 `bit1(bypass)=1, bit0(translation_enable)=0` → **完全不遍历 DART 页表**（写 PTE 对它无效）。**Full bypass**（DT `bypass-N` 为空值）时 `TTBR`（`0x1400+4*sid`）为 0（valid=0），**DMA 地址直接作为物理地址 `PA` 透传**！前序"空值不是直通"猜测被推翻——空值就是 full bypass（本机正常 boot 证明硬件支持，自检 `0x9792fc4` 的 panic 未触发）。`TTBR` 有硬件锁，SPTM 对 bypass SID 的软件 `map`/`enable_translation` 抛 `SID_TRANSLATION_DISABLED`。
+   - **普通 DMA 不能映射 type=20 的真正原因**：SPTM 中 `type=20`（`XNU_PAGE_TABLE`）的 `type_ops` 结构（`0xfffffff02709e240 + 20*stride`）`allowed_iommu_mask`（`+0x28`）= **0** → SPTM `map` 在 `iommu_frame_acquire_type`/`iommu_register_mapping` 抛 `VIOLATION_FRAME_TYPE` / `VIOLATION_ILLEGAL_MAPPING_TYPE` 拒绝（比 `INVALID_FTE_TYPE` 更上游）。
+   - **`dart-ane` bypass 配置（实锤）**：DT `dart-ane` 的 `sid = (0, 10, 11, 13, 15)`，`exclave-sid = (1..7)`，`bypass-10`、`bypass-13` 均存在且为空 → **SID 10 和 SID 13 是 Full Bypass**。SID 0 = `mapper-ane`（普通 `.hwx` 模型走 `dartMapMemoryDescriptor` `0x8cd350c` 用它，IOVA 经 DART 页表，**不走 10/13**）；SID 11 = `mapper-ane-mpm`；SID 1..7 = Exclave 隔离通道；**SID 10/13（以及 15）为 ANE 内部硬连线、由固件/内部 DMA 通道使用**。
+   - **结论**：SPTM 把软件页表、只读 zone、普通 DART 映射全锁死，但 **ANE 内部 Full-Bypass DMA 通道若被触发，可在硬件层用裸物理地址直接读写内存（绕过 SPTM）**！要打的不是改 DART 映射，而是**让 ANE 内部通道以 SID 10/13 发一次目的地址为我们指定 `PA`（锁存的 `type=20` 页 `vpa0` 或普通可写页做先行验证）的 DMA**。
+   - 文档已整理：主报告 `docs/SPTM_SESSION35_TYPE20_LOCKIN_AND_PROTECTION_MAP_2027-01-02.zh-CN.md`；三份离线报告已归档至 `docs/research-reports/2027-01-02-offline-diffs/`（`exclaves_userspace_entry_map.md`、`phystokv_caller_chain.md`、`dart_bypass_iommu_semantics.md`）；证据 README 与总索引已更新。
+   - 正在跑离线子代理：分析 SID 10/13/15 对应 ANE 哪条硬件功能（firmware IO channel / DSID / context save-restore / 内部 DMA）、触发与描述符位置、DAPF 物理范围过滤限制（报告 `/tmp/rep_ane_sid.md`）。
 
 > **⭐⭐ 2027-01-01 18:47 外部情报综合（用户指令，权重同战略三条）——历史成功 SPTM bypass 的共性公式**
 >
