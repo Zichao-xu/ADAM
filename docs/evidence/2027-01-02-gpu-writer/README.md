@@ -37,3 +37,5 @@
 - `exclaves_userspace_entry_map.md`（`/tmp/rep_entry_map.md`）：Exclaves / xnuproxy 用户态可达入口穷举（IOKit newUserClient、MIG/Tightbeam 服务、Mach trap #88 `exclaves_ctl` 32 个 op 权限矩阵）。
 - `phystokv_caller_chain.md`（`/tmp/rep_phystokv.md`）：24A437 底层 `phystokv`（`0xfffffe000b47ab4c`）全部 164 个 BL / 90 函数调用链反推与外部 PA 可控性判决。
 - `dart_bypass_iommu_semantics.md`（`/tmp/rep_dart.md`）：DART full/legacy bypass 的 `SID_CONFIG`/`TTBR` 硬件语义（full bypass 时 DMA 地址=物理地址直通，不查 DART 页表）、SPTM 对 `type=20` 的 `allowed_iommu_mask=0` 映射禁令、`dart-ane` Full-Bypass SID 10/13 存在性证据。
+
+- `ane_bypass_sid10_13_dsis.md`（`/tmp/rep_ane_sid.md`）：ANE Full-Bypass SID 10/13 硬件配置成立，但软件侧无法驱动其发出 DMA（DSID≠DART SID，模型 DMA 全走 SID 0/11，DAPF 不拦 10/13）。

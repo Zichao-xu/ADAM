@@ -1,7 +1,7 @@
 # HANDOFF — ADAM 推进现场（恢复会话先读这个）
 
 > 规则：本文件是"当前现场"唯一权威。**每个会话结束前必须更新本文件**（当前状态 / 下一步 / 新结论 / 新负面结论 / 新文件路径 / 新命令）；恢复会话第一步只读本文件即可直接接手，不要翻源码、不要翻会话历史重建现场。
-> 最后更新：2027-01-02 04:30 JST（重大突破线索：`dart-ane` SID 10/13 为 Full Bypass——SID_CONFIG bypass=1、TTBR=0，DMA 地址直接作为物理地址透传，不查 DART 页表！DART 普通映射 type=20 因 SPTM allowed_iommu_mask=0 被拒。Session 35 正式报告已归档，离线子代理正分析 SID 10/13 通道触发与 DAPF 限制）
+> 最后更新：2027-01-02 05:35 JST（Session 35 文档整理与 4 路离线并行逆向全部收口：ANE bypass SID 10/13 硬件上确为 Full Bypass，但软件无法让 AXI 事务以 SID 10/13 发出（DSID 是 MCache 缓存标签非 SID；所有模型 DMA 走 SID 0/11）。Session 35 报告与全部离线报告已入库归档）
 
 ## 1. 当前状态
 
@@ -108,6 +108,7 @@
    - 文档已整理：主报告 `docs/SPTM_SESSION35_TYPE20_LOCKIN_AND_PROTECTION_MAP_2027-01-02.zh-CN.md`；三份离线报告已归档至 `docs/research-reports/2027-01-02-offline-diffs/`（`exclaves_userspace_entry_map.md`、`phystokv_caller_chain.md`、`dart_bypass_iommu_semantics.md`）；证据 README 与总索引已更新。
    - 正在跑离线子代理：分析 SID 10/13/15 对应 ANE 哪条硬件功能（firmware IO channel / DSID / context save-restore / 内部 DMA）、触发与描述符位置、DAPF 物理范围过滤限制（报告 `/tmp/rep_ane_sid.md`）。
 
+    - **ANE SID 10/13 专项最终结论（`/tmp/rep_ane_sid.md`，已归档 `docs/research-reports/2027-01-02-offline-diffs/ane_bypass_sid10_13_dsis.md`）**：DAPF 4 个 slice 位图全 `0x1`（只管 SID 0）不拦 10/13；`DARTLLT/DARTBRD/DARTBWR` 物理 MMIO `0x481800000/0x481820000/0x481840000`。但**软件无法让 AXI 事务携带 SID 10/13 发出**：① DSID 是 MCache/SLC 缓存标签（`CSNE_CMD_DSID_SET` 只设缓存流参数），与 DART SID 正交；② 所有模型 buffer/ring/BAR 地址在硬件上按 SID 0/11 的 DVA 解释；③ 96 个 CSNE opcode 与 UserClient 无"选硬件 Stream ID"接口；④ 通道表/ring 指针有 `aneAddressToHostAddress` 白名单。**结论：仅靠现有 ANE KRW + `.hwx` 执行无法借 ANE full-bypass SID 写物理页**；唯一未排除的理论窗口在 CTRR 内 ANE 固件二进制是否有把命令载荷直接编程给内部直通 DMA 引擎的分支（固件二进制本地未找到）。
 > **⭐⭐ 2027-01-01 18:47 外部情报综合（用户指令，权重同战略三条）——历史成功 SPTM bypass 的共性公式**
 >
 > 泛化核实（多源交叉：The Apple Wiki PPL/SPTM Bypasses 索引、onejailbreak.com、iphoneplay.cn、OkemoVail/slop27 `research/public-sptm-disclosures.md`）确认：**全世界公开的完整 SPTM bypass 只有三个，全部走 GPU/侧翼路径，没有一个是正面攻 CPU 侧 SPTM 的**：

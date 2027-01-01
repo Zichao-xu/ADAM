@@ -197,13 +197,32 @@ kernel void scanG(device const ulong* b[[buffer(0)]], device ulong* o[[buffer(1)
 
 ---
 
-## 7. 当前剩余路线状态
+## 7. ANE Full-Bypass SID 10/13 最终离线判定（`/tmp/rep_ane_sid.md`）与项目现状总结
 
-1. **已闭环否定（有铁证，不再重复调参）**：CPU 直写 type=20/24/FTE；F86 `S+0x8f8` 缓存 pop 与 `+0x38` 槽注入；`ucred`/`label`/`policy_list` 数据面写；GPU stale-GVA retype 后写入；`phystokv` 外部可控 PA；普通沙盒 app 直接调 Exclaves `exclaves_ctl`/conclave spawn；常规 IOMMU/DART 映射 type=20。
-2. **当前主攻（离线子代理分析中）**：利用 ANE Full-Bypass SID 10/13（硬件 DMA 地址直通物理地址，不查 DART 页表，不受 SPTM `allowed_iommu_mask=0` 限制）的内部 DMA 通道往锁存的已知 PA `type=20` 页写数据。正在分析通道对应关系、触发方式、描述符位置与 DAPF 限制。
-3. **若 DART bypass 同样被 SPTM/硬件约束锁死**：
-   - 现有单一 KRW 原语在 T8150 `24A437` 上缺乏将 `type=20` 页表页变为可写映射的合法/半合法接口（SPTM 的核心设计目标即阻断 KRW 后的页表与数据面改写）。
-   - 要达成 7.4/7.5（可控 PTE 写入 → 完整越狱），剩余现实选项收敛为：
-     a. **挖掘新型内存破坏/逻辑漏洞**（如尚未修复的 XNU / IOKit / 外设固件入口，或特定 DART/硬件 bypass 配置缺陷）；
-     b. **验证非 SPTM 管理的持久化/执行面**（SPTM 只保护页表与部分内存边界，AMFI/代码签名与持久化文件路径是否另有非内存破坏路径，需独立评估，不保证绕过 SPTM）；
-     c. 保留已实证的"type=20 L3 表页锁存原语"作为后续任何新写原语的**标准靶场验证器**（已知 PA、页稳定存活、KRW 一次读回校验，比旧盲扫效率高一个数量级）。
+### 7.1 ANE bypass SID 结论（详见 `docs/research-reports/2027-01-02-offline-diffs/ane_bypass_sid10_13_dsis.md`）
+
+- **硬件侧 half-true（成立）**：`dart-ane` 的 **SID 10 与 SID 13 确实被配置为 Full Bypass**（`SID_CONFIG=0x2`、`TTBR=0`），DMA 地址会被硬件直接当物理地址透传，SPTM 的 `type=20` 映射禁令管不到已配置好的 bypass 硬件通道。DART 有 3 个 TRAD 块（`DARTLLT` = 主低延迟翻译路径、`DARTBRD` = 内部读旁路、`DARTBWR` = 内部写旁路；物理 MMIO 基址 `0x481800000`、`0x481820000`、`0x481840000`）与 1 个 DAPF（`0x481810000`）。DAPF 的 4 个 slice 的 SID 位图全为 `0x1`（仅作用 SID 0）且只覆盖 4 个小 MMIO 窗口，**不限制 SID 10/13 也不限制 DRAM 物理范围**。
+- **软件触发侧 half-false（决定性阻塞）**：仅拥有 KRW 与 `.hwx` 加载执行能力，**无法驱动 SID 10/13 发起 DMA**：
+  1. 所有用户态可触达的模型权重/IO/命令包/共享内存 DMA 全部绑定 **`mapper-ane`（SID 0）或 `mapper-ane-mpm`（SID 11）**（`ANEHWDevice +0x920/+0x928`，`dartMapMemoryDescriptor` `0x8cd3508`），地址字段在硬件上按 **SID 0/11 的 DVA** 解释。
+  2. **`DSID`（`CSNE_CMD_DSID_SET` opcode `0x25`）是 MCache/SLC 缓存流标签，不是 DART Stream ID**（由 `AppleMemCacheController`/`MCDataStream` 分配，编码进 BAR 的缓存属性位域）。改 DSID 不会改 AXI 事务携带的 DART SID。
+  3. 96 个 CSNE 固件命令与 UserClient 方法均不提供"选择硬件发起 Stream ID"或向内部 bypass 端口投递任意物理地址描述符的接口；通道表/ring 指针有 `aneAddressToHostAddress` 白名单。
+  4. SID 10/13 对应硬件固连发起者端口（`DARTBRD`/`DARTBWR`），其 DMA 地址来源在 ANE 内部固件/引擎（CTRR 保护区）内部，不在 KRW 可安全伪造的主机命令格式中。
+
+### 7.2 项目现状总结（Session 35 终态）
+
+1. **已闭环否定（有铁证，不再重复调参）**：
+   - CPU 直写 `type=20`/`type=24` 页表页与 FTE 表（SPTM physmap RO）；
+   - F86 `S+0x8f8` 缓存 pop 与 `+0x38` 槽注入（不 retype / 不变量与重填墙）；
+   - 数据面 `ucred`/`label`（zone map `.RO`）与 MACF `policy_list`（`__DATA_CONST` 只读段）——真机写原值均 `ESR 0x9600004f` panic；
+   - GPU stale-GVA retype 后写入（GMMU L3 叶子 `ne2=0`、MTL4 读 0、±256MB 32,768 页槽扫描无别名 `foundGva=0`、长短 cb writer 写旧 GVA marker 全 0）；
+   - 常规 IOMMU/DART 映射 `type=20`（SPTM `allowed_iommu_mask=0`）；
+   - ANE Full-Bypass SID 10/13 通过主机命令/描述符/DSSID 触发（DSID 非 SID，SID 硬件固连内部端口）；
+   - `phystokv` 外部可控 PA（164 BL / 90 函数全在内核内部，无外部 PA 入口）；
+   - 普通沙盒 app 直接调 Exclaves `exclaves_ctl` / conclave spawn（需 PAC 签名 `task->exclaves_ctx` 或 RO cred 区中的私有 entitlement）。
+2. **已沉淀的高价值资产**：
+   - **已知精确 PA 的活 `type=20` L3 表页制造与锁存原语**（`wire=0` 前提 → purge/release → 读到 `type=20` 第一行停 fault 保留 mapping），命中率接近 100%，可作为任何新写原语的标准靶页验证器；
+   - **argbuf `.pointer` 无需 `useResource` 裸 GVA 写原语**（2048/2048）与 **MTL4 并行 GVA 扫描器**；
+   - 完整的 24A437 SPTM 只读边界图、DART bypass 硬件语义、Exclaves/phystokv 离线函数地图。
+3. **现实判断**：当前 ANE 链 KRW（内存搬运，无任意内核代码 PC 执行）在 24A437 的 SPTM 与数据面只读边界面前，**单点原语不足以构成 7.4 可控 PTE 写入**。要继续向完整越狱推进，需要一个新增量之一：
+   - 一个新内存破坏/逻辑漏洞（XNU 可写内核数据区新攻击面、未审计的 kext IOKit 方法、或外设固件通道本身）；
+   - 或逆向 **ANE 固件二进制（ANECPU，CTRR 内）** 是否存在固件命令把载荷中的原始值直接编程为内部 DMA 引擎（挂在 `DARTBRD`/`DARTBWR` 端口上）的物理地址——这是 bypass SID 10/13 唯一剩下的理论窗口，但前提是要能触及固件内部处理分支（固件在 CTRR 内，KRW 直接读 CTRR 受保护页可能受限）。
