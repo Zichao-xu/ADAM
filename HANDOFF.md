@@ -1,7 +1,7 @@
 # HANDOFF — ADAM 推进现场（恢复会话先读这个）
 
 > 规则：本文件是"当前现场"唯一权威。**每个会话结束前必须更新本文件**（当前状态 / 下一步 / 新结论 / 新负面结论 / 新文件路径 / 新命令）；恢复会话第一步只读本文件即可直接接手，不要翻源码、不要翻会话历史重建现场。
-> 最后更新：2027-01-01 14:10 JST（v86 / run546-550）
+> 最后更新：2027-01-01 14:25 JST（v86-v87 / run546-558）
 
 ## 1. 当前状态（3 行）
 
@@ -11,6 +11,7 @@
 - **run542（v84b，最高 PA mmap 页 X）**：X 的 q2（vmp_listq）残留 packed 链 0x30000 → 内核队列操作走 packed 链 → panic 0xad61278（`ldg x24,[x24]`，x24=0xfffffe0000000000|(0x30000<<6)）—— mmap/munmap 页的 q2/q3 非 0，注入前必须清掉。
 - **run545（v85）**：X 的 q0=q1=q2=q3=0、q4=0xffffffffffffffff、q7=0x191900c0（clean free 页）；清除 q0/q2/q3 后注入 → `vm_page_queues_remove` panic 0xad42894（x0=0xfffffe00656cc67a）→ 说明 q4=-1 或 q7 残留或 q_state 清除本身破坏队列语义。
 - **v86（run549/550，第一性原理转向：直接写 PTE）**：绕过 vm_page 注入，直接 `krw_kmax64(vpa[0]+delta+eidx*8, newPte)` 写 L3 表 PTE → **panic "Unexpected fault in kernel physical aperture"**（pc unslid 0x8c499ac = 内核 max-store 代码，far = vpa[0]+delta+4800 正好是我们写的地址；x8=x9=newPte）。→ **delta 窗口（physmap 别名）可读不可写**：kmax64 的 store 由内核代码在 aned 上下文执行并做 aperture 校验，写 physmap 窗口地址被拒（此前只对 0xfffffe00... 直接映射地址写过）。
+- **v87（run555-558）**：尝试找 L3 页的内核合法 VA 别名（直映候选 `0xfffffe0000000000 + (PA - pmPaBase)`），用 RawRead 验证别名是否与 delta 窗口同内容 → run555 vpa0 高于 aperture 跳过写；run558 在锚定阶段就崩（pc 0xb49f178 memcpy，非 v87 逻辑）→ 别名验证**尚未拿到干净结果**。
 - 核心矛盾不变：`+0x38` 槽被内核重填极快（~5ms）、`kmax64` 慢（~0.6-1s）且只能升（max 语义），scratch 地址低于任何 vm_page 地址永远输；真实页地址高但消费时被 SPTM tag_op / vm_page_queues_remove 拦。
 
 ## 2. 下一步（按序）
