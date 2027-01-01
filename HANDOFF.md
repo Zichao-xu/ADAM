@@ -3,25 +3,24 @@
 > 规则：本文件是"当前现场"唯一权威。**每个会话结束前必须更新本文件**（当前状态 / 下一步 / 新结论 / 新负面结论 / 新文件路径 / 新命令）；恢复会话第一步只读本文件即可直接接手，不要翻源码、不要翻会话历史重建现场。
 > 最后更新：2027-01-01 14:25 JST（v86-v87 / run546-558）
 
-## 1. 当前状态（3 行）
+## 1. 当前状态
 
 - 7 阶段路线：1/2 ✅、3 GPU unpin ✅、4 伪造页被分配器接受 ✅、5 sptm 重类型化 ✅、6 ✅、7.1/7.2/7.3 ✅。**7.4/7.5 ⬜ 唯一目标：可控 PTE 写入 → 任意物理映射 → 持久化。**
-- **F86 最新进展（v78→v82）**：① 设备重启后 ATT 锚定失败（TTBAT 残留 slot 全 valid，rule=3 fallback 选错 slot）→ **重启设备可恢复**。② v81 首次证明「真实 X 被内核消费」：X（qs=3 + q5 改造）被 anon fault 弹出后 → **SPTM VIOLATION_ILLEGAL_TAG_FRAME: sptm_tag_op(sptm.c:4924) - paddr(XPA), page_fte**（run527）→ 真实页消费路径被 SPTM tag_op 拦。③ v78（qs=4 真实页）→ vm_page_queues_remove panic 0xad42894。④ v79/v80/v82（scratch 或 X + spinner/零间隙）→ 干净退出但 HIT=0（槽被重填，X 被别的线程弹走）。
-- **v83/v84（run534/537/540）**：X = 最高地址 clean tail / 高 PA mmap 页 + q5 改造（保留 bit34/bit61 只清 q_state）→ kzero64(+0x38)+kmax64(+0x38,X)+立即 fault → 6 轮 HIT=0（s1=0 或重填值，X 被别的线程弹走）；run540 在 `pre-round=0 fe=500` 后 app 消失（疑似 KRW 传输 wedge 或 SIGBUS）。
-- **run542（v84b，最高 PA mmap 页 X）**：X 的 q2（vmp_listq）残留 packed 链 0x30000 → 内核队列操作走 packed 链 → panic 0xad61278（`ldg x24,[x24]`，x24=0xfffffe0000000000|(0x30000<<6)）—— mmap/munmap 页的 q2/q3 非 0，注入前必须清掉。
-- **run545（v85）**：X 的 q0=q1=q2=q3=0、q4=0xffffffffffffffff、q7=0x191900c0（clean free 页）；清除 q0/q2/q3 后注入 → `vm_page_queues_remove` panic 0xad42894（x0=0xfffffe00656cc67a）→ 说明 q4=-1 或 q7 残留或 q_state 清除本身破坏队列语义。
-- **v86（run549/550，第一性原理转向：直接写 PTE）**：绕过 vm_page 注入，直接 `krw_kmax64(vpa[0]+delta+eidx*8, newPte)` 写 L3 表 PTE → **panic "Unexpected fault in kernel physical aperture"**（pc unslid 0x8c499ac = 内核 max-store 代码，far = vpa[0]+delta+4800 正好是我们写的地址；x8=x9=newPte）。→ **delta 窗口（physmap 别名）可读不可写**：kmax64 的 store 由内核代码在 aned 上下文执行并做 aperture 校验，写 physmap 窗口地址被拒（此前只对 0xfffffe00... 直接映射地址写过）。
-- **v87（run555-558）**：尝试找 L3 页的内核合法 VA 别名（直映候选 `0xfffffe0000000000 + (PA - pmPaBase)`），用 RawRead 验证别名是否与 delta 窗口同内容 → run555 vpa0 高于 aperture 跳过写；run558 在锚定阶段就崩（pc 0xb49f178 memcpy，非 v87 逻辑）→ 别名验证**尚未拿到干净结果**。
-- 核心矛盾不变：`+0x38` 槽被内核重填极快（~5ms）、`kmax64` 慢（~0.6-1s）且只能升（max 语义），scratch 地址低于任何 vm_page 地址永远输；真实页地址高但消费时被 SPTM tag_op / vm_page_queues_remove 拦。
+- **F86（vm_page 注入）已走完**：机制全通（槽位/SPTM 检查/写原语），但被三堵墙夹死：
+  1. `+0x38` 槽被内核重填极快（~5ms），`kmax64` 慢（~0.6-1s）且只能升（max 语义）→ 伪造页（scratch，地址低于 vm_pages）永远输；
+  2. 真实页（vm_pages 数组内）地址高但消费时撞不变量：qs=4 未改 q5 → vm_page_queues_remove panic（0xad42894）；qs=3 → SPTM `sptm_tag_op` panic（run527）；munmap 页 → q2 listq packed 链 panic（0xad61278）；
+  3. 唯一不 panic 的 v80（qs=4 + q5 改 q_state=0）也未命中（X 被别的线程弹走）。
+- **v86（第一性原理转向：直接写 PTE）**：绕过 vm_page 注入，直接 `krw_kmax64(vpa[0]+delta+eidx*8, newPte)` 写 L3 表 PTE → **panic "Unexpected fault in kernel physical aperture"**（pc unslid 0x8c499ac = 内核 max-store 代码，far = 写的地址，x8=x9=newPte）→ **delta 窗口（0xfffffdf...）可读不可写**：kmax64 的 max-store 由内核代码在 aned 上下文执行，做 aperture 校验。
+- **v87**：尝试找 L3 页的内核合法 VA 别名（直映候选 `0xfffffe0000000000 + (PA - pmPaBase)`）→ run555 vpa0 高于 aperture 跳过写；run558 锚定阶段崩（pc 0xb49f178 memcpy，非 v87 逻辑）→ **别名验证尚未拿到干净结果**。
 
 ## 2. 下一步（按序）
 
-1. **F86 收尾：两条新线索（v81 panic 之后）**：
-   - **线索 A：SPTM tag_op 检查**（run527：`VIOLATION_ILLEGAL_TAG_FRAME: sptm_tag_op(sptm.c:4924) - paddr(0x101daf30000), page_fte(0xfffffdf000759390)`）—— X 的 q5 被改造（清掉了 bit61/bit34）后消费触发。需确认：tag_op 期望 page_fte 的什么类型/状态？是否与 q5 的 bit61/bit34（被我们清掉）有关？若是，**保留原始位只清 q_state 4 位**（需要位操作，kzero 全清做不到，或许可尝试 kzero 后 kmax 加回原高位）。
-   - **线索 B：X 被别的线程弹走**（v80 s1=0 但 PTE 非 XPA；v81 panic 在 aned 线程）—— X 写入 +0x38 后任何 anon fault（aned 等）都会弹它。要赢竞争：① 让系统更空闲；② 用我们自己的 spinner 占住（spinner fault 弹到 X 也会写进我们的 L3 表，v79 扫表未命中因弹的是重填页）；③ 接受偶发 panic 前抢到 PTE。
-   - **线索 C：设备重启后 ATT 锚定失败**：TTBAT 残留 slot 全 valid（ctx[4..15] 全 valid）→ `rule=3` fallback 选到非本进程 slot → e0=0 walk 失败 → `no anchored victim` exit 7。**解决：重启设备（devicectl device reboot）**。
-2. F86 成功后：同法写任意 PTE → 阶段 7.4/7.5（可控 PTE → 任意物理映射 → 持久化原语）。
-3. rootshell 旁线（积压，独立）：RemoteCall 借 launchd(PID 1) spawn dev 签 sh → 写 ucred → `id`。
+1. **v87 续：找 L3 页的内核合法 VA 别名**（`0xfffffe00...` 直接映射区）：
+   - 别名成立 → `krw_kmax64(alias + eidx*8, newPte)` 直接写 PTE → **7.4 一步到位**（无竞态、无 SPTM 拦截）。
+   - 需要干净跑一轮（避开 run558 那种锚定阶段崩溃）。
+2. **若别名不成立 → 改打 per-CPU 缓存 PTE 指针**：`S=[tpidr+0x1b8]`，`S+0x8f8` 缓存 PTE 指针、`S+0x900` 计数（F85 发现）。这是 `0xfffffe00...` 正常内核数据，**kmax64 可写** → 改这个指针让内核自己的缺页路径把 PTE 写到我们选的位置（不跟任何线程竞速）。
+3. F86 成功后：同法写任意 PTE → 阶段 7.4/7.5。
+4. rootshell 旁线（积压，独立）：RemoteCall 借 launchd(PID 1) spawn dev 签 sh → 写 ucred → `id`。
 
 ## 3. 构建 / 签名 / 安装 / 运行 流水线（已验证）
 
@@ -51,8 +50,9 @@ DEVICECTL_CHILD_STAGE3_UNPIN32=1 DEVICECTL_CHILD_F86=1 DEVICECTL_CHILD_ALIAS_MAX
 
 | 位置 | 内容 |
 | --- | --- |
-| `demo/app/jb_probe.m`（~8150 行） | 全部探针。STAGE3_UNPIN32 入口 :7407；F15 工蜂 :7377；**F86 块 :7841-8000（当前 v73）**；F84 :8002+ |
-| `/tmp/s3_run391..435.log` | 本次会话真机日志（v69a/b/c、v70、v71a/b、v72a/b、v73） |
+| `demo/app/jb_probe.m`（~8150 行） | 全部探针。STAGE3_UNPIN32 入口 :7407；F15 工蜂 :7377；**F86 块 :7841-8030（当前 v87，直接写 PTE 实验）**；F84 :8030+ |
+| `docs/evidence/2026-12-31-f86/` | F86 证据链（README 判决表 v51→v87 + 关键日志 + panic，27 文件 14MB） |
+| `/tmp/s3_run391..558.log` | 真机日志（v69a→v87） |
 | `/tmp/panic_f86_r386.ips` | run386 panic（qs=10 active 页注入 → vm_page_queues_remove 链断 0xad42894） |
 | `/tmp/panic_f86_r435.ips` | run435 panic：aned 内核 data abort，pc unslid 0xb49f11c（memcpy），坏指针 0xfffffeadd9120000（MTE tag 0xad） |
 | `/tmp/panic_f86_r436.ips` | run436 同 aned panic（未 quiesce） |
@@ -60,6 +60,7 @@ DEVICECTL_CHILD_STAGE3_UNPIN32=1 DEVICECTL_CHILD_F86=1 DEVICECTL_CHILD_ALIAS_MAX
 | `/tmp/DevProbe-2027-01-01-084556.ips` `/tmp/DevProbe-2027-01-01-084839.ips` | run407/408 应用崩溃：CVPreAllocateThread EXC_ARM_MTE_TAGCHECK_FAIL（kzero(+0x30)+取 X 双分配竞态） |
 | `/tmp/DevProbe-2027-01-01-081404.ips` `/tmp/DevProbe-2027-01-01-081500.ips` `/tmp/DevProbe-2027-01-01-081553.ips` | run371-373 应用崩溃（SIGABRT/PAC fail/SIGKILL，旧 v67 时代） |
 | `docs/evidence/2026-12-31-pt-landed/` | 阶段 5 铁证 27 份 + README |
+| `docs/SPTM_SESSION34_F86_VM_PAGE_INJECTION_2026-12-31.zh-CN.md` | Session 34 报告（F86 vm_page 注入 + v86 直接写 PTE） |
 | `docs/MASTER_RESEARCH_INDEX_2026-12-27.zh-CN.md` | 总索引 |
 
 ## 5. 关键公式与地址（校准后，可信）

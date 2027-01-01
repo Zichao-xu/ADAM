@@ -113,3 +113,59 @@ munmap 后的 anon 页**不会变 free**：`q_state` 从 9（ON_ACTIVE_LOCAL_Q�
 - `docs/evidence/2026-12-31-f86/s3_run{355,386,435,442,467,469,481}.log`
 - `docs/evidence/2026-12-31-f86/panic_f86_r{355,386,435,436,467}.ips`
 - 现场权威文件：`HANDOFF.md`
+
+---
+
+## 8. 追加（2027-01-01 12:00–14:30，v78→v87，run516–558）
+
+### 8.1 v78–v85：vm_page 注入收尾（全部撞墙）
+
+| 版本 | run | 结果 |
+| --- | --- | --- |
+| v78 | 516 | 真实 clean free 页（qs=4）注入 → `vm_page_queues_remove` panic 0xad42894（x19=X） |
+| v79 | 518 | scratch + spinner + 零间隙 fault → 6 轮 HIT=0，干净退出 |
+| v80 | 524 | 真实 X + q5 改 q_state=0 + spinner + 零间隙 → 6 轮 s1=0 但 PTE≠XPA |
+| v81 | 527 | **首次真实 X 被内核消费** → SPTM `VIOLATION_ILLEGAL_TAG_FRAME: sptm_tag_op(sptm.c:4924)` panic |
+| v82 | 531 | scratch + 无 spinner + 零间隙 → 6 轮 HIT=0 |
+| v83 | 534 | 最高 clean tail + q5 保留高位 → 6 轮 HIT=0 |
+| v84 | 537/540 | 64MB mmap 最高 PA 页 + q5 改造 → 6 轮 HIT=0 |
+| v84b | 542 | mmap 页 q2（listq）残留 packed 链 0x30000 → panic 0xad61278 |
+| v85 | 545 | 清 q0/q2/q3 后注入 → 仍 0xad42894 |
+
+**结论**：真实页注入被三种不变量轮流拦死；scratch 永远输 max 语义。
+
+### 8.2 v86：第一性原理转向 —— 直接写 PTE（本轮最重要）
+
+**思路**：我们已有 KRW 写原语，为什么不直接写 L3 表（`vpa[0]`，FTE type=20）的 PTE？
+「type=20 写保护」说的是 EL1 CPU 写；KRW 写是 ANE DMA，理论上不走 EL1 页表。
+而且这个空 PTE 条目**没有任何竞态**（没人碰它）。
+
+**做法**：mmap 页写 marker → 页表 walk 得 PA → 取空条目 eidx=600 + 现成 PTE 模板 → `krw_kmax64(vpa[0]+delta+eidx*8, newPte)` → 回读 → 读 VA 看 marker。
+
+**结果（run549/550）**：`krw_kmax64` 一执行 → **panic "Unexpected fault in kernel physical aperture"**：
+- pc unslid `0x8c499ac`（`ldr x8,[x24]; ldr x9,[x19,#0x1f0]; cmp; csel; str x8,[x24]` —— max-store）
+- x8 = x9 = 我们算的 `newPte`，far = `vpa[0]+delta+4800` = 我们写的地址
+- panicked task = aned
+
+**判决**：**delta 窗口（`0xfffffdf...` 别名）只能读、不能写**。
+- KRW **读**（ANE DMA）可以 → 所以我们一直能读页表；
+- KRW **写**（kmax64 的 max-store 由内核代码在 aned 上下文执行）会做 **aperture 地址校验**，`0xfffffdf...` 不在合法范围 → panic。
+
+### 8.3 v87：找 L3 页的内核合法 VA 别名（未完成）
+
+- 候选：`0xfffffe0000000000 + (PA - pmPaBase)`（直映公式），用 RawRead 验证别名内容是否与 delta 窗口一致。
+- run555：vpa0 高于 aperture（0x1028cb8c000）→ 跳过写；
+- run558：锚定阶段崩（pc 0xb49f178 memcpy，非 v87 逻辑）→ **别名验证尚未拿到干净结果**。
+
+### 8.4 下一步
+
+1. **v87 续**：干净跑一轮，确认/否定「L3 页有内核合法 VA 别名」。
+   - 成立 → `krw_kmax64(alias + eidx*8, newPte)` 直接写 PTE → 7.4 一步到位。
+2. **若别名不成立**：改打 **per-CPU 缓存 PTE 指针**（`S=[tpidr+0x1b8]`，`S+0x8f8` 缓存 PTE 指针、`S+0x900` 计数）——`0xfffffe00...` 正常内核数据，kmax64 可写；让内核自己的缺页路径把 PTE 写到我们选的位置（无竞速）。
+3. rootshell 旁线（积压，独立）。
+
+### 8.5 归档（追加）
+
+- `docs/evidence/2026-12-31-f86/s3_run{516,527,542,545,549,550,558}.log`
+- `docs/evidence/2026-12-31-f86/panic_f86_r{516,527,542,545,549,550,558}.ips`
+- `docs/evidence/2026-12-31-f86/README.md` §六（v78–v87 判决表）

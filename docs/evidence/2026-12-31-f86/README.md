@@ -59,3 +59,34 @@ vm_page_alloc(0xad4442c): bit4=1 先弹 x28(+0x38 单槽)；bit4=0 先弹 x27(+0
 
 本轮（v69a/b/c、v70、v71、v72、v73 部分、v75、v77）的完整 `s3_run*.log` 在 `/tmp`，
 未全部复制进本目录；结论已写入 `HANDOFF.md` 与本文档判决表。
+
+---
+
+## 六、2027-01-01 12:00–14:30 追加（v78 → v87，run516–558）
+
+| 版本 | run | 结果 | 证据文件 |
+| --- | --- | --- | --- |
+| v78 | 516 | 真实 clean free 页（qs=4）注入 → `vm_page_queues_remove` panic 0xad42894（x19=X） | `s3_run516.log`, `panic_f86_r516.ips` |
+| v79 | 518 | scratch 伪造页 + spinner + 零间隙 fault → 6 轮 HIT=0，干净退出 | `s3_run518.log` |
+| v80 | 524 | 真实 X + q5 改 q_state=0 + spinner + 零间隙 → 6 轮 s1=0 但 PTE≠XPA | `s3_run524.log` |
+| v81 | 527 | 遍历槽链取最高 clean tail（qs=3）→ **首次真实 X 被内核消费** → SPTM `VIOLATION_ILLEGAL_TAG_FRAME: sptm_tag_op(sptm.c:4924)` panic | `s3_run527.log`, `panic_f86_r527.ips` |
+| v82 | 531 | scratch + 无 spinner + 零间隙 → 6 轮 HIT=0，干净退出 | `s3_run531.log` |
+| v83 | 534 | 最高 clean tail + q5 保留高位 + 零间隙 → 6 轮 HIT=0 | `s3_run534.log` |
+| v84 | 537/540 | 64MB mmap 最高 PA 页 + q5 改造 + 零间隙 → 6 轮 HIT=0 | `s3_run537.log`, `s3_run540.log` |
+| v84b | 542 | mmap 页 q2（listq）残留 packed 链 0x30000 → panic 0xad61278 | `s3_run542.log`, `panic_f86_r542.ips` |
+| v85 | 545 | 打印 X 完整 vm_page（q0-q3=0, q4=-1, q7=0x191900c0）；清 q0/q2/q3 后注入 → 仍 0xad42894 | `s3_run545.log`, `panic_f86_r545.ips` |
+| **v86** | **549/550** | **第一性原理转向：直接 `krw_kmax64(vpa[0]+delta+eidx*8, newPte)` 写 L3 表 PTE** → **panic "Unexpected fault in kernel physical aperture"**（pc unslid 0x8c499ac = 内核 max-store，far = 写的地址，x8=x9=newPte）→ **delta 窗口可读不可写** | `s3_run549.log`, `s3_run550.log`, `panic_f86_r549.ips`, `panic_f86_r550.ips` |
+| v87 | 555/558 | 尝试找 L3 页的内核合法 VA 别名（直映候选）→ run555 vpa0 高于 aperture 跳过；run558 锚定阶段崩（pc 0xb49f178）→ **别名验证未拿到干净结果** | `s3_run558.log`, `panic_f86_r558.ips` |
+
+### v86 的核心判决（本轮最重要的新负面结论）
+
+`krw_kmax64` 的 max-store 是**内核代码在 aned 上下文执行**的（`ldr x8,[x24]; ldr x9,[x19,#0x1f0]; cmp; csel; str x8,[x24]` @ unslid `0x8c499ac`），
+会对目标地址做 **aperture 校验**。`vpa[0] + delta` 落在 `0xfffffdf...` 窗口（physmap 别名），
+内核认为该区间非法 → `Unexpected fault in kernel physical aperture`。
+
+**delta 窗口（0xfffffdf...）可读（KRW 读是 ANE DMA，不校验）不可写（kmax64 的 store 是内核 CPU 写，校验）。**
+
+### 下一步（见 HANDOFF §2）
+
+1. 完成 v87：找 L3 页的内核合法 VA 别名（`0xfffffe00...` 直接映射区）。
+2. 若别名不成立：改打 **per-CPU 缓存 PTE 指针**（`S+0x8f8`，S=`[tpidr+0x1b8]`，在 `0xfffffe00...` 可写）→ 让内核自己的缺页路径写 PTE。
