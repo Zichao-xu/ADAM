@@ -371,3 +371,68 @@ guard:     DEVICECTL_CHILD_ALIAS_MAX_PA=10300000000
 2. **`kern.sptm.event_counters.*` sysctl 在 24A437 未注册**：
    - 6 个名字字符串只在 `com.apple.AGXG18P __TEXT`（`0xfffffe0007129945/966/98e/9b5/9e2/a0c`）；唯一引用是 AGX telemetry 函数 `0xfffffe00084e2384`（依次 `(name, buf, &size=8, 0, 0)` 调 GOT stub `0xfffffe00085a16ac` 读 6 个 u64；任一返回非 0 就 `cbnz w8, 0x84e2844` 跳过统计）。
    - 全 kernelcache 无任何注册点，XNU kernel / SPTM 二进制中无对应字符串 → **24A437 上不可用，W4 的 MARKED−PROCESSED−UNMARKED 漂移不能用 sysctl**（24A446/27.0.1 是否存在未验证）。
+
+---
+
+## 战略原则（2027-01-02 19:20 JST，用户指定）：只找高概率/确定性事件，不做竞态抽奖
+
+- **主线只接受确定性（或近 100% 可复现）路径**；亚毫秒/毫秒级竞态窗口一律降级或关闭，不再投入真机轮次。
+- **按此原则关闭/降级（抽奖类，不再调参）**：
+  - UAT ep10 torn-pair（p440，d0/d1 两 store 之间 ns 级窗口，且 DT `verify-gmmu-tlbis-at-sync` 在 d23ap 缺席）；
+  - ep11/ep10 UAT TLBI 竞态（UAT-LIVE 已证 I1/I2 不可达：`H+0x18` 恒 `0xFFFF`、`powered_off` 恒 1）；
+  - F86 per-CPU 槽注入（2~8ms 重填 vs kmax 23-35ms，数学必输）；
+  - GPU stale-GVA 写（已物理闭环：`ne2=0`、±256MB 扫描 `foundGva=0`）；
+  - ANE SID 10/13（无软件触发面）；phystokv（无外部 PA 入口）。
+- **按此原则保留的高概率候选**：
+  1. **27.3 反向 patch-diff（离线）**：找 24A437 缺失的确定性检查/漏洞（非竞态），优先可从沙盒 app 或 KRW 触达者。
+  2. **L3 页池 ring 批量建表路径（确定性）**：`0xada652c` + `0xfffffe000b89f3e0`（`__DATA` 可写），构造合法 packed 链后内核确定性调用 `0xada5c30` 填 1023 槽；离线先验证是否走 `0xb47b460` retype。
+  3. **SpringBoard RemoteCall 数据面（已在真机跑通 `getpid`，run604_1 pid=37）**：确定性走 `sandbox_extension_issue_file` → `consume`、`mkdir/chown /var/jb`，不依赖竞态；作为可交付能力先落地。
+  4. **可写内核数据（`__DATA`/kalloc）回调指针审计（离线新候选）**：KRW 可写普通内核内存，找用户 syscall/ioctl 可达的未签名/可借签函数指针，争取确定性内核侧动作；注意 PAC 签名限制。
+
+### 静态核查结果（2027-01-02 19:35 JST，L3 页池 ring 路径）—— **静态不通，候选①关闭**
+
+对 `kernelcache.iphone18,4-24A437.macho` 反汇编确认（unslid）：
+- **`0xada6090`**（per-CPU PTE 页缓存 pop/refill 函数，含 `0xada6498` ring 路径）内部 **没有任何 SPTM 包装调用**（BL 目标只有 `ac39588/ac39724/ac39850/ac3996c/ac548b0/ac55674/ac57c30/ac836b0/ada5c30/ada66c4/ada6938/adb17b8/adbad4c/b4895dc/b4958bc`，无 `0xb47b460`）→ **ring 批量建表路径不调用 sptm_retype，不产生 type=20**。候选①（借 `0xada652c` + `0xb89f3e0` 链让内核 retype）**静态关闭**。
+- **`0xad90814`**（pmap 新 L3 分配，函数范围 `0xad90814..0xad9115c`）才是唯一 retype 路径：`0xad909e4 bl 0xada59a4`（vm_page_alloc 弹页）→ `0xad90dc0 bl 0xb47b460(pa, 0xb, type)`，type 计算：`pmap+0x20` 指向对象 `+0x4c` bit0 → 0x22(34)，否则 `pmap+0x74==3` → 0x15(21)，否则 0x14(20) → 后续 `0xad90f00 bl 0xb47b4d8`（安装父表项）。`0xada59a4` 已证 `thread->0xc8 |= 4` → vm_page_alloc bit4=1 → 弹 `+0x38` 单槽。
+- 触发条件仍是 `pmap_enter_options_internal`（`0xad8fa1c`）walk 返回 `w25==7`（L3 缺失）才进 `0xad90814`；v99 系列已证普通 anon fault（64MB/1GB）不触发。
+- 剩余静态问题：**哪条用户态可达 pmap_enter 路径会产生 w25==7（或 w22==7 批量 flags）**——这是候选①关闭后唯一与「内核替我们 retype」相关的确定性入口，需继续离线查 `0xad8fa1c` 的 walk 返回值分布（`0xad936d8`/`0xad91654`）。
+
+### 静态核查续（2027-01-02 19:50 JST，pmap_enter walk 返回值链路）
+
+- **`0xad91654`（pmap walk）的真实身份**：不是「walk 检查」而是一个 **SPTM 查询包装**——内部 `0xad917f0: ldr x0,[x20,#8]; x1=va; x2=perm; w3=0; bl 0xb47b49c`（SPTM 包装 x16=2 = `SPTM_FUNCTIONID_MAP_PAGE`，即 `sptm_map_page` 查询/校验），其返回值 w0 直接作为 walk 的返回值。另在 `0xad916f4 bl 0xb47abf8`（`sptm_get_frame_type`）交叉比对；`0xad918cc` 路径调 `0xad92888`（另一个 SPTM 类型/权限查询）→ `0xad93674`（`sptm_get_frame_type` 变体）→ 不一致时 `0xad91924 bl 0xb47b460`（retype 修正）。
+- **w25 取值含义（pmap_enter `0xad8fa1c`）**：`0xad8fef0 mov x25,x0; cmp w0,#1; b.hi → w25>1 路径`：
+  - `w25<=5`：走 `0xad904fc`，其中 `w25==2` 直接返回、其余 `0xad905d8` 判 `w25==3`（→0x32=50）否则 5（失败）。
+  - **`w25==6`**：`0xad8fc1c cmp w25,#6 → 0xad8fc24 bl 0xad919f8`（L2/L3 表项展开/安装辅助，内部用 `0xb47ab4c phystokv` 遍历 TTE）。
+  - **`w25==7`**：`0xad8ff8c → 0xad904b4 → bl 0xad90814`（新 L3 分配 + `sptm_retype`）。
+- 即 **w25==7 是 `0xb47b49c`（sptm_map_page 查询）返回的状态码 7**（SPTM 侧对「该 VA 尚无映射/需新表」的返回码），不是本地 walk 自己算出来的。**结论不变**：只有让 SPTM MAP_PAGE 查询返回 7 才会进 `0xad90814`；普通 anon fault 路径 SPTM 返回 0/1（已有映射或权限允许），v99 实证。
+- 13 个 `pmap_enter_options_internal` 调用点 flags（w5/w7）已列（w5=0/0x80/0x400 等，w7=2/0x20/0x200000/0x18）；`w22=flags&1` 与 `w25` 无直接关系。
+- 仍未闭合：**如何让 sptm_map_page 对目标 VA 返回 7**（需要 SPTM 侧状态码表与 MAP_PAGE 语义，当前 24A437 sptm.bin 无符号/字符串，需按函数表定位 `SPTM_FUNCTIONID_MAP_PAGE` 实现并读其返回码枚举）。
+
+### 2027-01-02 19:55 JST — 规范化：本轮静态核查已产出/未产出（防瞎忙）
+
+- **已闭合的静态结论（新增）**：
+  1. L3 页池 ring 路径（`0xada6090` 函数内 `0xada652c`）**无任何 SPTM 包装调用**（无 `0xb47b460`）→ 不 retype，候选①关闭。
+  2. `0xad91654`（pmap walk）实为 SPTM 查询包装（`0xad917f0 bl 0xb47b49c` = x16=2 `SPTM_FUNCTIONID_MAP_PAGE`）；其返回值 w0 即 `pmap_enter` 的 w25；**w25==7 来自 sptm_map_page 状态码**，不是本地 walk 计算。
+  3. `pmap_enter` 的 13 个调用点 flags 已枚举（w5/w7：0/0x80/0x400/0x20/0x18/0x200000 等），`w22=flags&1` 与 w25 无直接关系。
+  4. Sandbox execve hook 函数已定位：`0xa94f8c4`（`com.apple.security.sandbox`），`0xa94f96c` 处 `bl 0xa964374; cmp w0,#1; b.ne 0xa94fb5c`（字符串 `only launchd is allowed to spawn untrusted binaries`，VA `0x7d56c3f`）→ 该判定函数返回 1 才放行。
+- **未闭合（明确不做/不做抽奖）**：
+  - `sptm_map_page` 状态码表与「如何让返回 7」未解（sptm.bin 无符号，需定位 `SPTM_FUNCTIONID_MAP_PAGE` 实现）。
+  - 27.3 diff（本地无 27.3 kernelcache，需重新下载）。
+  - RemoteCall 数据面（`--rc-root-ops` 已在 `dtdeviceinfod` 上真机跑通：`uid=0`、`/private/var/jb` mkdir/chown、`.rootok` 持久、`sandbox_extension` token 签发+consume 已验证）——**无新工作量，属已交付资产**；唯一未试的是从 launchd(PID 1) spawn（v105 已证 launchd 不响应 EXC_GUARD 注入，关闭）。
+- **规范化纪律（后续每步必做）**：每条候选先写「判决判据」→ 离线验证 → 只有离线通过才上真机；真机每 run 立刻回写 HANDOFF；不做无判据的试跑。
+
+### 2027-01-02 20:10 JST — 路线 A 静态闭环：SPTM FUNCTIONID 分发表解出，MAP_PAGE 无 7，w25==7 分支不可达
+
+对 `sptm.t8150.24A437.bin` 与 kernelcache 的反汇编（全部 unslid）：
+
+1. **SPTM XNU→SPTM 函数分发表已定位并解出**（`__DATA_CONST`，VA `0xfffffff027022360`，表头计数 `0xfffffff0270222a8 = 21`，每项 24B：`{u32 name_rel; u32 name_flag; u32 fn_rel; u32 fn_flag; u64 0}`，`fn = 0xfffffff027004000 + fn_rel`）：
+   - `[0] LOCKDOWN` `0xfffffff0270f988c`
+   - `[1] RETYPE` `0xfffffff0270fa56c`
+   - `[2] MAP_PAGE` `0xfffffff0270fbe74`
+   - `[3] MAP_TABLE` `0xfffffff0270fca6c`
+   - `[4] UNMAP_TABLE` `0xfffffff0270ff584` …（共 21 项，索引与内核包装 `0xb47b430+0x3c*i` 的 `mov x16,#i` 一一对应）
+2. **MAP_PAGE（`0x270fbe74`）全部返回码枚举**：`w0 ∈ {0, 1, 6, 8, 0x1b, 0x25, 0x2a, 0x41, 0x42, 0x52, 0x53}`（`mov w0,#imm` 全扫，无其它写 w0 路径）——**没有 7**。
+3. **`pmap_enter` 的 `w25==7 → 0xad90814` 分支不可达**：`0xad91654` 的返回值在 `w0>=2` 时就是 `0xb47b49c`（MAP_PAGE）的返回码；MAP_PAGE 从不返回 7，故该分支是死代码。此前 v98 记录「w25==7 = L3 缺失需新建」的推断**作废**。
+4. **正常 fault 的 L3 创建走另外 4 个 `0xad90814` 调用者**：`0xad95310`、`0xad9eecc`、`0xad9f3b0`、`0xada1cc0`（经 `0xad01d50` ← `0xac6e390`/`0xacba7c4`/`0xb14c76c` 的 vm_fault/mmap 链），与 v104「普通 anon fault 建的 L3 页 FTE=type=20」一致。
+5. **`0xad90814` 尾部还有第二处 retype**：`0xad90f74 bl 0xad94020`，`0xad94020` 内 `0xad94100 bl 0xb47b460`（retype 到 0x14/0x15/0x22），参数 x1 = `[sp+0x60]` = `0xada59a4` 分配出的新页 PA。
+6. **判决**：L3 建表路径的可控输入仍然只有 `vm_page_alloc` 的 `+0x38` 单槽（`0xada59a4` 置 `thread->0xc8 |= 4` → 弹 +0x38），该槽 2~8ms 重填（v95c）→ **kmax 必输，路线 A 无新增入口**。候选「让 sptm_map_page 返回 7」静态证伪。
