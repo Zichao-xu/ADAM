@@ -39,3 +39,17 @@
 - `dart_bypass_iommu_semantics.md`（`/tmp/rep_dart.md`）：DART full/legacy bypass 的 `SID_CONFIG`/`TTBR` 硬件语义（full bypass 时 DMA 地址=物理地址直通，不查 DART 页表）、SPTM 对 `type=20` 的 `allowed_iommu_mask=0` 映射禁令、`dart-ane` Full-Bypass SID 10/13 存在性证据。
 
 - `ane_bypass_sid10_13_dsis.md`（`/tmp/rep_ane_sid.md`）：ANE Full-Bypass SID 10/13 硬件配置成立，但软件侧无法驱动其发出 DMA（DSID≠DART SID，模型 DMA 全走 SID 0/11，DAPF 不拦 10/13）。
+
+## 四、SBX recon（sandbox 状态/扩展集旗标只读侦察，2027-01-02 13:31）
+
+探针：`demo/app/jb_probe.m` 的 SBXR 块（`SBXInitPhysSegments` 读 papt ranges 全局 `0xfffffe0007efd2d8/0x7efd2e0`，按 24B 段表做 PA↔VA；`WalkPageTablesByPA` 走 kernel pmap）。本轮全部只读，无写入。
+
+| 变体 | 日志 | 结果 |
+|---|---|---|
+| v1 | `sbx_recon_v1.log` | 初版 allproc walk 失败（`np=0`，commOff=-1），无有效数据 |
+| v5 | `sbx_recon_v5_sync.log` | allproc 遍历成功（`nseen=468/486`）；读出 kernel pmap：`pm=0xfffffe003f500f50`（= `kernel_pmap` `0xfffffe000b7d0f50`+slide）、`rootVA=0xfffffe001ad98000`、`rootPA=0x1000cd98000`、`delta=0xfffffd000e000000`；launchd `sbx=0xffffffffffffffff`（无 sandbox），self `sbx=0xfffffe19b21d2ec0` |
+| v11 | `sbx_recon_v11_slot_fix.log` | 修正 slot/指针后 dump self 的 `sb`/`state`：`sbSlot=0`、`sb+0x10=state`、`state+0x8/0xd8` 为指针、`state+0xe8=0`（self） |
+| v12 | `sbx_recon_v12_ro_zone_proof.log` | RO zone 范围 `0xfffffe16e4000000-0xfffffe197e000000`；`label_inRO=1`（launchd/SpringBoard/self），`sb_inRO=0`；`backMatch=1`；**launchd/SpringBoard `state[e8]=0x100 → byte[e9] bit0=1`，self=0** |
+| v13 | `sbx_recon_v13_proc_hdr.log` | proc 头部 16×u64 对照 dump（pid0 / pid1 / self），用于定位可写标志字段 |
+
+判决：sandbox `label` 在 SPTM RO zone（不可写）；`sb`/`state` 不在 RO zone，但唯一观察到的差异位是 `state[e9]` bit0（launchd/SpringBoard=1，self=0），本轮仅侦察未做写入验证。

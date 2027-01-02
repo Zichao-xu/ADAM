@@ -1,7 +1,7 @@
 # HANDOFF — ADAM 推进现场（恢复会话先读这个）
 
 > 规则：本文件是"当前现场"唯一权威。**每个会话结束前必须更新本文件**（当前状态 / 下一步 / 新结论 / 新负面结论 / 新文件路径 / 新命令）；恢复会话第一步只读本文件即可直接接手，不要翻源码、不要翻会话历史重建现场。
-> 最后更新：2027-01-02 05:35 JST（Session 35 文档整理与 4 路离线并行逆向全部收口：ANE bypass SID 10/13 硬件上确为 Full Bypass，但软件无法让 AXI 事务以 SID 10/13 发出（DSID 是 MCache 缓存标签非 SID；所有模型 DMA 走 SID 0/11）。Session 35 报告与全部离线报告已入库归档）
+> 最后更新：2027-01-02 14:40 JST（run628 TTBAT 写测试：对未用槽16 d0 写 0xdead0000 立即 kernel data abort，ESR=0x9600004f（WnR=1、L3 写权限故障），FAR=TTBAT+0x100，pc=unslid 0xfffffe0008c499ac 的 `str x8,[x24]`，前一条 `ldr x8,[x24]` 正常执行 → TTBAT 页在 EL1 页表只读，无独立可写权限档。证据 `docs/evidence/2027-01-02-uat-live/`）
 
 ## 1. 当前状态
 
@@ -109,6 +109,20 @@
    - 正在跑离线子代理：分析 SID 10/13/15 对应 ANE 哪条硬件功能（firmware IO channel / DSID / context save-restore / 内部 DMA）、触发与描述符位置、DAPF 物理范围过滤限制（报告 `/tmp/rep_ane_sid.md`）。
 
     - **ANE SID 10/13 专项最终结论（`/tmp/rep_ane_sid.md`，已归档 `docs/research-reports/2027-01-02-offline-diffs/ane_bypass_sid10_13_dsis.md`）**：DAPF 4 个 slice 位图全 `0x1`（只管 SID 0）不拦 10/13；`DARTLLT/DARTBRD/DARTBWR` 物理 MMIO `0x481800000/0x481820000/0x481840000`。但**软件无法让 AXI 事务携带 SID 10/13 发出**：① DSID 是 MCache/SLC 缓存标签（`CSNE_CMD_DSID_SET` 只设缓存流参数），与 DART SID 正交；② 所有模型 buffer/ring/BAR 地址在硬件上按 SID 0/11 的 DVA 解释；③ 96 个 CSNE opcode 与 UserClient 无"选硬件 Stream ID"接口；④ 通道表/ring 指针有 `aneAddressToHostAddress` 白名单。**结论：仅靠现有 ANE KRW + `.hwx` 执行无法借 ANE full-bypass SID 写物理页**；唯一未排除的理论窗口在 CTRR 内 ANE 固件二进制是否有把命令载荷直接编程给内部直通 DMA 引擎的分支（固件二进制本地未找到）。
+
+14. **UAT-LIVE 真机只读观测（2027-01-02 12:53–13:04，探针 jb_probe.m constructor 145 `UAT_LIVE` / 146 `UAT_LIVE2`，证据 `docs/evidence/2027-01-02-uat-live/`，slide=0x49c24000）**：
+   - **H 页（gfx-handoff）实测布局与 T8150 SPTM ep6/ep7 反汇编对齐**：H=`0xfffffecc68430000`；H+0=`0x4B1D000000000002`；H+8=**0**（micro_magic 镜像，固件 bootstrap 才写）；H+0x10 flags/turn=0；H+0x18 active_ctx=**0xFFFF**；flush[0..64] 全 0（`H+0x20+24*ctx`）；H+0x638 powered_off=**1**；H+0x648=0。
+   - **快速采样法（可复用）**：bulk session 每个 16B window 重定位 ~6ms；钉死同一 16B 对齐窗口可 33k–47k samples/s；非 16B 对齐（如 `H+0x638`）跨两窗退化到 98/s。`kBulkReadWindowLimit=262144` 跑满后 `krw_kreadbuf` 全部失败返回 0（别当真实值）。
+   - **动态判决**：6000+ 轮 4-queue Metal compute 下，A(`H+0x10`) 60000 样本、B(`H+0x630`) 60000、C(`H+0x640`) 40000、E(`H+0x0`) 60000、D(我方 TTBAT ctx[8]) 20000 全部 **changes=0**。→ **I1（ep7 vs 固件 active ctx 切换）前提不成立**（H+24 恒 0xFFFF）；**powered_off 恒 1** → ep7 只走 `0xDEAD` 标记+flush_state=2 返回 0，**永不置 1** → **I2 ring 超时/phase 3 路径不可达**；**H+8=0** → ep6 一调用即 `micro_magic != 0x4B1D000000000002` panic（`uat.c:0xa16`）。
+   - **T8150 24A437 SPTM UAT 表**：@VA `0xfffffff02701c0d0`（chained-fixup：`fn VA = 0xfffffff027004000 + (raw & 0xffffffff)`）；ep6=`0xfffffff0270b98e0`，ep7=`0xfffffff0270b9594`，ep9=`0xfffffff0270b8460`，ep10=`0xfffffff0270b80e4`，ep11=`0xfffffff0270b7ab0`；`G=[0xfffffff02709e1f8]`，`H=*(G+0x138)`。ep7 逻辑与 27.0 模型逐条吻合。
+   - **下一步**：确认窗口内 GPU VA（`[0xFFFFFFA0C0000000,0xFFFFFFA17FFFFFFF]`）与 UAT 固件 bootstrap/wake（`H+8=magic`、`powered_off=0`）是否有任何用户态可达触发；若均无，UAT 竞争线整体关闭。
+   - **run627（2027-01-02 13:24 JST，`/tmp/s3_run627.log`，`UAT_LIVE` v1，slide=0x49c24000）**：STAGE0（idle）与 STAGE5（teardown 后）H 页逐字段完全一致：`H+0=0x4b1d000000000002`、`H+8=0`、flags/turn=0、`active_ctx=0xffff`、`powered_off=1`、`b648=0`、flush 65 槽全 0；期间 20 轮×4 队列 compute + 12×4MB mapping churn。TTBAT：STAGE0 valid=9（ctx0..8），STAGE5 valid=10（我方新增 `ctx[9] d0=0009010133358001 d1=000901013c75c001`，ctxfield=9），无其他槽变化。v1 慢采样 samples=2/changes=0（0x680 读 ~650ms，后续一律用 UAT_LIVE2）。**负面结论：正常 Metal 负载下 H 全字段零变化、无 flush 槽写入、无 active_ctx/powered_off 变化，与 run4 快速采样（33k–47k/s）一致；UAT 竞争线在当前固件状态下无用户态可达触发。**
+   - **run628（2027-01-02 13:36 JST，探针 `TTBAT_WTEST` constructor 147，`/tmp/s3_run628.log` → 归档 `run628_ttbat_wtest_console.log` / `run628_panic_socd.ips` / `panic_full_run628.ips` / `ttbat_wtest.log`）——TTBAT 写测试硬结论**：
+     - 目标：`TTBAT` VA=`0xfffffecc6842c000`（slide=`0x49c24000`），选**未使用槽 16 d0**（`addr=0xfffffecc6842c100`，orig=0，写 `testVal=0xdead0000` 保持 bit0=0 不影响 GPU），调 `krw_kmax64`。
+     - 结果：**立即内核 panic（bug_type 210）**，设备重启。`panicString`：`Kernel data abort. at pc 0xfffffe005286d9ac`，**`esr=0x9600004f`（WnR=1 写访问，DFSC=0xF = L3/stage-1 写权限故障）**，**`far=0xfffffecc6842c100`**（精确等于目标描述符地址），`x24=0xfffffecc6842c100`、`x8=x9=0xdead0000`。
+     - 故障指令离线定位（unslid pc = `0xfffffe0008c499ac`）：`0x8c4999c ldr x8,[x24]`（**读成功，未 fault**）→ `ldr x9,[x19,#0x1f0]` → `cmp` → `csel x8,x8,x9,hi`（取 max）→ **`0x8c499ac str x8,[x24]` 写入时 fault**。
+     - **判决**：**TTBAT 页在 EL1 内核页表上是只读的（读允许、写 L3 权限拒绝），SPTM 对 UAT/TTBAT 表页的 EL1 写保护同样生效，没有独立的 EL1 可写权限档**。EL1 直接 store 路线对 TTBAT 关闭（唯一理论剩余路径是 SPTM/GXF 域或全 bypass DMA 写 TTBAT PA，但常规 DMA 写 type 受 `allowed_iommu_mask` 限制）。
+     - 探针方法学修正记录（负面）：`rootVA - rootPA` 中用户 pmap `rootVA` 位于 `0xfffffdf1...` 页表虚拟空间而非线性 physmap，不能当 `delta` 用（导致 `TTBAT-delta` 算出假 PA `0x1dc7654c000`，FTE type=0 是假读数，勿引用）；用户 pmap L0 也不含内核 `0xfffffecc...` 映射（lvl0 tte=0）。测内核高端 VA 的真实 PA/FTE 须走 **kernel pmap** 根表或 SPTM 侧地址。
 > **⭐⭐ 2027-01-01 18:47 外部情报综合（用户指令，权重同战略三条）——历史成功 SPTM bypass 的共性公式**
 >
 > 泛化核实（多源交叉：The Apple Wiki PPL/SPTM Bypasses 索引、onejailbreak.com、iphoneplay.cn、OkemoVail/slop27 `research/public-sptm-disclosures.md`）确认：**全世界公开的完整 SPTM bypass 只有三个，全部走 GPU/侧翼路径，没有一个是正面攻 CPU 侧 SPTM 的**：
@@ -317,3 +331,43 @@ guard:     DEVICECTL_CHILD_ALIAS_MAX_PA=10300000000
 - panic 后设备自动重启，约 1-2 分钟恢复连接；应用内日志在 appDataContainer `tmp/jbprobe.log`（每次启动 truncate，F86 行 fsync）。
 - 实验判定 grep：`grep 'F29 hit\|typeNow\|F74 \|F86 ' <log>`。
 - 每会话结束：更新本文件；重大成果同步 `docs/evidence/` + 总索引 + `git push origin air-27-amfi-probes-wip:air-27-public-docs`。
+
+
+---
+
+## 外部一手细粒度情报增量（2027-01-02 15:12 JST 核查，非真机 run）
+
+完整带 SHA/时间戳/URL 报告已落盘：`docs/evidence/2027-01-02-ext-intel/README.md`。要点（均已读源码/commit diff/一手 API 原文核对）：
+
+1. **秒级 GH 核对**：用 `git ls-remote` + `commits/<branch>.atom`（绕开 REST 403 限流）于 `06:09:36Z` 核对。`yc2334756386-tech/sptm-shell` 在 05:50–06:09Z 连推 v1.18.1→v1.23.0（最后一个提交 `3e88d09` 在 ls-remote 后 23 秒推送）：其 panic 源于往 ANE scratch 写 `UINT64_MAX`/`0x100` 哨兵破坏上下文，与「ANE 窗口外不可读」的自我误诊，不否定我们现有 bulk 会话。
+2. **SL4TER 未开源**；opa334 一手在 Mastodon（X 已停用）：10-17 只说 27.2b3「rumored」修 SPTM bypass、10-18 称「allegedly incredibly cursed」；最新 12-30/12-31（`117874883535553500`、`117882467791085717`）只说 iOS 27 Dopamine 在真机比 Corellium 预期的破、还要等，未给任何代码。27.3 的 `CVE-2026-145396`（Calif/Stefan Esser 整数溢出）与 `CVE-2026-145402` 属于 Secure Exclaves，与 27.2b3 UAT 补丁不是一回事。
+3. **27.2b3 SPTM diff 真身 = UAT/GMMU TLBI 竞态补丁**：`dmb ish` 3→27、handoff magic `0x4B1D...2`→`...3`、ep11 在 `dsb oshnxs` 后提前 bump completed。修复代码受 DT 键 `verify-gmmu-tlbis-at-sync` 门控，而该键在 **d23ap（iPhone18,4 板）与 d94ap 的正式版 DT（含 27.2.1/27.3）均缺席（flag=0，`tbz` 跳过 Dekker 块）**，`issue-gmmu-tlbis-at-retype`=1。
+4. **既有真机负面包围圈（防重复踩坑）**：Azozz 打 retype 内窗口 93.75% 命中但全被 SAPT 拦（`AccessRevoked` 0/64 stale）——因 SAPT 在 retype 内先于 TLBI 撤销；slop27 在 T8150 上已测负：F50 task-death（GPU 固件在死时 abort 队列）、F52 retype-site 压存重定型（PT_LANDED 带内 214,528 次 marker dispatch 0 foreign hit）。sptm-lab Run 193 `PT_LANDED` 是 **16e T8140 24A446** 真实发生了 GPU 页→`XNU_PAGE_TABLE` 重定型并成 L3 叶表，但 GPU 旧映射只读到旧 canary（未写进新页表），后续 Run 194–205 `injected=0 userProof=0`。唯一公开未上机 spec 是 slop27 **p440**（resident-claim relay 压缩 ep11→ep10 间隔 <500ms + W4 sysctl `UAT_UNMAP_MARKED-PROCESSED-UNMARKED` 漂移）。
+5. **修掉 `rootVA-rootPA` 假 delta（run628 假 FTE/Run 190/202 物理孔径 panic 同类根因）**：必须改用 **`libsptm_papt_ranges` / `libsptm_n_papt_ranges` 或 `ptov_table` 24B 区间表 `{paddr_start, va_start, count}`** 查 PA→VA（opa334 POC2026 幻灯片、上游 `krw_socket.m` `socket_map_physical_page`、rowan §6.1 三方互证）。下次只读查 TTBAT PA/FTE/UAT 页前先定位 T8150 24A437 的这两个全局。
+6. **Rowan X2 原语（`rowanwang67/ios-27-krw-vmobject-rebind` `e11da45`，A15 `24A437` 已验证）**：KRW 临时改壳命名项 `vme+0x28` `object` 指针（无 PAC）→ `mach_vm_map(copy=FALSE,RW)` → 立即恢复槽位，走正常 SPTM `MAP_PAGE` 把目标 `vm_object` 的 **`type=11`（XNU_DEFAULT）** 物理页以 `attr_idx=7` RW 映射进用户态 CPU 直读直写（跨进程 4/4、内核 `type=11` 页 52/54 验证通过，映射后 CPU load/store 不占 ANE/bulk 窗口）。**硬边界**：`type=20` 页表页、`type=35` 映射掩码拒绝，不能写页表/破 SPTM；移植 T8150 须重定位 `kernel_map`/`vm_pages`/FTE 全局地址。
+7. **wimg 阴性定论**（rowan `ab5cf98`）：`func 0x15` 不改 UAT 叶 PTE、不做 L2 clean/inval；Metal UAT 叶全是 `memattr=2` UNCACHED，5400 轮 0 mismatch。`sel 6` 窗口虽有 `memattr=0` UAT 叶但无用户 VA。
+8. **T8150 KRW 加速/容量**：ANE cap 在 **`driver+0xa8`**（u32 默认 `0x80`，改低 32 位 `0x7fffffff`，slop27 `903d963`；其 `0xfffffe000b8b4380` 是 24A446 的 driver 地址，24A437 须重定位）。Socket carrier 在 T8150 因 MTE tag mismatch panic 被 `gSocketT8150` 关掉（fake mbuf 用 tag=0 的 `pageAlias` 指带 MTE 标签的用户页是首要嫌疑），未拿到 ESR/FAR 前别在 T8150 开。`dylldev` 地址全是 **27.2 `24B119`** 不可套 24A437。
+
+#### 秒级复查补记（CHECK_UTC 2027-01-02T06:16:08.681Z / JST 15:16:08）
+- `yc2334756386-tech/sptm-shell@iphone16,2-ios27.0.1` 在我们上轮 `ls-remote`（06:09:36Z，`3e88d09`）之后又推了 **`6f75fce`**（committer time `06:15:43Z`，距本次 `ls-remote` 仅 **25 秒**）；`odiecay/terminus-probe` 仍 `ce3f99d`（05:37:21Z），`Revealer-team/Terminus` 仍 `0d25e14`。
+- 该仓仍在实时迭代中，引用其探针结论前必须重新 `git ls-remote` 核对 HEAD。
+
+---
+
+## 离线只读定位结果（2027-01-02，无真机 run）：24A437 papt ranges + event_counters sysctl
+
+证据：`docs/evidence/2027-01-02-offline-papt/README.md`（全部 unslid，运行时 + slide）。二进制：`binaries/kernelcache.iphone18,4-24A437.macho`（fileset 301 kext）。
+
+1. **XNU papt ranges（物理孔径区间表）定位完成**：
+   - `0xfffffe0007efd2d0` = u8 门控（bit0；0 则 phystokv/kvtophys 直接返回 1）。
+   - **`0xfffffe0007efd2d8` = `u32 *count_ptr` 全局**（双层间接得段数 N）；**`0xfffffe0007efd2e0` = 24B 表指针全局**（与 Terminus `iPhone18,4 24A446` 行 `socketApertureCountPointer=0xfffffe0007efd2d8`、`+8=table` 同址；A15 对应 `0xfffffff007c5f530/38`）。
+   - 表项 24B：`{u64 paddr_start; u64 papt_start; u32 num_mappings; u32 pad}`，页大小 0x4000。
+   - `phystokv` @ `0xfffffe000b47ab4c`：PA→VA，命中区间 `paddr_start<=pa<paddr_start+N*0x4000` → `va = papt_start + (pa-paddr_start)`。
+   - `kvtophys` @ `0xfffffe000b49c020`：VA→PA 同表反算，未命中 fallback `at s1e1r` @ `0xfffffe000b47ab18`。
+   - `kernel_pmap` 结构地址 = `0xfffffe000b7d0f50`（`pmap_enter_options_internal` @ `0xad8fa1c` 的 `0xad8facc: cmp x19, x8`）。
+   - 文件内 `0x7efd2d0..0x7efd300` 全为 0（运行时初始化，__DATA_CONST）；必须真机读。
+   - 注：TTBAT 页（`0xfffffecc6842c000`）是 IOUAT 用 `IOMemoryDescriptor::withPhysicalAddress` + `IOMemoryMap` 映射的 kernel_map 动态 VA（IOUAT init `0xfffffe000b4231a0` → helper `0xfffffe000b423764` 读 DT 8B 物理地址→`0xb3adb0c`→map→`getVirtualAddress`→存 `0xb80ec38/40/48/50`），**大概率不在 papt 孔径内**，不能直接用 papt 表拿它的 PA，需 kernel 页表 walk（`kernel_pmap` 已定位；字段偏移未真机验证）。
+   - 下一次只读探针（未跑）：读 `[0x7efd2d8]`→N + `[0x7efd2e0]`→dump N 个 24B 条目；先按 papt 反算 TTBAT PA，未命中再走 kernel 页表 walk；拿到 PA 后 `FTE(fpn)=0xfffffdf000000000+(fpn-0x4001293)*16`、`type=(w0>>16)&0xff`（替代 run628 假 delta 读数）。
+2. **`kern.sptm.event_counters.*` sysctl 在 24A437 未注册**：
+   - 6 个名字字符串只在 `com.apple.AGXG18P __TEXT`（`0xfffffe0007129945/966/98e/9b5/9e2/a0c`）；唯一引用是 AGX telemetry 函数 `0xfffffe00084e2384`（依次 `(name, buf, &size=8, 0, 0)` 调 GOT stub `0xfffffe00085a16ac` 读 6 个 u64；任一返回非 0 就 `cbnz w8, 0x84e2844` 跳过统计）。
+   - 全 kernelcache 无任何注册点，XNU kernel / SPTM 二进制中无对应字符串 → **24A437 上不可用，W4 的 MARKED−PROCESSED−UNMARKED 漂移不能用 sysctl**（24A446/27.0.1 是否存在未验证）。

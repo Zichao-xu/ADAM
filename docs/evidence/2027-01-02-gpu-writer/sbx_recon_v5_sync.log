@@ -1,0 +1,15 @@
+SBXR v4 begin pid=528 uid=501
+SBXR krw ready slide=0x413c0000 session=1 layoutAllproc=0xfffffe000b7f8840 allprocVA=0xfffffe004cbb8840 pidOff=96 roOff=24
+SBXR heads layout=0xf7fffe2aeb4a4700 cand840=0xf7fffe2aeb4a4700 cand848=0
+SBXR h0 walk done nseen=468
+SBXR h1 walk done nseen=468
+SBXR v4 begin pid=559 uid=501
+SBXR krw ready slide=0x33d30000 session=1 layoutAllproc=0xfffffe000b7f8840 allprocVA=0xfffffe003f528840 pidOff=96 roOff=24
+SBXR heads layout=0xf8fffe2113e3f1c0 cand840=0xf8fffe2113e3f1c0 cand848=0
+SBXR h0 walk done nseen=486
+SBXR h1 walk done nseen=486
+SBXR sysctl target pids SB=0 DT=0 XPC=0
+SBXR summary np=486 p0=0xf8fffe2115fef1c0 p1=0xf7fffe2115fee380 self=0xf7fffe2113e55540 pSB=0 pDT=0 pxpc=0
+SBXR kernel pmap ro0=0xfffffe19b2035bb0 task0=0xf8fffe2115fef928 map0=0xfbfffe13e6002600 pm=0xfffffe003f500f50 rootVA=0xfffffe001ad98000 rootPA=0x1000cd98000 delta=0xfffffd000e000000
+SBXR launchd(1)   proc=0xf7fffe2115fee380 ro=0xfffffe19b20348e0 cred=0xfffffe19b2000100 label=0xfffffe1b49ff05e0 sbx=0xffffffffffffffff setRaw=0 set=0
+SBXR self         proc=0xf7fffe2113e55540 ro=0xfffffe19b2285750 cred=0xfffffe19b2008a00 label=0xfffffe1b49f8cdc0 sbx=0xfffffe19b21d2ec0 setRaw=0xf3fffe1c4db84b80 set=0xf3fffe1c4db84b80

@@ -1,0 +1,155 @@
+SBXR v4 begin pid=528 uid=501
+SBXR krw ready slide=0x413c0000 session=1 layoutAllproc=0xfffffe000b7f8840 allprocVA=0xfffffe004cbb8840 pidOff=96 roOff=24
+SBXR heads layout=0xf7fffe2aeb4a4700 cand840=0xf7fffe2aeb4a4700 cand848=0
+SBXR h0 walk done nseen=468
+SBXR h1 walk done nseen=468
+SBXR v4 begin pid=559 uid=501
+SBXR krw ready slide=0x33d30000 session=1 layoutAllproc=0xfffffe000b7f8840 allprocVA=0xfffffe003f528840 pidOff=96 roOff=24
+SBXR heads layout=0xf8fffe2113e3f1c0 cand840=0xf8fffe2113e3f1c0 cand848=0
+SBXR h0 walk done nseen=486
+SBXR h1 walk done nseen=486
+SBXR sysctl target pids SB=0 DT=0 XPC=0
+SBXR summary np=486 p0=0xf8fffe2115fef1c0 p1=0xf7fffe2115fee380 self=0xf7fffe2113e55540 pSB=0 pDT=0 pxpc=0
+SBXR kernel pmap ro0=0xfffffe19b2035bb0 task0=0xf8fffe2115fef928 map0=0xfbfffe13e6002600 pm=0xfffffe003f500f50 rootVA=0xfffffe001ad98000 rootPA=0x1000cd98000 delta=0xfffffd000e000000
+SBXR launchd(1)   proc=0xf7fffe2115fee380 ro=0xfffffe19b20348e0 cred=0xfffffe19b2000100 label=0xfffffe1b49ff05e0 sbx=0xffffffffffffffff setRaw=0 set=0
+SBXR self         proc=0xf7fffe2113e55540 ro=0xfffffe19b2285750 cred=0xfffffe19b2008a00 label=0xfffffe1b49f8cdc0 sbx=0xfffffe19b21d2ec0 setRaw=0xf3fffe1c4db84b80 set=0xf3fffe1c4db84b80
+SBXR v4 begin pid=577 uid=501
+SBXR krw ready slide=0x2dd08000 session=1 layoutAllproc=0xfffffe000b7f8840 allprocVA=0xfffffe0039500840 pidOff=96 roOff=24
+SBXR heads layout=0xf7fffe28e3fb6380 cand840=0xf7fffe28e3fb6380 cand848=0
+SBXR h0 walk done nseen=500
+SBXR h1 walk done nseen=500
+SBXR sysctl target pids SB=0 DT=0 XPC=0
+SBXR safe commOff=-1 (0xffffffff)
+SBXR summary np=500 p0=0xf5fffe28e5ff4700 p1=0xfafffe28e5ff5540 self=0xf8fffe28e3066380 pSB=0 pDT=0 pxpc=0
+SBXR kernel pmap ro0=0xfffffe1781fc1a60 task0=0xf5fffe28e5ff4e68 map0=0xf9fffe101e007b80 pm=0xfffffe00394d8f50 rootVA=0xfffffe0014d70000 rootPA=0x1000cd70000 delta=0xfffffd0008000000
+SBXR launchd(1)   proc=0xfafffe28e5ff5540 cred=0xfffffe15ea000340 label=0xfffffe1781ff8c20 sbx=0xffffffffffffffff set=0
+SBXR v4 begin pid=581 uid=501
+SBXR krw ready slide=0x3efbc000 session=1 layoutAllproc=0xfffffe000b7f8840 allprocVA=0xfffffe004a7b4840 pidOff=96 roOff=24
+SBXR heads layout=0xfefffe2ae553d540 cand840=0xfefffe2ae553d540 cand848=0
+SBXR h0 walk done nseen=502
+SBXR h1 walk done nseen=502
+SBXR sysctl target pids SB=0 DT=0 XPC=0
+SBXR safe commOff=-1 (0xffffffff)
+SBXR launchd(1)   proc=0xf1fffe2ae410e380 cred=0 label=0 sbx=0 set=0
+SBXR launchd(1)   PA label=0 cred=0 sbx=0 set=0
+SBXR launchd(1)   FTEtype label=-1 cred=-1 sbx=-1 set=-1
+SBXR self         proc=0xf4fffe2ae5591540 cred=0 label=0 sbx=0 set=0
+SBXR self         PA label=0 cred=0 sbx=0 set=0
+SBXR self         FTEtype label=-1 cred=-1 sbx=-1 set=-1
+SBXR ALL DONE
+SBXR v8 begin pid=613 uid=501
+SBXR krw ready slide=0x3efbc000 session=1 allprocVA=0xfffffe004a7b4840
+SBXR walked np=510 p0=0xfbfffe2ae410c700 p1=0xf1fffe2ae410e380 self=0xf9fffe2ae53c5540
+SBXR kernel pmap ro0=0xfffffe16e6039f30 task0=0xfbfffe2ae410ce68 map0=0xf2fffe111a001520 pm=0xfffffe004a78cf50 rootVA=0xfffffe0026024000 rootPA=0x1000c024000
+SBXR phystokv globals cntPtr=0xfffffe00260cdad8 arrPtr=0xfffffe00260cdae0
+SBXR seg count raw=18
+SBXR pagePA=0 for kva=0xf1fffe2ae410e398
+SBXR launchd(1)   proc=0xf1fffe2ae410e380 cred=0 label=0 sbx=0 set=0
+SBXR launchd(1)   PA label=0 cred=0 sbx=0 set=0
+SBXR launchd(1)   FTEtype label=-1 cred=-1 sbx=-1 set=-1
+SBXR pagePA=0 for kva=0xf9fffe2ae53c5558
+SBXR self         proc=0xf9fffe2ae53c5540 cred=0 label=0 sbx=0 set=0
+SBXR self         PA label=0 cred=0 sbx=0 set=0
+SBXR self         FTEtype label=-1 cred=-1 sbx=-1 set=-1
+SBXR ALL DONE
+SBXR v9 begin pid=621 uid=501
+SBXR krw ready slide=0x3efbc000 session=1 allprocVA=0xfffffe004a7b4840
+SBXR walked np=513 p0=0xfbfffe2ae410c700 p1=0xf1fffe2ae410e380 self=0xf2fffe2ae5536380
+SBXR kernel pmap ro0=0xfffffe16e6039f30 task0=0xfbfffe2ae410ce68 map0=0xf2fffe111a001520 pm=0xfffffe004a78cf50 rootVA=0xfffffe0026024000 rootPA=0x1000c024000
+SBXR phystokv globals cntPtr=0xfffffe00260cdad8 arrPtr=0xfffffe00260cdae0
+SBXR seg count raw=18
+SBXR seg[0] paStart=0x1000d4b8000 rawKV=0xfffffdf000000000 kv=0xfffffdf000000000 size=0x2bcc48000
+SBXR seg[1] paStart=0x102ca100000 rawKV=0xfffffe004ddfc000 kv=0xfffffe004ddfc000 size=0x18000000
+SBXR seg[2] paStart=0x1000609c000 rawKV=0xfffffe004746c000 kv=0xfffffe004746c000 size=0x3000000
+SBXR seg[3] paStart=0x10004a4c000 rawKV=0xfffffe004c848000 kv=0xfffffe004c848000 size=0x15b4000
+SBXR seg[4] paStart=0x1000909c000 rawKV=0xfffffe0045fc0000 kv=0xfffffe0045fc0000 size=0x14ac000
+SBXR seg[5] paStart=0x1000cd08000 rawKV=0xfffffe004c098000 kv=0xfffffe004c098000 size=0x7b0000
+SBXR seg[6] paStart=0x1000c118000 rawKV=0xfffffe006612c000 kv=0xfffffe006612c000 size=0x268000
+SBXR seg[7] paStart=0x1000bf58000 rawKV=0xfffffe0025f58000 kv=0xfffffe0025f58000 size=0x1b8000
+SBXR seg[8] paStart=0x1000c3d4000 rawKV=0xfffffe004a728000 kv=0xfffffe004a728000 size=0x14c000
+SBXR seg[9] paStart=0x1000c568000 rawKV=0xfffffe004a8bc000 kv=0xfffffe004a8bc000 size=0x124000
+SBXR seg[10] paStart=0x1000c68c000 rawKV=0xfffffe0066068000 kv=0xfffffe0066068000 size=0xc4000
+SBXR seg[11] paStart=0x1000cb48000 rawKV=0xfffffe004c000000 kv=0xfffffe004c000000 size=0x98000
+SBXR seg[12] paStart=0x10006000000 rawKV=0xfffffe0035fc0000 kv=0xfffffe0035fc0000 size=0x84000
+SBXR seg[13] paStart=0x1000c380000 rawKV=0xfffffe004a6d4000 kv=0xfffffe004a6d4000 size=0x4c000
+SBXR seg[14] paStart=0x1000c520000 rawKV=0xfffffe0066020000 kv=0xfffffe0066020000 size=0x48000
+SBXR seg[15] paStart=0x10006084000 rawKV=0xfffffe004aaa4000 kv=0xfffffe004aaa4000 size=0x18000
+SBXR seg[16] paStart=0x1000c3cc000 rawKV=0xfffffe0066018000 kv=0xfffffe0066018000 size=0x8000
+SBXR seg[17] paStart=0x1000c110000 rawKV=0xfffffe0036044000 kv=0xfffffe0036044000 size=0x8000
+SBXR p1+0x55c pa=0 kv=0
+SBXR pagePA=0 for kva=0xf1fffe2ae410e398
+SBXR launchd(1)   proc=0xf1fffe2ae410e380 cred=0 label=0 sbx=0 set=0
+SBXR launchd(1)   PA label=0 cred=0 sbx=0 set=0
+SBXR launchd(1)   FTEtype label=-1 cred=-1 sbx=-1 set=-1
+SBXR pagePA=0 for kva=0xf2fffe2ae5536398
+SBXR self         proc=0xf2fffe2ae5536380 cred=0 label=0 sbx=0 set=0
+SBXR self         PA label=0 cred=0 sbx=0 set=0
+SBXR self         FTEtype label=-1 cred=-1 sbx=-1 set=-1
+SBXR ALL DONE
+SBXR v10 begin pid=633 uid=501
+SBXR krw ready slide=0x3efbc000 session=1 allprocVA=0xfffffe004a7b4840
+SBXR walked np=517 p0=0xfbfffe2ae410c700 p1=0xf1fffe2ae410e380 self=0xfbfffe2ae553f1c0
+SBXR self pmap roS=0xfffffe16e6055520 taskS=0xfbfffe2ae553f928 mapS=0xf4fffe111a63e3e0 pmS=0xf7fffe2fabbd16c0 rootVA=0xfffffdf1ecd8e800 rootPA=0x101fa246800 delta=0xfffffceff2b48000
+SBXR self proc walk pa=0
+SBXR launchd(1)   proc=0xf1fffe2ae410e380 cred=0 label=0 sbx=0 set=0
+SBXR launchd(1)   PA label=0 cred=0 sbx=0 set=0
+SBXR launchd(1)   FTEtype label=-1 cred=-1 sbx=-1 set=-1
+SBXR self         proc=0xfbfffe2ae553f1c0 cred=0 label=0 sbx=0 set=0
+SBXR self         PA label=0 cred=0 sbx=0 set=0
+SBXR self         FTEtype label=-1 cred=-1 sbx=-1 set=-1
+SBXR ALL DONE
+SBXR v11 begin pid=644 uid=501
+SBXR krw ready slide=0x3efbc000 session=1
+SBXR sandbox label slotIdx read ok=1 val=0 (addr=0xfffffe00470ea7b8)
+SBXR walked np=526 p1=0xf1fffe2ae410e380 self=0xfefffe2ae53d31c0
+SBXR launchd(1) proc=0xf1fffe2ae410e380 cred=0xfffffe16e602c100 label=0xfffffe16e6003b40
+SBXR launchd(1) l_perpolicy[0..5] @label+8: fdfffe1980540040 ffffffffffffffff ffffffffffffffff 0000000000000000 f5fffe1980543d00 fffffe187dea83a0
+SBXR launchd(1) sbSlot=0 sbRaw=0xfdfffe1980540040 sbClean=0xfdfffe1980540040
+SBXR launchd(1) sb[0..5]=5fc37e00470ebbc0 0000000000000014 fffffe16e60e4130 0000000033000000 0000000000420000 0000000000000000
+SBXR launchd(1) stateRaw(sb+0x10)=0xfffffe16e60e4130 stateClean=0xfffffe16e60e4130
+SBXR launchd(1) reading state+0 @0xfffffe16e60e4130
+SBXR launchd(1) state[0] = 0xfdfffe1980540040¿˚ò
+SBXR launchd(1) reading state+0x8 @0xfffffe16e60e4138
+SBXR launchd(1) state[0x8] = 0xfffffe00470ea458¿˚ò
+SBXR launchd(1) reading state+0x10 @0xfffffe16e60e4140
+SBXR launchd(1) state[0x10] = 000000000000000000¿˚ò
+SBXR launchd(1) reading state+0x18 @0xfffffe16e60e4148
+SBXR launchd(1) state[0x18] = 000000000000000000¿˚ò
+SBXR launchd(1) reading state+0x20 @0xfffffe16e60e4150
+SBXR launchd(1) state[0x20] = 0xa000000000000010¿˚ò
+SBXR launchd(1) reading state+0xc8 @0xfffffe16e60e41f8
+SBXR launchd(1) state[0xc8] = 000000000000000000¿˚ò
+SBXR launchd(1) reading state+0xd0 @0xfffffe16e60e4200
+SBXR launchd(1) state[0xd0] = 0xfffffe16e60e4178¿˚ò
+SBXR launchd(1) reading state+0xd8 @0xfffffe16e60e4208
+SBXR launchd(1) state[0xd8] = 0xf6fffe30b0015de0¿˚ò
+SBXR launchd(1) reading state+0xe0 @0xfffffe16e60e4210
+SBXR launchd(1) state[0xe0] = 000000000000000000¿˚ò
+SBXR launchd(1) reading state+0xe8 @0xfffffe16e60e4218
+SBXR launchd(1) state[0xe8] = 0x0000000000000100È˚Ëå
+SBXR self       proc=0xfefffe2ae53d31c0 cred=0xfffffe16e6016980 label=0xfffffe16e61ccaa0
+SBXR self       l_perpolicy[0..5] @label+8: fafffe1981c7a590 fffffe187deaaec0 ffffffffffffffff fdfffe1f4c2fedb8 ffffffffffffffff ffffffffffffffff
+SBXR self       sbSlot=0 sbRaw=0xfafffe1981c7a590 sbClean=0xfafffe1981c7a590
+SBXR self       sb[0..5]=cfa47e00470ebbc0 0000000000000002 fffffe16e6127f10 0000000033000000 0000000000420000 0000000000000000
+SBXR self       stateRaw(sb+0x10)=0xfffffe16e6127f10 stateClean=0xfffffe16e6127f10
+SBXR self       reading state+0 @0xfffffe16e6127f10
+SBXR self       state[0] = 0xfafffe1981c7a590¿˚ò
+SBXR self       reading state+0x8 @0xfffffe16e6127f18
+SBXR self       state[0x8] = 0xfffffe00470ea458¿˚ò
+SBXR self       reading state+0x10 @0xfffffe16e6127f20
+SBXR self       state[0x10] = 000000000000000000¿˚ò
+SBXR self       reading state+0x18 @0xfffffe16e6127f28
+SBXR self       state[0x18] = 000000000000000000¿˚ò
+SBXR self       reading state+0x20 @0xfffffe16e6127f30
+SBXR self       state[0x20] = 0xa000000000000010¿˚ò
+SBXR self       reading state+0xc8 @0xfffffe16e6127fd8
+SBXR self       state[0xc8] = 000000000000000000¿˚ò
+SBXR self       reading state+0xd0 @0xfffffe16e6127fe0
+SBXR self       state[0xd0] = 0xfffffe16e6127f58¿˚ò
+SBXR self       reading state+0xd8 @0xfffffe16e6127fe8
+SBXR self       state[0xd8] = 0xf5fffe30b2c0d5a0¿˚ò
+SBXR self       reading state+0xe0 @0xfffffe16e6127ff0
+SBXR self       state[0xe0] = 000000000000000000¿˚ò
+SBXR self       reading state+0xe8 @0xfffffe16e6127ff8
+SBXR self       state[0xe8] = 000000000000000000È˚Xå
+SBXR ALL DONE

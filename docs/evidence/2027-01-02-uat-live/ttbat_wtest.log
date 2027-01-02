@@ -1,0 +1,9 @@
+=== TTBAT_WTEST begin pid=739 uid=501 ===
+PMAP selfProc=0xf6fffe2314de0700 pmap=0xf5fffe29e6d3cdd0 rootVA=0xfffffdf1b9e88800 rootPA=0x101c7fa8800 delta=0xfffffceff1ee0000
+ADDR TTBAT=0xfffffecc6842c000 H=0xfffffecc68430000 slide=0x49c24000 sess=1
+PHYS TTBAT-delta PA=0x1dc7654c000 segKV=0 segOk=1 (segKV+paOffset diff from TTBAT? diff=0)
+FTE TTBAT PA=0x1dc7654c000 fteAddr=0xfffffdf0371c6c00 w0=0000000000000000 w1=0000000000000000 type=0 rd=0 wx=0
+WALK TTBAT_native lvl0 idx=2028 tte=0 @0xfffffdf1b9e8c760
+TTBAT baseline valid=9 chosen unused slot=16
+--- A_native_d0_kmax_then_exact target addr=0xfffffecc6842c100 orig=0 testVal=0xdead0000 ---
+PRE-WRITE kmax64 addr=0xfffffecc6842c100 val=0xdead0000
